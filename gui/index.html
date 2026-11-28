@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tripwire Medicine Cabinet</title>
+<style>
+  :root {
+    --ink: #2a1d12; --cream: #f4e7c8; --paper: #fffaf0; --wood: #5a3a22; --wood-d: #3b2415;
+    --amber: #d98e2b; --amber-l: #ffd27a; --teal: #2f7f79; --teal-l: #6fd0c8; --navy: #0e1824; --muted: #6d5d4b;
+    --u: 9px; /* one hundredth of the stage width, set by script */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--navy); color: var(--cream);
+    font-family: "Courier New", ui-monospace, monospace; }
+  body { display: flex; flex-direction: column; align-items: center; }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible, .bottle:focus-visible { outline: 3px solid var(--teal-l); outline-offset: 2px; }
+
+  #bar { width: 100%; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 6px 12px;
+    background: #17110c; border-bottom: 3px solid #000; font-size: 14px; letter-spacing: 1px; }
+  .badge { padding: 2px 8px; border: 2px solid var(--ink); font-weight: bold; }
+  .badge.live { background: var(--teal); color: #fff; }
+  .badge.mock { background: #b3541e; color: #fff; }
+  .badge.off { background: #555; color: #eee; }
+  #mockbanner { width: 100%; background: #b3541e; color: #fff; text-align: center; padding: 6px; font-weight: bold; display: none; }
+
+  #stage { position: relative; width: min(100vw, calc((100vh - 150px) * 4 / 3)); aspect-ratio: 4 / 3; margin: 8px auto 0;
+    background: #2e2a25; border: 4px solid #000; overflow: hidden; }
+  #fx { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: none; }
+  #stage[data-view="canvas"] #fx { display: block; }
+  #stage[data-view="canvas"] #cabinet, #stage[data-view="canvas"] #slots { display: none; }
+
+  /* ---- cabinet scene (DOM so names stay crisp and keyboard-selectable) ---- */
+  #cabinet { position: absolute; left: 3%; right: 3%; top: 3%; height: 72%; background: var(--wood-d);
+    border: calc(var(--u) * 0.9) solid var(--wood); box-shadow: inset 0 0 0 calc(var(--u) * 0.3) #24150b;
+    display: grid; grid-template-rows: repeat(3, 1fr); padding: calc(var(--u) * 0.6) calc(var(--u) * 1.2); }
+  .shelf { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+    padding-bottom: calc(var(--u) * 0.9); border-bottom: calc(var(--u) * 0.8) solid #8d8a76;
+    box-shadow: 0 calc(var(--u) * 0.5) 0 #2e302c; background: linear-gradient(#3b2415, #2c1a0f); }
+  .bottle { background: transparent; border: calc(var(--u) * 0.25) solid transparent; color: var(--cream);
+    display: flex; flex-direction: column; align-items: center; padding: calc(var(--u) * 0.3) 0; position: relative; }
+  .bottle canvas { width: calc(var(--u) * 5.6); height: calc(var(--u) * 9.8); image-rendering: pixelated; }
+  .bottle .name { font-size: calc(var(--u) * 1.55); line-height: 1.1; margin-top: calc(var(--u) * 0.4); }
+  .bottle[aria-pressed="true"] { border-color: var(--amber-l); background: rgba(255, 210, 122, 0.12); }
+  .bottle[aria-pressed="true"] .name { color: var(--amber-l); font-weight: bold; }
+  .bottle .tag { position: absolute; top: 0; left: calc(var(--u) * 0.6); background: var(--amber-l); color: var(--ink);
+    font-size: calc(var(--u) * 1.4); font-weight: bold; padding: 0 calc(var(--u) * 0.5); display: none; }
+  .bottle[aria-pressed="true"] .tag { display: block; }
+  .bottle:disabled { cursor: not-allowed; opacity: 0.6; }
+
+  #slots { position: absolute; left: 3%; right: 3%; bottom: 3%; height: 18%; display: grid; grid-template-columns: 1fr 1fr; gap: 3%; }
+  .slot { background: #17110c; border: calc(var(--u) * 0.4) solid #000; box-shadow: inset 0 0 0 calc(var(--u) * 0.3) #5c4a33;
+    display: flex; align-items: center; gap: calc(var(--u) * 1.4); padding: 0 calc(var(--u) * 1.6); font-size: calc(var(--u) * 2); }
+  .slot .label { color: #cbb99c; font-size: calc(var(--u) * 1.5); }
+  .slot .pill { width: calc(var(--u) * 2.4); height: calc(var(--u) * 1.4); border: calc(var(--u) * 0.2) solid var(--ink); }
+  .slot.filled { box-shadow: inset 0 0 0 calc(var(--u) * 0.3) var(--amber); }
+
+  #controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; padding: 10px; }
+  .btn { background: var(--teal); color: #fff; border: 3px solid #15403d; padding: 8px 18px; font-weight: bold; font-size: 16px;
+    box-shadow: 3px 3px 0 #000; }
+  .btn.alt { background: var(--amber); color: var(--ink); border-color: #7a4a10; }
+  .btn.ghost { background: transparent; color: var(--cream); border-color: #6d5d4b; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  #status { min-height: 1.4em; margin: 0 12px 10px; text-align: center; max-width: 900px; font-size: 15px; }
+  #status.error { color: #ffb08a; }
+
+  /* ---- liver hit target and hint (only while results are ready) ---- */
+  #liverBtn { position: absolute; display: none; background: transparent; border: 0; border-radius: 0; z-index: 3; }
+  #liverBtn:focus-visible { outline: 3px dashed var(--amber-l); }
+  #liverHint { position: absolute; display: none; z-index: 3; background: var(--paper); color: var(--ink); padding: 4px 10px;
+    border: 3px solid var(--ink); box-shadow: 3px 3px 0 #000; font-size: calc(var(--u) * 1.7); font-weight: bold; white-space: nowrap; }
+  #stage[data-phase="ready"] #liverBtn, #stage[data-phase="ready"] #liverHint { display: block; }
+
+  /* ---- centered panels (native dialogs: own panel, backdrop, focus trap, Esc to close) ---- */
+  dialog { border: 4px solid var(--ink); padding: 0; background: var(--cream); color: var(--ink);
+    box-shadow: 0 0 0 4px var(--amber), 10px 10px 0 rgba(0, 0, 0, 0.55); max-width: 96vw; max-height: 92vh;
+    margin: auto; font-family: "Courier New", ui-monospace, monospace; }
+  dialog::backdrop { background: rgba(8, 12, 18, 0.78); }
+  #results { width: min(1040px, 96vw); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px;
+    background: var(--wood); color: var(--cream); border-bottom: 4px solid var(--ink); position: sticky; top: 0; z-index: 2; }
+  .dlg-head h2 { margin: 0; font-size: 18px; }
+  .dlg-body { padding: 14px 16px 16px; overflow: auto; max-height: calc(92vh - 60px); }
+  .explain { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .explain summary { display: inline; padding: 0; background: transparent; font-weight: normal; text-decoration: underline; cursor: pointer; }
+  details.how { display: inline; border: 0; background: transparent; margin: 0; }
+  details.how[open] { display: block; margin-top: 6px; }
+  .how .more { margin-top: 6px; padding: 8px 10px; background: var(--paper); border: 2px solid var(--ink); color: var(--ink); font-size: 13px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .drug { border: 3px solid var(--ink); border-top-width: 9px; background: var(--paper); padding: 12px 14px 10px; }
+  .drug.a { border-top-color: var(--amber); }
+  .drug.b { border-top-color: var(--teal); }
+  .drug h3 { margin: 0; font-size: 21px; }
+  .ident { font-size: 12px; color: var(--muted); margin: 2px 0 8px; }
+  .grp { font-size: 11px; font-weight: bold; margin: 10px 0 2px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .tbl { display: grid; grid-template-columns: 1fr auto 3.6em; gap: 0; align-items: baseline; }
+  .tbl > div { padding: 5px 0; border-bottom: 1px solid #d9c9a3; }
+  .tbl .k { font-weight: bold; }
+  .tbl .v { font-size: 22px; text-align: right; font-variant-numeric: tabular-nums; padding-left: 12px; }
+  .tbl .u { font-size: 11px; color: var(--muted); padding-left: 6px; }
+  .tbl .sub { grid-column: 1 / -1; font-size: 11px; color: var(--muted); padding-top: 0; }
+  .tbl .na { font-style: italic; color: #7a4b00; font-size: 14px; }
+  .flag { margin-top: 12px; padding: 6px 10px; border-left: 6px solid #b9a77f; background: #f1e6c8; font-size: 13px; }
+  .flag b { display: block; }
+  .flag small { display: block; color: var(--muted); margin-top: 2px; font-size: 11px; }
+  .flag.review { border-left-color: var(--amber); background: #ffe9b8; }
+  details.scr { margin-top: 10px; border: 0; background: transparent; }
+  details.scr > summary { padding: 7px 0 2px; background: transparent; border-top: 2px solid var(--ink); font-weight: bold; font-size: 13px; }
+  .screen { padding: 2px 0 4px; }
+  .screen p { font-size: 11px; margin: 4px 0 8px; color: var(--muted); }
+  .rows { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 3px 12px; font-size: 13px; }
+  .rows .r { text-align: right; font-variant-numeric: tabular-nums; }
+  .rows .why { grid-column: 1 / -1; font-size: 11px; color: #7a4b00; font-style: italic; margin: -2px 0 4px; }
+  .foot { margin-top: 10px; font-size: 11px; color: var(--muted); }
+  .mocktag { background: #b3541e; color: #fff; font-size: 11px; padding: 1px 6px; margin-left: 6px; }
+  dialog .btn.ghost { color: var(--ink); border-color: var(--ink); background: transparent; }
+  .dlg-head .btn.ghost { color: var(--cream); border-color: var(--cream); }
+  #errorDlg { width: min(560px, 94vw); }
+  #errorDlg .dlg-body { font-size: 15px; }
+  #errorDlg .acts { display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end; }
+  #healthDetail { font-size: 12px; color: #cbb99c; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  /* ---- liver close-up: results as docked panels beside the liver view, not a separate window ---- */
+  #liverUI { position: absolute; inset: 0; display: none; pointer-events: none; z-index: 4; }
+  #stage[data-phase="liver"] #liverUI { display: block; }
+  .dock { position: absolute; top: 2.5%; bottom: 2.5%; width: 28%; font-size: calc(var(--u) * 1.5); overflow: auto; pointer-events: auto; background: rgba(255, 250, 240, 0.95);
+    color: var(--ink); border: 3px solid var(--ink); box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5); animation: dockin 0.35s ease-out; }
+  .dock.a { left: 1.5%; } .dock.b { right: 1.5%; }
+  .dock .drug { border: 0; border-top: 9px solid var(--amber); background: transparent; padding: 10px 12px; margin: 0; }
+  .dock .drug.b { border-top-color: var(--teal); }
+  .dock .drug h3 { font-size: 1.5em; }
+  .dock .ident { font-size: 0.8em; }
+  .dock .grp { font-size: 0.75em; }
+  .dock .tbl .v { font-size: 1.7em; }
+  .dock .tbl .u, .dock .tbl .sub { font-size: 0.75em; }
+  .dock .flag { font-size: 0.95em; }
+  .dock .flag small { font-size: 0.8em; }
+  .dock details.scr > summary, .dock .rows { font-size: 0.95em; }
+  .dock .screen p { font-size: 0.8em; }
+  @keyframes dockin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  #liverTop { position: absolute; left: 31%; right: 31%; top: 2.5%; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+  #liverTop .btn { pointer-events: auto; padding: 5px 12px; font-size: 14px; background: var(--cream); color: var(--ink); border-color: var(--ink); }
+  #liverTitle { background: rgba(244, 231, 200, 0.94); color: var(--ink); border: 3px solid var(--ink); padding: 4px 8px; font-weight: bold;
+    font-size: calc(var(--u) * 1.5); text-align: center; }
+  #liverNote { position: absolute; left: 34%; right: 34%; bottom: 1.5%; background: rgba(244, 231, 200, 0.94); color: var(--ink); border: 3px solid var(--ink);
+    padding: 3px 6px; font-size: calc(var(--u) * 0.9); line-height: 1.25; pointer-events: auto; border-width: 2px; }
+  #liverNote .ft { margin-top: 2px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .dock { animation: none; } }
+</style>
+</head>
+<body>
+<div id="mockbanner">MOCK MODE (?mock=1): fixture values only. These are not model predictions.</div>
+<div id="bar"><strong>TRIPWIRE MEDICINE CABINET</strong><span id="mode" class="badge off">CHECKING</span><span id="healthDetail"></span></div>
+
+<main id="stage" data-phase="boot" data-view="cabinet" aria-label="Medicine cabinet demo">
+  <section id="cabinet" aria-label="Medicine cabinet: choose two bottles"></section>
+  <div id="slots">
+    <div class="slot" id="slotA"><span class="label">SLOT A</span><span class="pill" style="background:#d98e2b"></span><span class="nm">choose a bottle</span></div>
+    <div class="slot" id="slotB"><span class="label">SLOT B</span><span class="pill" style="background:#2f7f79"></span><span class="nm">choose a bottle</span></div>
+  </div>
+  <canvas id="fx" width="960" height="720" aria-label="Illustrative animation of the selected pills"></canvas>
+  <button id="liverBtn" aria-label="Open the results report"></button>
+  <div id="liverHint">Results ready: click the liver</div>
+  <div id="liverUI">
+    <aside id="dockA" class="dock a" role="region" aria-label="Predictions for the first drug"></aside>
+    <aside id="dockB" class="dock b" role="region" aria-label="Predictions for the second drug"></aside>
+    <div id="liverTop"><button id="backBody" class="btn ghost" type="button">Back to body</button><span id="liverTitle"></span></div>
+    <div id="liverNote"></div>
+  </div>
+</main>
+
+<div id="controls">
+  <button id="predict" class="btn" disabled>Predict</button>
+  <button id="clear" class="btn ghost">Clear selection</button>
+  <button id="openResults" class="btn alt" hidden>Open results</button>
+  <button id="again" class="btn ghost" hidden>New prediction</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+
+
+<dialog id="errorDlg" aria-labelledby="errTitle">
+  <div class="dlg-head"><h2 id="errTitle">Prediction did not finish</h2></div>
+  <div class="dlg-body"><div id="errText"></div>
+    <div class="acts"><button id="errRetry" class="btn">Retry</button><button id="errBack" class="btn ghost">Back to cabinet</button></div></div>
+</dialog>
+
+<script>
+"use strict";
+// ======================================================================= configuration
+const PARAMS = new URLSearchParams(location.search);
+const MOCK = PARAMS.has("mock");                 // development fixtures only; never the default
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches || PARAMS.has("reduced");
+const API = "";                                  // same origin as the backend server
+const PILL = ["#d98e2b", "#2f7f79"];             // one pill colour per selected drug
+
+const FALLBACK_NAMES = ["fluvoxamine","fluoxetine","paroxetine","mirabegron","clarithromycin","itraconazole","erythromycin",
+  "verapamil","fluconazole","rifampin","carbamazepine","phenytoin","ritonavir","levetiracetam","pregabalin"];
+const BOTTLE_COLORS = [
+  ["#a8d8dc","#5fb3b8","#2f7a80","#2f8fbf"],["#e5b8e6","#b56fbf","#7c3f8b","#4aa8a0"],["#fff09a","#e7c843","#9c8420","#c46aa6"],
+  ["#e9f5a6","#a9c95a","#6e8c2b","#4caf50"],["#ffd3a0","#e8894a","#a24e1b","#e03b3b"],["#c2e8c0","#6dbf72","#367d3c","#6e9fd8"],
+  ["#ffc2cb","#e07a88","#9f3b48","#f0a040"],["#dfe8ea","#9db5bb","#5e7379","#7bbb3a"],["#f2d6a1","#c89b4f","#7d5a23","#2f7f79"],
+  ["#ffb3b3","#e05e5e","#8f2d2d","#e04444"],["#d6c8ff","#9783e0","#50409a","#e8a0c8"],["#c9f0ea","#6fc7b8","#2e7f72","#4d8be0"],
+  ["#ffe0b8","#f0a85c","#a65f1f","#d9a53a"],["#e6f7d0","#a7d877","#5e8f35","#86c05a"],["#fbd2e8","#e58ab8","#a2426f","#b56fbf"]];
+const BOTTLE = ["..kkkk..",".kCCCCk.",".kcccDk.",".kDDDDk.","kkkkkkkk","kwhwwssk","kwhwwssk","kwLLLLsk",
+  "kwLLLLsk","kwLLLLsk","kwLLLLsk","kwwwwwsk","kaaaaaak","kkkkkkkk"];
+
+// figure artwork: placed at FIG in the 240 x 180 logical canvas; anchors are fractions of the image
+const FIG = { x: 48, y: 0.75, w: 144, h: 177.75 };   // the figure sprite is 144 x 178 pixels: one sprite pixel = one scene pixel
+const at = (u, v) => [FIG.x + u * FIG.w, FIG.y + v * FIG.h];
+const A = {
+  mouth: at(0.4965, 0.150), throat: at(0.4965, 0.215), gullet: at(0.496, 0.270), stomach: at(0.5396, 0.393),
+  liver: at(0.4618, 0.3661), liverR: [0.066 * FIG.w, 0.036 * FIG.h],
+};
+
+// ======================================================================= state
+const S = { names: [], selected: [], phase: "boot", running: false, req: null, healthy: false, lastData: null, t0: 0, tPhase: 0 };
+const $ = (id) => document.getElementById(id);
+const stage = $("stage"), fx = $("fx"), mainCtx = fx.getContext("2d");
+let ctx = mainCtx;
+ctx.imageSmoothingEnabled = false;
+const LO = document.createElement("canvas"); LO.width = 320; LO.height = 240; const loCtx = LO.getContext("2d");   // pixel grid: 4 device px per pixel
+let SKIP_LIVER = false;
+
+const figure = new Image(); figure.src = "/assets/xray_figure.png";
+const glow = new Image(); glow.src = "/assets/xray_glow.png";
+const liverImg = new Image(); liverImg.src = "/assets/liver_hd.png";
+const backdrop = new Image(); backdrop.src = "/assets/xray_backdrop.png";
+
+function setPhase(p) {
+  S.phase = p; S.tPhase = performance.now();
+  stage.dataset.phase = p;
+  stage.dataset.view = (p === "select" || p === "boot" || p === "loading") ? "cabinet" : "canvas";
+  refreshControls();
+}
+function say(text, isError) { const el = $("status"); el.textContent = text; el.className = isError ? "error" : ""; }
+
+// ======================================================================= layout
+function fit() { stage.style.setProperty("--u", (stage.clientWidth / 100) + "px"); positionLiver(); }
+function positionLiver() {
+  const b = $("liverBtn"), h = $("liverHint");
+  const [lx, ly] = A.liver, [rx, ry] = A.liverR;
+  const pad = 1.5;
+  b.style.left = ((lx - rx * pad) / 240 * 100) + "%"; b.style.top = ((ly - ry * pad) / 180 * 100) + "%";
+  b.style.width = (2 * rx * pad / 240 * 100) + "%"; b.style.height = (2 * ry * pad / 180 * 100) + "%";
+  h.style.left = ((lx + rx * 1.4) / 240 * 100) + "%"; h.style.top = ((ly - 3) / 180 * 100) + "%";
+}
+window.addEventListener("resize", fit);
+
+// ======================================================================= cabinet
+function bottleCanvas(colors) {
+  const c = document.createElement("canvas"); c.width = 8; c.height = 14;
+  const g = c.getContext("2d");
+  const map = { k: "#2a1d12", C: colors[0], c: colors[1], D: colors[2], w: "#efe2bf", h: "#ffffff", s: "#cfc4a8", L: colors[3], a: "#b87a2c" };
+  BOTTLE.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== ".") { g.fillStyle = map[ch]; g.fillRect(x, y, 1, 1); } }));
+  return c;
+}
+function buildCabinet(names) {
+  const root = $("cabinet"); root.innerHTML = "";
+  for (let r = 0; r < 3; r++) {
+    const shelf = document.createElement("div"); shelf.className = "shelf";
+    for (let c = 0; c < 5; c++) {
+      const i = r * 5 + c, name = names[i];
+      const b = document.createElement("button"); b.className = "bottle"; b.type = "button";
+      b.setAttribute("aria-pressed", "false"); b.dataset.name = name.name;
+      b.setAttribute("aria-label", name.display + ", bottle " + (i + 1));
+      b.appendChild(bottleCanvas(BOTTLE_COLORS[i % BOTTLE_COLORS.length]));
+      const tag = document.createElement("span"); tag.className = "tag"; b.appendChild(tag);
+      const nm = document.createElement("span"); nm.className = "name"; nm.textContent = name.display; b.appendChild(nm);
+      b.addEventListener("click", () => toggle(name.name));
+      shelf.appendChild(b);
+    }
+    root.appendChild(shelf);
+  }
+}
+function toggle(name) {
+  if (S.running || S.phase !== "select") return;
+  const i = S.selected.indexOf(name);
+  if (i >= 0) S.selected.splice(i, 1);
+  else if (S.selected.length < 2) S.selected.push(name);
+  else { say("Two bottles are already selected. Click one to put it back, or press Clear selection."); return; }
+  renderSelection();
+}
+function displayName(n) { const f = S.names.find((x) => x.name === n); return f ? f.display : n; }
+function renderSelection() {
+  document.querySelectorAll(".bottle").forEach((b) => {
+    const i = S.selected.indexOf(b.dataset.name);
+    b.setAttribute("aria-pressed", i >= 0 ? "true" : "false");
+    b.querySelector(".tag").textContent = i >= 0 ? "AB"[i] : "";
+  });
+  ["slotA", "slotB"].forEach((id, i) => {
+    const el = $(id), n = S.selected[i];
+    el.classList.toggle("filled", !!n);
+    el.querySelector(".nm").textContent = n ? displayName(n) : "choose a bottle";
+  });
+  if (S.phase === "select") say(S.selected.length === 2 ? "Ready. Press Predict." : "Choose two bottles from the cabinet.");
+  refreshControls();
+}
+function refreshControls() {
+  $("predict").disabled = !(S.phase === "select" && S.selected.length === 2 && S.healthy && !S.running);
+  $("clear").disabled = S.running || S.phase !== "select";
+  $("openResults").hidden = S.phase !== "ready";
+  $("again").hidden = !(S.phase === "ready" || S.phase === "error");
+  $("predict").hidden = S.phase !== "select" && S.phase !== "boot" && S.phase !== "loading";
+  $("clear").hidden = $("predict").hidden;
+}
+
+// ======================================================================= backend
+async function pollHealth() {
+  if (MOCK) { S.healthy = true; $("mode").textContent = "MOCK"; $("mode").className = "badge mock"; $("mockbanner").style.display = "block";
+    $("healthDetail").textContent = "fixtures only"; if (S.phase === "boot") enterSelect(); return; }
+  try {
+    const r = await fetch(API + "/api/health", { cache: "no-store" });
+    const h = await r.json();
+    if (h.ready) {
+      S.healthy = true; $("mode").textContent = "LIVE"; $("mode").className = "badge live";
+      $("healthDetail").textContent = "models loaded";
+      if (S.phase === "boot" || S.phase === "loading") enterSelect();
+      return;
+    }
+    S.healthy = false;
+    const failed = Object.entries(h.groups).filter(([, g]) => g.state === "failed");
+    if (failed.length) {
+      $("mode").textContent = "NOT READY"; $("mode").className = "badge off";
+      $("healthDetail").textContent = "model check failed: " + failed.map(([k, g]) => k + ": " + g.error).join("; ");
+      say("A model group failed its load checks, so predictions are disabled. No substitute values are shown.", true);
+    } else {
+      $("mode").textContent = "LOADING"; $("mode").className = "badge off";
+      $("healthDetail").textContent = Object.entries(h.groups).map(([k, g]) => k + ": " + (g.progress || g.state)).join(" | ");
+      say("Models are loading. Predict becomes available when every model has passed its checks.");
+      if (S.phase === "boot") setPhase("loading");
+    }
+    setTimeout(pollHealth, 2500);
+  } catch (e) {
+    S.healthy = false; $("mode").textContent = "OFFLINE"; $("mode").className = "badge off";
+    $("healthDetail").textContent = "backend not reachable";
+    say("The backend is not reachable at this address. Start it with the command in the project notes, then reload.", true);
+    setTimeout(pollHealth, 4000);
+  }
+}
+async function loadPanel() {
+  let list = null;
+  if (!MOCK) { try { list = (await (await fetch(API + "/api/panel")).json()).panel; } catch (e) { list = null; } }
+  S.names = list ? list.map((x) => ({ name: x.name, display: x.display_name }))
+                 : FALLBACK_NAMES.map((n) => ({ name: n, display: n[0].toUpperCase() + n.slice(1) }));
+  buildCabinet(S.names);
+}
+function enterSelect() { setPhase("select"); S.selected = []; renderSelection(); fit(); }
+
+function mockResponse(a, b) {
+  const v = (n, k) => 3 + ((n.length * (k + 3)) % 40) / 10;
+  const drug = (n) => ({ name: n, display_name: n[0].toUpperCase() + n.slice(1),
+    identity: { pubchem_cid: "MOCK", chemical_form: "MOCK", stereo_status: "MOCK", representation: "single_structure", n_structures: 1 },
+    potency: { CYP1A2: { status: "ok", value: v(n, 1), unit: "pIC50", kind: "inhibition" }, CYP2C9: { status: "ok", value: v(n, 2), unit: "pIC50", kind: "inhibition" },
+      CYP2D6: { status: "ok", value: v(n, 3), unit: "pIC50", kind: "inhibition" }, CYP3A4: { status: "ok", value: v(n, 4), unit: "pIC50", kind: "inhibition" },
+      PXR: { status: "ok", value: v(n, 5), unit: "pEC50", kind: "activation", secondary_aux_off_value: v(n, 6) } },
+    screen: { CYP1A2: { status: "ok", value: -0.5, unit: "log2fc" }, CYP2C9: { status: "unavailable", reason: "MOCK: example of an unavailable value" },
+      CYP2D6: { status: "ok", value: 0.1, unit: "log2fc" }, CYP3A4: { status: "ok", value: -1.2, unit: "log2fc" },
+      PXR_8p25uM: { status: "ok", unit: "log2fc", seeds: { 20261125: 0.2, 20261126: 0.3, 20261127: 0.25 }, mean: 0.25 } },
+    discordance: PARAMS.get("mockflag") === "review"
+      ? { status: "review", label: "Opposing predicted assay signals: review together", rule_label: "Exploratory rule",
+          detail: { cyp3a4_screen_log2fc: -1.2, pxr_8p25uM_screen_log2fc_mean: 1.4 } }
+      : { status: "not_configured", label: "Predicted interaction profile: not configured", note: "Trigger thresholds are not yet approved, so no status is evaluated." } });
+  return new Promise((res) => setTimeout(() => res({ request_id: "mock", mode: "mock", elapsed_seconds: 0, drugs: [drug(a), drug(b)],
+    pair_note: "MOCK fixture. No pair-level interaction value is computed." }), Number(PARAMS.get("mockdelay") || 6000)));
+}
+function startRequest(a, b) {
+  S.req = { state: "pending", data: null, error: null };
+  const mockFail = () => new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("MOCK: simulated backend failure"), { code: 500 })),
+    Number(PARAMS.get("mockdelay") || 6000)));
+  const p = MOCK ? (PARAMS.has("mockfail") ? mockFail() : mockResponse(a, b)) : fetch(API + "/api/predict", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ drug_a: a, drug_b: b }) }).then(async (r) => {
+      const body = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(body.reason || ("HTTP " + r.status)), { code: r.status, body });
+      return body; });
+  p.then((data) => { S.req = { state: "ok", data, error: null }; onSettled(); })
+   .catch((err) => { S.req = { state: "error", data: null, error: describeError(err) }; onSettled(); });
+}
+function describeError(err) {
+  if (err.code === 409) return "A prediction is already running on the backend. Wait for it to finish, then retry.";
+  if (err.code === 503) return "The models are not ready: " + err.message;
+  if (err.code === 400) return "The request was rejected: " + err.message;
+  if (err instanceof TypeError) return "The backend could not be reached. Check that it is still running.";
+  return err.message || "Unknown error.";
+}
+// The request, not a timer, decides when the animation ends.
+function onSettled() {
+  if (S.req.state === "error") { stopRunning(); showError(S.req.error); return; }
+  if (S.phase === "xray") { if (REDUCED) enterReady(); else say(HELD); }   // otherwise the frame loop reveals it after one full pass
+  // before the x-ray scene the response is retained and revealed once the pills have made one pass there
+}
+function stopRunning() { S.running = false; }
+
+// ======================================================================= flow
+function predict() {
+  if (S.running || S.selected.length !== 2) return;
+  S.running = true; S.lastData = null;
+  say("Taking the pills while live predictions run...");
+  startRequest(S.selected[0], S.selected[1]);
+  if (REDUCED) { arriveXray(); } else { setPhase("take"); }
+  refreshControls();
+}
+const HELD = "Predictions received. Finishing the illustrative animation...";
+function arriveXray() {
+  setPhase("xray");
+  fit();
+  const done = S.req && S.req.state === "ok";
+  if (done && REDUCED) enterReady();
+  else say(done ? HELD : "Running live predictions on this computer. The animation is illustrative only and ends when the models finish.");
+}
+function enterReady() {
+  S.running = false; S.lastData = S.req.data;
+  setPhase("ready"); fit();
+  say("Results ready. Click the liver (or press Open results) to see the model predictions.");
+  $("liverBtn").focus({ preventScroll: true });
+}
+function showError(text) {
+  setPhase("error");
+  say("Prediction did not finish. No values are shown.", true);
+  $("errText").textContent = text;
+  if (!$("errorDlg").open) $("errorDlg").showModal();
+}
+function backToCabinet() { if ($("errorDlg").open) $("errorDlg").close(); S.running = false; S.req = null; enterSelect(); }
+$("predict").addEventListener("click", predict);
+$("clear").addEventListener("click", () => { S.selected = []; renderSelection(); });
+$("liverBtn").addEventListener("click", openResults);
+$("openResults").addEventListener("click", openResults);
+$("again").addEventListener("click", backToCabinet);
+$("errBack").addEventListener("click", backToCabinet);
+$("errRetry").addEventListener("click", () => { $("errorDlg").close(); S.running = false; S.req = null; predict(); });
+$("errorDlg").addEventListener("cancel", (e) => e.preventDefault());
+
+// ======================================================================= results panel
+const fmt = (v) => (Math.round(v * 100) / 100).toFixed(2);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function tRow(tbl, label, cell, unit, secondary) {
+  tbl.appendChild(el("div", "k", label));
+  if (!cell || cell.status !== "ok") {
+    tbl.appendChild(el("div", "v na", "unavailable")); tbl.appendChild(el("div", "u", ""));
+    tbl.appendChild(el("div", "sub", (cell && cell.reason) || "no value returned")); return;
+  }
+  tbl.appendChild(el("div", "v", fmt(cell.value))); tbl.appendChild(el("div", "u", unit));
+  if (secondary !== undefined) tbl.appendChild(el("div", "sub", "Secondary (aux-off model): " + fmt(secondary) + ". Predicted activation in the assay, not the size of enzyme induction."));
+}
+function flagBlock(f) {
+  f = f || { status: "not_configured", label: "Predicted interaction profile: not configured" };
+  const box = el("div", "flag" + (f.status === "review" ? " review" : ""));
+  box.appendChild(el("b", "", f.label));
+  const bits = [];
+  if (f.status === "review" || f.status === "rule_not_met") {
+    const d = f.detail || {};
+    bits.push((f.rule_label || "Exploratory rule") + ": CYP3A4 screen " + fmt(d.cyp3a4_screen_log2fc) + ", PXR 8.25 uM screen " + fmt(d.pxr_8p25uM_screen_log2fc_mean));
+    if (f.status === "review") bits.push("Opposing predicted signals; review them together. This does not say which effect dominates.");
+    if (f.note) bits.push(f.note);
+  } else if (f.status === "unavailable") bits.push(f.reason || "inputs unavailable");
+  else if (f.note) bits.push(f.note);
+  bits.forEach((t) => box.appendChild(el("small", "", t)));
+  return box;
+}
+function drugPanel(d, idx) {
+  const box = el("section", "drug " + "ab"[idx]);
+  const h = el("h3", "", d.display_name); if (S.lastData && S.lastData.mode === "mock") h.appendChild(el("span", "mocktag", "MOCK"));
+  box.appendChild(h);
+  if ((d.identity || {}).stereo_status === "mixture_of_four_cis_stereoisomers_equal_weight") box.appendChild(el("div", "ident", "mixture of four cis stereoisomers, equal weight"));
+  box.appendChild(el("div", "grp", "Inhibition potency (CYP)"));
+  const t1 = el("div", "tbl");
+  ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"].forEach((k) => tRow(t1, k, d.potency[k], "pIC50"));
+  box.appendChild(t1);
+  box.appendChild(el("div", "grp", "Activation potency (PXR)"));
+  const t2 = el("div", "tbl"); const px0 = d.potency.PXR;
+  tRow(t2, "PXR", px0, "pEC50", px0 && px0.status === "ok" ? px0.secondary_aux_off_value : undefined);
+  box.appendChild(t2);
+  box.appendChild(flagBlock(d.discordance));
+  const det = document.createElement("details"); det.className = "scr"; det.appendChild(el("summary", "", "Supporting screen predictions"));
+  const sc = el("div", "screen");
+  sc.appendChild(el("p", "", "Native-unit log2 fold-change from the screen-head models."));
+  const rows = el("div", "rows");
+  const row = (k, cell) => {
+    rows.appendChild(el("div", "", k));
+    if (cell && cell.status === "ok") { rows.appendChild(el("div", "r", fmt(cell.value))); return; }
+    rows.appendChild(el("div", "r", "unavailable")); rows.appendChild(el("div", "why", (cell && cell.reason) || "no value returned"));
+  };
+  ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"].forEach((k) => row(k + " screen", d.screen[k]));
+  const px = d.screen.PXR_8p25uM;
+  row("PXR 8.25 uM screen (mean)", px && px.status === "ok" ? { status: "ok", value: px.mean } : px);
+  sc.appendChild(rows); det.appendChild(sc); box.appendChild(det);
+  return box;
+}
+function enterLiver() {
+  if (S.phase !== "ready" || !S.lastData) return;
+  const data = S.lastData, [a, b] = data.drugs;
+  [["dockA", a, 0], ["dockB", b, 1]].forEach(([id, d, i]) => { const dock = $(id); dock.replaceChildren(drugPanel(d, i)); dock.scrollTop = 0; });
+  $("liverTitle").textContent = a.display_name + " and " + b.display_name + ": model predictions";
+  $("liverNote").replaceChildren(
+    el("div", "fr", "Predicted assay potencies (higher = more potent), not organ effects or clinical risk. Illustrative view."),
+    el("div", "ft", (data.mode === "mock" ? "MOCK fixture values. " : "Live model outputs" + (data.elapsed_seconds ? " (" + data.elapsed_seconds + " s). " : ". ")) +
+      "No pair-level interaction computed. Nonclinical demo."));
+  setPhase(REDUCED ? "liver" : "zoomin");
+  say("Viewing the model predictions. Press Esc or Back to body to return.");
+  if (REDUCED) $("backBody").focus({ preventScroll: true });
+}
+function backToBody() {
+  if (S.phase !== "liver") return;
+  setPhase(REDUCED ? "ready" : "zoomout");
+  say("Results ready. Click the liver (or press Open results) to see the model predictions.");
+  if (REDUCED) $("liverBtn").focus({ preventScroll: true });
+}
+function openResults() { enterLiver(); }   // kept as the name used by the liver and the "Open results" button
+$("backBody").addEventListener("click", backToBody);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.phase === "liver") backToBody(); });
+
+// ======================================================================= animation
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, t) => a + (b - a) * t;
+function R(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+function path(points, s) {                       // point at fraction s along a polyline
+  const L = []; let total = 0;
+  for (let i = 1; i < points.length; i++) { const d = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]); L.push(d); total += d; }
+  let target = clamp01(s) * total;
+  for (let i = 0; i < L.length; i++) { if (target <= L[i]) { const k = L[i] ? target / L[i] : 0; return [lerp(points[i][0], points[i + 1][0], k), lerp(points[i][1], points[i + 1][1], k)]; } target -= L[i]; }
+  return points[points.length - 1];
+}
+function bez(p0, p1, p2, t) { const u = 1 - t; return [u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]; }
+
+// ---- scene 1: a person takes the two selected pills (about 3.4 s), drawn as smooth shaded vector art
+const TAKE = 3.4;
+function lg(x0, y0, x1, y1, stops) { const g = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
+function rg(x, y, r0, r1, stops) { const g = ctx.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
+function rr(x, y, w, h, r, fill) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); }
+function ell(x, y, rx, ry, fill) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); }
+// ---- scene 1 (pixel art): the room and the person are built from flat shapes on the 320x240 grid, not gradients
+const K43 = 4 / 3, PK = 1.22 * K43, POX = 160, POY = 32;            // person units -> grid pixels
+const hexc = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const PAL = {
+  skin: ["#b27a5a", "#efc6a0", "#f8dcbe"].map(hexc), shirt: ["#1b4a47", "#2f7f79", "#4fb0a8"].map(hexc), pants: ["#222d4a", "#3d4d70", "#5a6c92"].map(hexc),
+  hair: ["#241810", "#3b2a1d", "#5a432e"].map(hexc), shoe: ["#1b120d", "#3a2a20", "#5a4332"].map(hexc), ink: hexc("#2a1d12"), belt: hexc("#222d4a"), buckle: hexc("#d6b85a"),
+  mouth: hexc("#6d2a20"), lip: hexc("#b0714f"), white: hexc("#ffffff"),
+};
+let pbuf = null;
+const put = (x, y, c) => { if (x < 0 || y < 0 || x >= 320 || y >= 240) return; const i = (y * 320 + x) * 4; pbuf[i] = c[0]; pbuf[i + 1] = c[1]; pbuf[i + 2] = c[2]; pbuf[i + 3] = 255; };
+const getc = (x, y) => { const i = (y * 320 + x) * 4; return [pbuf[i], pbuf[i + 1], pbuf[i + 2], pbuf[i + 3]]; };
+const sameC = (a, b) => a[3] === 255 && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+function polyFill(pts, c, only) {
+  const ys = pts.map((p) => p[1]); const y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+  for (let y = y0; y <= y1; y++) {
+    const yc = y + 0.5, xs = [];
+    for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= yc && b[1] > yc) || (b[1] <= yc && a[1] > yc)) xs.push(a[0] + (yc - a[1]) * (b[0] - a[0]) / (b[1] - a[1])); }
+    xs.sort((p, q) => p - q);
+    for (let j = 0; j + 1 < xs.length; j += 2) for (let x = Math.ceil(xs[j] - 0.5); x <= Math.floor(xs[j + 1] - 0.5); x++) { if (!only || (x >= 0 && y >= 0 && x < 320 && y < 240 && sameC(getc(x, y), only))) put(x, y, c); }
+  }
+}
+function capFill(p, q, w, c, only) {
+  const r = w / 2, x0 = Math.floor(Math.min(p[0], q[0]) - r), x1 = Math.ceil(Math.max(p[0], q[0]) + r), y0 = Math.floor(Math.min(p[1], q[1]) - r), y1 = Math.ceil(Math.max(p[1], q[1]) + r);
+  const dx = q[0] - p[0], dy = q[1] - p[1], L2 = dx * dx + dy * dy || 1e-6;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const px = x + 0.5, py = y + 0.5; let t = ((px - p[0]) * dx + (py - p[1]) * dy) / L2; t = Math.max(0, Math.min(1, t));
+    const ex = p[0] + dx * t - px, ey = p[1] + dy * t - py;
+    if (ex * ex + ey * ey <= r * r && (!only || (x >= 0 && y >= 0 && x < 320 && y < 240 && sameC(getc(x, y), only)))) put(x, y, c);
+  }
+}
+const disc = (cx, cy, r, c, only) => capFill([cx, cy], [cx, cy], 2 * r, c, only);
+const P2 = (u, v) => [POX + u * PK, POY + v * PK];
+function limb(p, q, w, ramp) {                                   // flat base, a light stripe on the lit (left) side, a shadow stripe on the right
+  capFill(p, q, w, ramp[1]);
+  const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, s = nx < 0 ? 1 : -1;       // n points to screen-left
+  const lit = [nx * s * w * 0.30, ny * s * w * 0.30], dark = [-nx * s * w * 0.32, -ny * s * w * 0.32];
+  capFill([p[0] + lit[0], p[1] + lit[1]], [q[0] + lit[0], q[1] + lit[1]], w * 0.28, ramp[2], ramp[1]);
+  capFill([p[0] + dark[0], p[1] + dark[1]], [q[0] + dark[0], q[1] + dark[1]], w * 0.34, ramp[0], ramp[1]);
+}
+function rot(d, a) { const c = Math.cos(a), s = Math.sin(a); return [d[0] * c - d[1] * s, d[0] * s + d[1] * c]; }
+// relaxed hand seen from the front with the palm toward the thigh. b base, l light, s shadow / finger separation. Column 0 is the inner (thumb) side.
+const HAND_T = [
+  "..bbbl..",
+  ".sbbbbl.",
+  ".bbbbbbl",
+  "bsbbbbbl",
+  "bsbbbbbl",
+  "bbsbbbbl",
+  "bbsbsbsl",
+  ".b.bsbsb",
+  "...bsbsb",
+  "...bsbsb",
+  "...bsbs.",
+  "....s...",
+];
+function hand(W, d, curl, sx) {                                  // same shape at every angle: sampled in the hand's own coordinates
+  const sk = PAL.skin, col = { b: sk[1], l: sk[2], s: sk[0] }, across = [d[1], -d[0]];      // 'across' points screen-right when the hand hangs
+  for (let y = Math.floor(W[1] - 16); y <= W[1] + 16; y++) for (let x = Math.floor(W[0] - 16); x <= W[0] + 16; x++) {
+    const px = x + 0.5 - W[0], py = y + 0.5 - W[1];
+    let u = px * across[0] + py * across[1]; const v = px * d[0] + py * d[1] + 1.0;
+    if (sx < 0) u = -u;                                                                      // mirror so the thumb stays on the inner side
+    const c = Math.floor(u + 4), r = Math.floor(v / (1 - 0.18 * curl));
+    if (r < 0 || r >= HAND_T.length || c < 0 || c >= 8) continue;
+    const ch = HAND_T[r][c]; if (ch !== ".") put(x, y, col[ch]);
+  }
+}
+function shoe(sx) {                                              // a shoe with heel, toe cap and a sole line
+  const x = sx * 6.65, pts = [[x - 4.6, 94], [x + 4.6, 94], [x + 4.8 + sx * 0.8, 97.6], [x + 6.0 + sx * 1.8, 99.2], [x + 6.2 + sx * 1.8, 101.2], [x - 5.6, 101.2], [x - 5.2, 97.4]].map((q) => P2(q[0], q[1]));
+  polyFill(pts, PAL.shoe[1]);
+  polyFill([P2(x - 5.6, 100.0), P2(x + 6.2 + sx * 1.8, 100.0), P2(x + 6.2 + sx * 1.8, 101.2), P2(x - 5.6, 101.2)], PAL.shoe[0], PAL.shoe[1]);
+  polyFill([P2(x - 4.2, 94.4), P2(x + 1.2, 94.4), P2(x + 1.2, 96.0), P2(x - 4.2, 96.0)], PAL.shoe[2], PAL.shoe[1]);
+}
+function ik(Sh, target, L1, L2) {
+  const dx = target[0] - Sh[0], dy = target[1] - Sh[1], d = Math.max(0.001, Math.hypot(dx, dy)), dd = Math.min(d, L1 + L2 - 0.01), ux = dx / d, uy = dy / d;
+  const a = (L1 * L1 - L2 * L2 + dd * dd) / (2 * dd), hh = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const e1 = [Sh[0] + a * ux - hh * uy, Sh[1] + a * uy + hh * ux], e2 = [Sh[0] + a * ux + hh * uy, Sh[1] + a * uy - hh * ux];
+  return { elbow: e1[1] > e2[1] ? e1 : e2, hand: [Sh[0] + ux * dd, Sh[1] + uy * dd] };
+}
+function arm(Sh, E, Wr, curl, sx) {
+  limb(P2(...Sh), P2(...E), 5.8 * PK, PAL.shirt);                // short sleeve
+  const e = P2(...E), w = P2(...Wr), dx = w[0] - e[0], dy = w[1] - e[1], L = Math.hypot(dx, dy) || 1, mid = [e[0] + dx * 0.55, e[1] + dy * 0.55];
+  limb(e, mid, 4.3 * PK, PAL.skin); limb(mid, w, 3.4 * PK, PAL.skin);
+  hand(w, [dx / L, dy / L], curl, sx);
+}
+function drawPerson(t) {
+  const raise = ease((t - 0.5) / 1.1), lower = ease((t - 2.3) / 0.7), k = raise * (1 - lower);
+  const tilt = ease((t - 1.5) / 0.4) * (1 - ease((t - 2.4) / 0.4)), swallow = clamp01((t - 2.35) / 0.65), enter = t > 1.85, mouthOpen = t > 1.45 && t < 2.35, hy = -tilt * 0.9;
+  for (const sx of [-1, 1]) { const x = sx * 6.65;                                              // legs, pants shading, shoes
+    polyFill([P2(x - 4, 52), P2(x + 4, 52), P2(x + 4, 96), P2(x - 4, 96)], PAL.pants[1]);
+    polyFill([P2(x + 2.4, 52), P2(x + 4, 52), P2(x + 4, 96), P2(x + 2.4, 96)], PAL.pants[0], PAL.pants[1]);
+    polyFill([P2(x - 4, 52), P2(x - 2.8, 52), P2(x - 2.8, 96), P2(x - 4, 96)], PAL.pants[2], PAL.pants[1]);
+    shoe(sx); }
+  polyFill([[-9.4, 20], [-7.6, 16.2], [-3.2, 15.4], [3.2, 15.4], [7.6, 16.2], [9.4, 20], [9.4, 54], [-9.4, 54]].map((q) => P2(q[0], q[1])), PAL.shirt[1]);   // torso
+  polyFill([P2(5.8, 17), P2(9.4, 20), P2(9.4, 54), P2(5.8, 54)], PAL.shirt[0], PAL.shirt[1]); polyFill([P2(-9.4, 20), P2(-8.2, 17), P2(-8.2, 54), P2(-9.4, 54)], PAL.shirt[2], PAL.shirt[1]);
+  polyFill([P2(-9.4, 49.6), P2(9.4, 49.6), P2(9.4, 52.8), P2(-9.4, 52.8)], PAL.belt); polyFill([P2(-1.3, 49.8), P2(1.3, 49.8), P2(1.3, 52.6), P2(-1.3, 52.6)], PAL.buckle);
+  // resting arm (left of the screen): relaxed, upper arm beside the torso, forearm and wrist continuing down
+  arm([-10.8, 21.2], [-13.4, 38.6], [-13.9, 53.2], 0.0, -1);
+  polyFill([P2(-3.4, 12.2 + hy), P2(3.4, 12.2 + hy), P2(3.4, 17.6), P2(-3.4, 17.6)], PAL.skin[1]); polyFill([P2(0.6, 12.4 + hy), P2(3.4, 12.4 + hy), P2(3.4, 17.6), P2(0.6, 17.6)], PAL.skin[0], PAL.skin[1]);   // neck
+  if (swallow > 0 && swallow < 1) disc(...P2(0, 15.2 + swallow * 3.0), 1.2, PAL.skin[0]);
+  // head: skin, hair, ears, face
+  const hc = P2(0, 7 + hy), hxr = 5.7 * PK, hyr = 7.0 * PK, face = [];
+  for (let i = 0; i < 28; i++) { const a = i / 28 * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); face.push([hc[0] + c * hxr, hc[1] + s * hyr * (s > 0 ? 1.0 : 0.92)]); }
+  polyFill(face, PAL.skin[1]); polyFill(face.map((q) => [q[0] * 0 + q[0], q[1]]).filter((q) => q[0] > hc[0] + hxr * 0.45), PAL.skin[0], PAL.skin[1]);
+  disc(hc[0] - hxr - 0.6, hc[1] + 0.6, 1.5, PAL.skin[0]); disc(hc[0] + hxr + 0.6, hc[1] + 0.6, 1.5, PAL.skin[0]);
+  polyFill([[hc[0] - hxr - 0.8, hc[1] - 2], [hc[0] - hxr * 0.9, hc[1] - hyr * 0.95], [hc[0] - hxr * 0.3, hc[1] - hyr * 1.12], [hc[0] + hxr * 0.5, hc[1] - hyr * 1.1], [hc[0] + hxr * 0.95, hc[1] - hyr * 0.8], [hc[0] + hxr + 0.8, hc[1] - 1.0],
+            [hc[0] + hxr * 0.8, hc[1] - 2.2], [hc[0] + hxr * 0.35, hc[1] - hyr * 0.52], [hc[0] - hxr * 0.1, hc[1] - hyr * 0.42], [hc[0] - hxr * 0.55, hc[1] - hyr * 0.55], [hc[0] - hxr * 0.85, hc[1] - 0.6]], PAL.hair[1]);
+  polyFill([[hc[0] - hxr * 0.6, hc[1] - hyr * 1.0], [hc[0] + hxr * 0.1, hc[1] - hyr * 1.1], [hc[0] + hxr * 0.1, hc[1] - hyr * 0.9], [hc[0] - hxr * 0.6, hc[1] - hyr * 0.8]], PAL.hair[2], PAL.hair[1]);
+  for (const sgn of [-1, 1]) { const ex = hc[0] + sgn * 3.6, ey = hc[1] + 0.5; polyFill([[ex - 1, ey], [ex + 1, ey], [ex + 1, ey + 3], [ex - 1, ey + 3]], PAL.ink); put(Math.floor(ex - 0.5), Math.floor(ey), PAL.white);
+    polyFill([[ex - 1.8, ey - 2.6], [ex + 1.8, ey - 2.6], [ex + 1.8, ey - 1.6], [ex - 1.8, ey - 1.6]], PAL.hair[0]); }
+  put(Math.floor(hc[0]), Math.floor(hc[1] + 4.2), PAL.skin[0]); put(Math.floor(hc[0]), Math.floor(hc[1] + 5.2), PAL.skin[0]);
+  if (mouthOpen) { polyFill([[hc[0] - 2.4, hc[1] + 6.6], [hc[0] + 2.4, hc[1] + 6.6], [hc[0] + 2.0, hc[1] + 9.6], [hc[0] - 2.0, hc[1] + 9.6]], PAL.mouth); polyFill([[hc[0] - 1.2, hc[1] + 8.4], [hc[0] + 1.2, hc[1] + 8.4], [hc[0] + 1.2, hc[1] + 9.6], [hc[0] - 1.2, hc[1] + 9.6]], PAL.lip); }
+  else polyFill([[hc[0] - 2.4, hc[1] + 7.2], [hc[0] + 2.4, hc[1] + 7.2], [hc[0] + 2.4, hc[1] + 8.2], [hc[0] - 2.4, hc[1] + 8.2]], PAL.lip);
+  // active arm (right of the screen): hanging -> mouth -> hanging. The forearm turns inward in front of the body; the elbow stays by the side
+  const SR = [10.8, 21.2], ER = [lerp(13.1, 13.2, k), lerp(38.2, 33.6, k)];
+  const ang = lerp(86.9, 249.0, k) * Math.PI / 180, len = lerp(15.0, 16.4, k) * (1 - 0.22 * Math.sin(Math.PI * k));   // shorter mid-swing: it points toward the viewer
+  const WR = [ER[0] + Math.cos(ang) * len, ER[1] + Math.sin(ang) * len];
+  arm(SR, ER, WR, k, 1);
+  if (!enter) { const w = P2(...WR), ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux; [[-1.9, PILL[0]], [1.9, PILL[1]]].forEach(([o, c]) => { const q = [w[0] + ux * 7.6 + nx * o, w[1] + uy * 7.6 + ny * o]; capFill([q[0] - 1.4, q[1]], [q[0] + 1.4, q[1]], 2.6, hexc(c)); put(Math.floor(q[0] - 1), Math.floor(q[1] - 1), PAL.white); }); }
+}
+let roomCanvas = null;
+function buildRoom() {
+  const c = document.createElement("canvas"); c.width = 320; c.height = 240; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+  const fr = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  fr("#e8d9b4", 0, 0, 320, 187); fr("#efe3c4", 0, 0, 320, 56); fr("#dfcca2", 0, 150, 320, 31);
+  fr("#f3e9d0", 0, 181, 320, 6); fr("#b99f78", 0, 186, 320, 1);                                           // baseboard
+  fr("#8f6c49", 0, 187, 320, 53); fr("#a98258", 0, 187, 320, 2);
+  for (let y = 196, r = 0; y < 240; y += 8, r++) { fr("#6d4e32", 0, y, 320, 1); for (let x = (r % 2) * 40; x < 320; x += 80) fr("#6d4e32", x, y + 1, 1, 7); }
+  g.fillStyle = "#f1e6c8"; g.beginPath(); g.moveTo(27, 114); g.lineTo(80, 114); g.lineTo(170, 187); g.lineTo(60, 187); g.closePath(); g.fill();   // light from the window
+  g.fillStyle = "#a88259"; g.beginPath(); g.moveTo(60, 187); g.lineTo(170, 187); g.lineTo(215, 222); g.lineTo(95, 222); g.closePath(); g.fill();
+  fr("#b99b6c", 21, 34, 66, 84); fr("#9fd0e6", 25, 38, 58, 36); fr("#cfe9f2", 25, 74, 58, 40); fr("#b99b6c", 52, 38, 3, 76); fr("#b99b6c", 25, 73, 58, 3); fr("#a8895c", 18, 116, 72, 5);
+  fr("#dcefF6", 28, 42, 8, 2); fr("#dcefF6", 28, 46, 5, 2);
+  roomCanvas = c;
+}
+function drawTake(t) {
+  if (!roomCanvas) buildRoom();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(roomCanvas, 0, 0);
+  ctx.fillStyle = "#6d4e32"; for (let i = -3; i <= 3; i++) { const w = Math.round(48 * Math.sqrt(1 - (i / 3.6) ** 2)); ctx.fillRect(160 - w, 196 + i + 3, 2 * w, 1); }   // hard-edged floor shadow
+  pbuf = new Uint8ClampedArray(320 * 240 * 4); drawPerson(t);
+  const solid = new Uint8Array(320 * 240); for (let i = 0; i < 320 * 240; i++) solid[i] = pbuf[i * 4 + 3] === 255 ? 1 : 0;
+  for (let y = 0; y < 240; y++) for (let x = 0; x < 320; x++) {                                          // one-pixel outline
+    const i = y * 320 + x; if (solid[i]) continue;
+    if ((x > 0 && solid[i - 1]) || (x < 319 && solid[i + 1]) || (y > 0 && solid[i - 320]) || (y < 239 && solid[i + 320])) { pbuf[i * 4] = 42; pbuf[i * 4 + 1] = 29; pbuf[i * 4 + 2] = 18; pbuf[i * 4 + 3] = 255; }
+  }
+  if (!drawTake.cv) { drawTake.cv = document.createElement("canvas"); drawTake.cv.width = 320; drawTake.cv.height = 240; }
+  drawTake.cv.getContext("2d").putImageData(new ImageData(pbuf, 320, 240), 0, 0); ctx.drawImage(drawTake.cv, 0, 0); ctx.restore();
+}
+
+// ---- scene 2: x-ray view with illustrative travel (looping while the request is pending)
+const CYCLE = 4.6, GULLET = [A.mouth, A.throat, A.gullet, A.stomach];
+function drawLiverSprite() {                               // the liver sprite is never pixelated: it is the finish reference
+  if (liverImg.complete && liverImg.naturalWidth) {
+    const w = 104 / 864 * FIG.w, hh = w * liverImg.naturalHeight / liverImg.naturalWidth, [lx, ly] = A.liver;
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(liverImg, lx - w / 2, ly - hh / 2, w, hh); ctx.imageSmoothingEnabled = false;
+  }
+}
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function ditherLo() {                                       // limited palette with ordered dithering across the whole scene
+  const id = loCtx.getImageData(0, 0, 240, 180), d = id.data;
+  for (let y = 0; y < 180; y++) for (let x = 0; x < 240; x++) {
+    const i = (y * 240 + x) * 4, b = (BAY[(y & 3) * 4 + (x & 3)] / 16 - 0.5) * 7;
+    d[i] = Math.max(0, Math.min(255, Math.round((d[i] + b) / 16) * 16)); d[i + 1] = Math.max(0, Math.min(255, Math.round((d[i + 1] + b) / 16) * 16)); d[i + 2] = Math.max(0, Math.min(255, Math.round((d[i + 2] + b) / 16) * 16));
+  }
+  loCtx.putImageData(id, 0, 0);
+}
+function pixelScene(draw, liverFromY) {                     // draw into the low-res grid, scale up crisp, then lay the liver on top
+  ctx = loCtx; loCtx.setTransform(320 / 240, 0, 0, 320 / 240, 0, 0); loCtx.imageSmoothingQuality = "high"; SKIP_LIVER = true;
+  draw(); SKIP_LIVER = false; ctx = mainCtx;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(LO, 0, 0, 960, 720);
+  ctx.setTransform(4, 0, 0, 4, 0, 0);
+}
+function drawXrayBase(dim) {
+  ctx.imageSmoothingEnabled = true;
+  if (backdrop.complete && backdrop.naturalWidth) ctx.drawImage(backdrop, 0, 0, 240, 180);
+  else { ctx.fillStyle = "#0b1622"; ctx.fillRect(0, 0, 240, 180); }
+  ctx.imageSmoothingEnabled = false;
+  if (figure.complete && figure.naturalWidth) ctx.drawImage(figure, FIG.x, FIG.y, FIG.w, FIG.h);
+
+  ctx.imageSmoothingEnabled = false;
+  if (dim) { ctx.fillStyle = "rgba(8,12,18,0.55)"; ctx.fillRect(0, 0, 240, 180); }
+}
+function pxRect(x, y, w, h, c) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); ctx.restore(); }
+function glowDot(p, r, c) { const x = p[0] * K43, y = p[1] * K43; pxRect(x - 2, y - 2, 4, 4, "#14202c"); pxRect(x - 1, y - 1, 2, 2, c); }
+function pill(p, c) { const x = p[0] * K43, y = p[1] * K43; pxRect(x - 4, y - 3, 8, 6, "#14202c"); pxRect(x - 3, y - 2, 6, 4, c); pxRect(x - 2, y - 2, 2, 1, "#ffffff"); }
+function ring(t, radius, alpha) {
+  const [lx, ly] = A.liver; ctx.save(); ctx.strokeStyle = "rgba(255,206,110," + alpha * 0.85 + ")"; ctx.lineWidth = 1.0;
+  ctx.setLineDash([2.5, 2]); ctx.lineDashOffset = -t * 6; ctx.beginPath(); ctx.ellipse(lx, ly, radius * 1.25, radius, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
+function drawXray(t, mode) {
+  drawXrayBase(mode === "frozen");
+  if (mode === "ready") {                               // calm, clickable liver
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.2);
+    ring(REDUCED ? 0 : t, 11 + (REDUCED ? 0 : pulse * 2), 0.95); return;
+  }
+  if (mode !== "loop" || REDUCED) { ring(0, 11, 0.7); return; }
+  const u = (t % CYCLE) / CYCLE;
+  // pills travel mouth -> stomach (0.00-0.40), then particles drift stomach -> liver (0.38-0.82)
+  [0, 1].forEach((i) => { const s = (u - i * 0.07) / 0.34; if (s > 0 && s < 1) pill(path(GULLET, ease(s)), PILL[i]); });
+  for (let i = 0; i < 8; i++) {
+    const s = (u - 0.38 - i * 0.035) / 0.34; if (s <= 0 || s >= 1) continue;
+    const p = bez(A.stomach, [A.liver[0] + 8, A.stomach[1] + 4], A.liver, ease(s)); glowDot(p, 2.6, PILL[i % 2]);
+  }
+  const working = u > 0.5 ? 1 : 0.5; ring(t, 9.5 + Math.sin(t * 3) * 1.2, working);
+}
+function drawScan(t) {                                   // person scene above/below a sweeping scan band
+  const k = clamp01(t / 1.3), y = k * 182;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, y, 240, 180 - y); ctx.clip(); drawTake(TAKE); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 240, y); ctx.clip(); drawXrayBase(false); ctx.restore();
+  R(0, Math.round(y) - 4, 240, 3, "rgba(111,208,200,0.28)"); R(0, Math.round(y) - 1, 240, 2, "#d6fbf6"); R(0, Math.round(y) + 1, 240, 3, "rgba(111,208,200,0.28)");
+}
+
+// ---- scene 3: high-resolution close-up of liver tissue, built once (illustrative only; muted rose and plum tones)
+// Hepatocytes with nuclei, pale sinusoid channels with a few blood cells, and central veins, in the same
+// palette as the liver surface so the zoom hands off smoothly.
+const TW = 1280, TH = 960;
+let TISSUE = null;
+function hash(n) { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); n = n ^ (n >>> 15); return (n >>> 0) / 4294967296; }
+function buildTissue() {
+  const cs = 46, gw = Math.ceil(TW / cs) + 3, gh = Math.ceil(TH / cs) + 3;
+  const px = new Float32Array(gw * gh), py = new Float32Array(gw * gh);
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) { const i = gy * gw + gx; px[i] = (gx - 1) * cs + hash(i * 2 + 1) * cs; py[i] = (gy - 1) * cs + hash(i * 2 + 2) * cs; }
+  const c = document.createElement("canvas"); c.width = TW; c.height = TH; const g = c.getContext("2d");
+  const img = g.createImageData(TW, TH), d = img.data;
+  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+    const cx = Math.floor(x / cs) + 1, cy = Math.floor(y / cs) + 1;
+    let f1 = 1e9, f2 = 1e9, i1 = 0, i2 = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const gi = (cy + dy) * gw + (cx + dx), dist = Math.hypot(x - px[gi], y - py[gi]);
+      if (dist < f1) { f2 = f1; i2 = i1; f1 = dist; i1 = gi; } else if (dist < f2) { f2 = dist; i2 = gi; }
+    }
+    const edge = f2 - f1, tone = hash(i1 * 7 + 3);
+    const lo = Math.min(i1, i2), hi = Math.max(i1, i2), sinus = hash(lo * 9973 + hi) < 0.36;
+    const grain = (hash((x >> 1) * 7919 + (y >> 1) * 104729) - 0.5) * 16, dome = Math.max(0, 1 - f1 / (cs * 0.62)) * 16;
+    let r = 138 + tone * 30 + grain + dome, gc = 70 + tone * 22 + grain * 0.8 + dome * 0.5, b = 84 + tone * 22 + grain * 0.8 + dome * 0.5;
+    const nr = 8 + hash(i1 * 13 + 5) * 4;                                         // nucleus
+    if (f1 < nr + 1.5) {
+      const t = Math.max(0, Math.min(1, (nr + 1.5 - f1) / 3)), chrom = hash((x >> 1) * 31 + (y >> 1) * 17 + i1) < 0.18 ? 22 : 0;
+      r += (92 + chrom - r) * t; gc += (42 + chrom * 0.6 - gc) * t; b += (62 + chrom * 0.8 - b) * t;
+      if (f1 < 2.8) { r += (58 - r) * 0.6; gc += (24 - gc) * 0.6; b += (38 - b) * 0.6; }   // nucleolus
+    }
+    if (sinus && edge < 9) {                                                        // sinusoid: pale channel with a few blood cells
+      const k = Math.min(1, edge / 9), bx = (x / 9) | 0, by = (y / 9) | 0, sh = 0.78 + 0.22 * k;
+      const rbc = hash(bx * 7919 + by * 104729) < 0.14 && Math.hypot(x - (bx * 9 + 4.5), y - (by * 9 + 4.5)) < 3.4;      // round blood cells
+      const base = rbc ? [176, 100, 112] : [212, 178, 176]; r = base[0] * sh; gc = base[1] * sh; b = base[2] * sh;
+    } else if (edge < 3.2) { const t = 1 - edge / 3.2; r *= 1 - 0.42 * t; gc *= 1 - 0.46 * t; b *= 1 - 0.40 * t; }   // cell membrane
+    const o = (y * TW + x) * 4; d[o] = r; d[o + 1] = gc; d[o + 2] = b; d[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  [[330, 250, 84, 62], [950, 690, 76, 58]].forEach(([vx, vy, rx, ry]) => {         // central veins
+    const grd = g.createRadialGradient(vx, vy - ry * 0.2, 6, vx, vy, rx);
+    grd.addColorStop(0, "#e6cdc8"); grd.addColorStop(0.75, "#d3b0ac"); grd.addColorStop(1, "#b88a8c");
+    g.beginPath(); g.ellipse(vx, vy, rx, ry, 0, 0, 6.283); g.fillStyle = grd; g.fill(); g.lineWidth = 4; g.strokeStyle = "#5a2a3c"; g.stroke();
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + hash(i + vx) * 0.3; g.save(); g.translate(vx + Math.cos(a) * rx, vy + Math.sin(a) * ry); g.rotate(a + 1.5708);
+      g.beginPath(); g.ellipse(0, 0, 9, 3.6, 0, 0, 6.283); g.fillStyle = "#6a3347"; g.fill(); g.restore(); }
+  });
+  const small = document.createElement("canvas"); small.width = TW / 5; small.height = TH / 5; small.getContext("2d").drawImage(c, 0, 0, small.width, small.height);
+  const blur = document.createElement("canvas"); blur.width = TW; blur.height = TH; const bg = blur.getContext("2d");
+  bg.imageSmoothingQuality = "high"; bg.drawImage(small, 0, 0, TW, TH);            // soft focus toward the edges
+  const mg = bg.createRadialGradient(TW / 2, TH / 2, TH * 0.22, TW / 2, TH / 2, TH * 0.62); mg.addColorStop(0, "rgba(0,0,0,0)"); mg.addColorStop(1, "rgba(0,0,0,1)");
+  bg.globalCompositeOperation = "destination-in"; bg.fillStyle = mg; bg.fillRect(0, 0, TW, TH);
+  g.drawImage(blur, 0, 0);
+  return c;
+}
+const MOLS = (() => { let seed = 5; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  return Array.from({ length: 18 }, (_, i) => ({ x: rnd() * 240, y: rnd() * 180, vx: (rnd() - 0.5) * 7, vy: (rnd() - 0.5) * 5, ph: rnd() * 6.28, col: i % 2, kind: i % 3, s: 1.1 + rnd() * 0.7 })); })();
+const ATOM = [["#ffe2a0", "#d98e2b", "#7a4a10"], ["#a8ece3", "#2f7f79", "#12403c"]];   // light, base, dark per drug colour
+// Little CYP enzymes (pixel art) that drug molecules visit. Illustrative scenery only: it is the same whatever the predictions say.
+const ENZ_W = 34, ENZ_H = 28, POCKET = [24, 8];
+function gridCanvas(w, h, paint) { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+  paint((x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); }); return c; }
+function buildEnzyme(flip) {
+  const lobes = [[12, 16, 10.5], [22, 18, 9.2], [14, 10, 7.2], [28, 13, 5.2]];
+  const inside = (x, y) => lobes.some(([a, b, r]) => Math.hypot(x + 0.5 - a, y + 0.5 - b) <= r) && Math.hypot(x + 0.5 - 23.5, y + 0.5 - 4.5) > 6.6;   // active-site cleft
+  const fx = (x) => flip ? ENZ_W - 1 - x : x;
+  return gridCanvas(ENZ_W, ENZ_H, (dot) => {
+    for (let y = 0; y < ENZ_H; y++) for (let x = 0; x < ENZ_W; x++) {
+      const X = fx(x);                                       // X: position in the unmirrored drawing
+      if (!inside(X, y)) { if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => inside(fx(x + i), y + j))) dot(x, y, "#1f1740"); continue; }
+      const k = (-(x - 16.5) * 0.55 - (y - 15) * 0.83) / 12, rim = Math.hypot(X + 0.5 - 23.5, y + 0.5 - 4.5) < 8.2;
+      dot(x, y, rim ? "#3f367c" : k > 0.62 ? "#c3bdf4" : k > 0.2 ? "#968ee0" : k < -0.42 ? "#4d449a" : "#6f66c0");
+    }
+    for (let x = -3; x <= 3; x++) { dot(fx(22 + x), 12, "#b52f3a"); if (Math.abs(x) < 3) { dot(fx(22 + x), 11, "#e2574f"); dot(fx(22 + x), 13, "#7c1c2c"); } }   // haem
+    dot(fx(22), 12, "#ffd35a");
+    const FONT = { C: ["111", "100", "100", "100", "111"], Y: ["101", "101", "010", "010", "010"], P: ["111", "101", "111", "100", "100"] };
+    const left = flip ? 13 : 9;
+    [..."CYP"].forEach((ch, n) => FONT[ch].forEach((row, j) => [...row].forEach((b, i) => { if (b === "1") { dot(left + n * 4 + i + 1, 18 + j, "#1f1740"); dot(left + n * 4 + i, 17 + j, "#f4f2ff"); } })));
+  });
+}
+const SHAPES = [                                             // atom centres on the sprite grid, and which atoms are bonded
+  { atoms: [[3, 7], [7, 3], [11, 6]], bonds: [[0, 1], [1, 2]] },
+  { atoms: [[8, 9], [3, 12], [13, 12], [8, 3]], bonds: [[0, 1], [0, 2], [0, 3]] },
+  { atoms: [[6, 3], [12, 3], [15, 9], [12, 15], [6, 15], [3, 9]], bonds: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]] },
+];
+function buildDrug(col, kind) {                              // a small pixel molecule in the selected drug's colour; every molecule in this view is one of these
+  const [light, base, dark] = ATOM[col], { atoms, bonds } = SHAPES[kind];
+  const w = Math.max(...atoms.map((a) => a[0])) + 4, h = Math.max(...atoms.map((a) => a[1])) + 4;
+  return gridCanvas(w, h, (dot) => {
+    bonds.forEach(([i, j]) => { const [ax, ay] = atoms[i], [bx, by] = atoms[j], n = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+      for (let k = 0; k <= n; k++) dot(Math.round(ax + (bx - ax) * k / n), Math.round(ay + (by - ay) * k / n), "#f6ece6"); });
+    atoms.forEach(([ax, ay]) => { for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) { const d = Math.hypot(x, y); if (d > 3) continue;
+      dot(ax + x, ay + y, d > 2.2 ? dark : (x + y < -1 ? light : base)); } dot(ax - 1, ay - 1, "#ffffff"); });
+  });
+}
+const PX = 3;                                                // 3 device px per sprite pixel, the same grid as the other scenes
+const snapPx = (v) => Math.round(v / PX) * PX;
+let MOLSPR = null;
+function molecule(col, kind, cx, cy) {                       // draw one molecule centred at a device position
+  if (!MOLSPR) MOLSPR = [0, 1].map((c) => [0, 1, 2].map((k) => buildDrug(c, k)));
+  const m = MOLSPR[col][kind]; ctx.drawImage(m, snapPx(cx - m.width * PX / 2), snapPx(cy - m.height * PX / 2), m.width * PX, m.height * PX);
+}
+function drawFloating(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+  MOLS.forEach((m) => {
+    const x = ((m.x + m.vx * t) % 260 + 260) % 260 - 10, y = ((m.y + m.vy * t) % 200 + 200) % 200 - 10 + Math.sin(t * 0.9 + m.ph) * 2.5;
+    molecule(m.col, m.kind, x * 4, y * 4);
+  });
+}
+let ENZ = null;
+const SITES = [{ x: 97, y: 62, flip: false, off: 0.00 }, { x: 144, y: 82, flip: true, off: 0.46 }, { x: 95, y: 112, flip: true, off: 0.73 }, { x: 141, y: 128, flip: false, off: 0.22 }];
+function drawEnzymes(clock) {
+  if (!ENZ) ENZ = { body: [buildEnzyme(false), buildEnzyme(true)] };
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+  const P = PX, snap = snapPx;
+  SITES.forEach((e, i) => {
+    const turn = REDUCED ? i : clock / 6.5 + e.off, u = REDUCED ? 0.5 : turn % 1, drug = (Math.floor(turn) + i) % 2;
+    const bound = u >= 0.38 && u < 0.66, bob = REDUCED ? 0 : Math.sin(clock * 1.3 + i * 2) * 4 + (bound ? Math.sin(clock * 22) * 2 : 0);
+    const left = snap(e.x * 4 - ENZ_W * P / 2), top = snap(e.y * 4 - ENZ_H * P / 2 + bob), side = e.flip ? -1 : 1;
+    const dock = [left + (e.flip ? ENZ_W - POCKET[0] : POCKET[0]) * P, top + (POCKET[1] - 3) * P];
+    ctx.drawImage(ENZ.body[e.flip ? 1 : 0], left, top, ENZ_W * P, ENZ_H * P);
+    if (bound) { ctx.fillStyle = "#ffe38a"; const r = 24 + (REDUCED ? 0 : Math.sin(clock * 9) * 6);       // brief sparks while bound
+      [[-1, -0.55], [-0.35, -1], [0.45, -0.95], [1, -0.4]].forEach(([a, b]) => ctx.fillRect(snap(dock[0] + a * r * 1.4), snap(dock[1] + b * r), P * 2, P * 2)); }
+    let pos = dock; const behind = side > 0 ? 780 : 180;       // a device x hidden under that side's results panel
+    if (u < 0.38) { const k = ease(u / 0.38); pos = [lerp(behind, dock[0], k), lerp(dock[1] - 120, dock[1], k) - Math.sin(k * Math.PI) * 24]; }
+    else if (!bound) { const k = ease((u - 0.66) / 0.34); pos = [lerp(dock[0], behind, k), lerp(dock[1], dock[1] - 60, k) - Math.sin(k * Math.PI) * 30]; }
+    molecule(drug, 0, pos[0], pos[1]);
+  });
+}
+function drawLiver(clock, alpha) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true;
+  if (TISSUE) ctx.drawImage(TISSUE, -160 + (REDUCED ? 0 : Math.sin(clock * 0.12) * 40), -120 + (REDUCED ? 0 : Math.cos(clock * 0.1) * 30));
+  else { ctx.fillStyle = "#6e3a49"; ctx.fillRect(0, 0, 960, 720); }
+  const g = ctx.createRadialGradient(480, 360, 160, 480, 360, 600); g.addColorStop(0, "rgba(10,5,10,0)"); g.addColorStop(1, "rgba(10,5,10,0.55)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 960, 720);
+  ctx.setTransform(4, 0, 0, 4, 0, 0);
+  drawFloating(REDUCED ? 0 : clock);
+  drawEnzymes(clock);
+  ctx.restore();
+}
+function drawXrayZoom(e) {                               // e = 0: whole body, e = 1: zoomed onto the liver
+  const [lx, ly] = A.liver, k = ease(e), s = lerp(1, 9, k), cx = lerp(lx, 120, k), cy = lerp(ly, 90, k);
+  ctx.fillStyle = "#0b1622"; ctx.fillRect(0, 0, 240, 180);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-lx, -ly); drawXrayBase(false); ctx.restore();
+}
+const ZOOM_IN = 1.1, ZOOM_OUT = 0.9;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (stage.dataset.view !== "canvas") return;
+  const t = (S.freezeT != null) ? S.freezeT : (now - S.tPhase) / 1000, p = S.phase, clock = now / 1000;
+  ctx.setTransform(4, 0, 0, 4, 0, 0);
+  if (p === "take") { pixelScene(() => drawTake(t), null); if (t >= TAKE) { setPhase("scan"); } }
+  else if (p === "scan") { const sy = clamp01(t / 1.3) * 182; pixelScene(() => drawScan(t), sy); if (t >= 1.3) arriveXray(); }
+  else if (p === "xray") { pixelScene(() => drawXray(t, "loop"), 180); if (t >= CYCLE && S.running && S.req && S.req.state === "ok") enterReady(); }
+  else if (p === "ready") pixelScene(() => drawXray(t, "ready"), 180);
+  else if (p === "error") pixelScene(() => drawXray(t, "frozen"), 180);
+  else if (p === "zoomin") {
+    const e = clamp01(t / ZOOM_IN); drawXrayZoom(e); drawLiver(clock, clamp01((e - 0.55) / 0.45));
+    if (e >= 1) { setPhase("liver"); $("backBody").focus({ preventScroll: true }); }
+  } else if (p === "liver") drawLiver(clock, 1);
+  else if (p === "zoomout") {
+    const e = 1 - clamp01(t / ZOOM_OUT); drawXrayZoom(e); drawLiver(clock, clamp01((e - 0.55) / 0.45));
+    if (t >= ZOOM_OUT) { setPhase("ready"); $("liverBtn").focus({ preventScroll: true }); }
+  }
+}
+requestAnimationFrame(frame);
+// test hook: jump to a moment of an animation phase (used for screenshots only)
+window.__seek = function (phase, t, freeze) { S.phase = phase; stage.dataset.phase = phase; stage.dataset.view = "canvas"; S.tPhase = performance.now() - t * 1000; S.freezeT = freeze ? t : null; };
+
+// ======================================================================= start
+(async function init() {
+  fit(); await loadPanel(); fit();
+  setTimeout(() => { try { TISSUE = buildTissue(); } catch (e) { TISSUE = null; } }, 400);
+  if (MOCK) { $("mode").textContent = "MOCK"; }
+  pollHealth();
+  // development hook for screenshots: ?mock=1&view=ready jumps to a state without changing the flow code
+})();
+</script>
+</body>
+</html>
