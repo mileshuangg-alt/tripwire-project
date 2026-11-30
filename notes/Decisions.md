@@ -6571,7 +6571,7 @@ The GUI per-drug report presents one predicted interaction profile at a fixed 8.
 
 **Decision date:** 2026-11-29
 
-**Status:** Approved as a plan for the GUI demo only. Implementation has started; nothing is implemented or tested under this record. **This record authorizes no model change, retraining, inference, checkpoint or threshold change, and no change to the D033 claim boundary.**
+**Status:** Approved as a plan for the GUI demo only. Implemented in the GUI and its backend and unit-tested; a real model load through `POST /api/load` has not been run. **This record authorizes no model change, retraining, inference, checkpoint or threshold change, and no change to the D033 claim boundary.**
 
 ## Decision and scope
 
@@ -6582,7 +6582,7 @@ Context: D031, D032, D033 and `notes/Tripwire_GUI_002.md`.
 3. **Real loading.** The load button starts loading. A `POST /api/load` endpoint is added; workers no longer start automatically at server start; health reports `not_started` until the button is used. The loading bar is derived from the CYP member count (n/150) together with the PXR and screen groups becoming ready.
 4. **Open results button.** The "Open results" button is removed; the liver remains clickable.
 5. **On-screen caveat.** The on-screen text "Research predictions, not a clinical risk rating." is removed. The collapsed detail section retains the non-clinical note, and the D033 claim boundary is unchanged.
-6. **Pill bottles.** The pill bottles are redrawn at the scene's pixel scale (about 18x31 pixels; one bottle pixel equals one scene pixel) to match the x-ray figure art style.
+6. **Pill bottles.** The pill bottles are redrawn at the scene's pixel scale (one bottle pixel equals one scene pixel), implemented as 24x34 pixel vials, to match the x-ray figure art style.
 
 ## Unchanged
 

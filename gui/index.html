@@ -35,8 +35,10 @@
   #titleCard h1 { margin: 0; font-size: calc(var(--u) * 4.2); line-height: 1.25; color: var(--cream); text-shadow: calc(var(--u) * 0.3) calc(var(--u) * 0.3) 0 #000; }
   #titleCard h1 .tw { display: block; font-size: 1.5em; color: var(--amber-l); letter-spacing: calc(var(--u) * 0.4); }
   #titleCard .btn { font-size: calc(var(--u) * 2.4); padding: calc(var(--u) * 1) calc(var(--u) * 3); }
-  #loadBar { width: 60%; height: calc(var(--u) * 2.6); border: calc(var(--u) * 0.4) solid #000; background: #17110c; padding: calc(var(--u) * 0.3); display: none; }
-  #loadFill { height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--amber) 0 calc(var(--u) * 0.9), #7a4a10 calc(var(--u) * 0.9) calc(var(--u) * 1.1)); }
+  #loadBar { border: 3px solid #000; background: #17110c; padding: 3px; display: none; box-sizing: content-box; }
+  #loadSegs { display: grid; height: calc(var(--u) * 2.2); }   /* column widths and gap are set in whole pixels by layoutBar() */
+  #loadSegs .seg { background: #3a2a1a; }
+  #loadSegs .seg.on { background: var(--amber); box-shadow: inset 0 -2px 0 #7a4a10; }
   #stage[data-phase="loading"] #loadBar { display: block; }
   #loadMsg { min-height: 1.4em; font-size: calc(var(--u) * 1.7); color: #cbb99c; max-width: 80%; }
   #loadMsg.error { color: #ffb08a; }
@@ -174,7 +176,7 @@
   <section id="titleCard" aria-label="Title">
     <h1><span class="tw">TRIPWIRE:</span> <span>A Drug-Drug-Interaction Liability Flagger</span></h1>
     <button id="loadBtn" class="btn alt" type="button">Load models</button>
-    <div id="loadBar" role="progressbar" aria-label="Model loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loadFill"></div></div>
+    <div id="loadBar" role="progressbar" aria-label="Model loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loadSegs"></div></div>
     <div id="loadMsg" role="status" aria-live="polite">Press the button to load the models on this computer.</div>
   </section>
   <h2 id="cabinetTitle">Medicine Cabinet: Select Drugs of Interest</h2>
@@ -264,7 +266,7 @@ function positionLiver() {
   b.style.width = (2 * rx * pad / 240 * 100) + "%"; b.style.height = (2 * ry * pad / 180 * 100) + "%";
   h.style.left = ((lx + rx * 1.4) / 240 * 100) + "%"; h.style.top = ((ly - 3) / 180 * 100) + "%";
 }
-window.addEventListener("resize", fit);
+window.addEventListener("resize", () => { fit(); layoutBar(); });
 
 // ======================================================================= cabinet
 // 24 x 34 amber prescription-vial sprite at the scene's pixel scale (proportions after a stubby amber vial: ridged cap, short neck,
@@ -338,7 +340,23 @@ function refreshControls() {
 
 // ======================================================================= backend
 function loadMsg(text, isError) { const e = $("loadMsg"); e.textContent = text; e.className = isError ? "error" : ""; }
-function setBar(frac) { const pct = Math.round(clamp01(frac) * 100); $("loadFill").style.width = pct + "%"; $("loadBar").setAttribute("aria-valuenow", String(pct)); return pct; }
+const BAR_SEGS = 24;
+function layoutBar() {          // whole-pixel segment width and gap, so every segment and every gap is identical
+  const segs = $("loadSegs"), gap = 2, avail = Math.floor(stage.clientWidth * 0.6) - 12;   // 12 = 2 x (3px border + 3px padding)
+  const w = Math.max(3, Math.floor((avail - (BAR_SEGS - 1) * gap) / BAR_SEGS));
+  segs.style.gridTemplateColumns = "repeat(" + BAR_SEGS + ", " + w + "px)"; segs.style.columnGap = gap + "px";
+  $("loadBar").style.width = "auto";
+}
+function buildBar() {
+  const segs = $("loadSegs"); segs.replaceChildren();
+  for (let i = 0; i < BAR_SEGS; i++) segs.appendChild(el("div", "seg"));
+  layoutBar();
+}
+function setBar(frac) {
+  const pct = Math.round(clamp01(frac) * 100), lit = Math.round(clamp01(frac) * BAR_SEGS);
+  [...$("loadSegs").children].forEach((c, i) => c.classList.toggle("on", i < lit));
+  $("loadBar").setAttribute("aria-valuenow", String(pct)); return pct;
+}
 // real progress: the CYP group reports n/150 members; the PXR and screen groups count only when they are ready
 function loadFraction(groups) {
   const roles = ["cyp_potency", "pxr_potency", "screen"];
@@ -941,7 +959,7 @@ window.__seek = function (phase, t, freeze) { S.phase = phase; stage.dataset.pha
 
 // ======================================================================= start
 (async function init() {
-  fit(); refreshControls(); await loadPanel(); fit();
+  fit(); buildBar(); refreshControls(); await loadPanel(); fit();
   setTimeout(() => { try { TISSUE = buildTissue(); } catch (e) { TISSUE = null; } }, 400);
   if (MOCK) { S.healthy = true; $("mockbanner").style.display = "block"; enterSelect(); }
   else $("loadBtn").addEventListener("click", startLoad);

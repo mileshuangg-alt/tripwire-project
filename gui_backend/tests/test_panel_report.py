@@ -321,3 +321,9 @@ def test_wait_message_says_predictions_are_still_running():
 def test_loading_message_is_only_the_several_minutes_note():
     assert 'loadMsg("(this may take several minutes)")' in INDEX
     assert 'loadMsg("Loading models: "' not in INDEX
+
+
+def test_loading_bar_uses_whole_pixel_segments():
+    for text in ("const BAR_SEGS = 24", "function layoutBar()", 'id="loadSegs"', "repeat(\" + BAR_SEGS + \", \" + w + \"px)"):
+        assert text in INDEX, text
+    assert "loadFill" not in INDEX and "repeating-linear-gradient(90deg, var(--amber)" not in INDEX

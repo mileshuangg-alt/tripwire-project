@@ -1,7 +1,7 @@
 # Tripwire-GUI-002 Session Log
 
 **Date:** 2026-11-29
-**Status:** In progress. Induction rule decided (D032); D031 superseded (D033); redesign planned (D034). D032/D033/D034 implementation edited, unit-tested (45 tests) and committed (hash not supplied); backend restarted with models not loaded; real model load not yet run.
+**Status:** In progress. Decisions D032 to D035 recorded: induction rule (D032); D031 superseded (D033); redesign plan (D034); two-sentence profile text (D035). Two D034 corrections are applied (Status sentence updated to implemented and unit-tested with no real load run; item 6 bottle size stated as 24x34 pixel vials at scene pixel scale). D032/D033/D034 work is committed as `3d99e1c`; D035 as `f8acbaa`. Unit-tested (45 tests at the D034 stage); backend restarted with models not loaded; real model load not yet run.
 
 Thread: GUI demo series (15-drug panel). Naming pattern `notes/Tripwire_GUI_NNN.md`; the preceding session log is `notes/Tripwire_GUI_001.md`. Session begun from `notes/Handoffs/Tripwire_GUI_001_Handoff_20261129.md`. The session number 002 follows the numbering of the existing log.
 
@@ -18,7 +18,7 @@ Commit `33d7b0c` holds the three-item cards (PXR EC50, CYP3A4 IC50, exposure-bas
 - **D032 (Approved):** induction rule is `PXR_screen_log2fc_mean3` at or above 1 (FDA 2-fold line), per drug at 8.25 uM; supersedes D027's strictly-greater-than-1 hit rule; GUI profile only.
 - **D033 (Approved):** D031 (per-drug card layout with exposure-regimen-based CYP statement) is superseded by the Predicted interaction profile direction. D031 and D027 text is unchanged. `notes/Tripwire_GUI_001.md` Section 13 is not updated: it stays as the historical record of session 1, and the new card layout is recorded in this log, D032 and D033 (decided; D033 "Not decided" updated in place accordingly). D032's "Not decided" item on D031 was updated in place to point to D033. D032's second "Not decided" item (other profile items beyond the induction rule) remains open and was left as written.
 - **D034 (Approved plan):** GUI redesign (title card, real model loading, top bar and caveat removal, pill-bottle redraw); see Section 6. Presentation only.
-- **D035 (Approved):** the card's profile text may be up to two sentences with the approved per-state wording (D033 item 3 said one sentence; D033 text is not edited); see Section 4. Implementation in `gui_backend/panel_report.py` and tests is in progress, not yet recorded as tested or committed.
+- **D035 (Approved):** the card's profile text may be up to two sentences with the approved per-state wording (D033 item 3 said one sentence; D033 text is not edited); see Section 4. Committed as `f8acbaa`; the D035 test count is not recorded here.
 
 ## 4. Predicted interaction profile (as decided)
 
@@ -30,7 +30,7 @@ Commit `33d7b0c` holds the three-item cards (PXR EC50, CYP3A4 IC50, exposure-bas
 
 ## 5. Implementation and verification status
 
-- Profile code edits are in `gui_backend/panel_report.py`, `gui_backend/config.py`, `gui/index.html` and `gui_backend/tests/test_panel_report.py`; committed together with the D034 work (hash not supplied).
+- Profile code edits are in `gui_backend/panel_report.py`, `gui_backend/config.py`, `gui/index.html` and `gui_backend/tests/test_panel_report.py`; committed together with the D034 work as `3d99e1c`.
 - Tests: 38 passed for the profile work; the full suite is now 45 passing (see Section 6). The per-drug states for the 15 panel drugs are not yet recorded here.
 - Three card states were viewed in the Browser pane through a temporary proxy; no screenshots are saved in the repo.
 - The backend was restarted on port 8765 with the new code (Section 6). The served report has not been confirmed with models loaded.
@@ -52,7 +52,7 @@ Design as implemented:
 - Real loading: `POST /api/load`; workers no longer auto-start at server start; health reports `not_started` until the button is used; bar derived from CYP member count (n/150) plus PXR and screen groups ready.
 - Remove the "Open results" button (liver stays clickable).
 - Remove the on-screen "Research predictions, not a clinical risk rating." caveat; the collapsed detail keeps the non-clinical note.
-- Pill bottles redrawn by hand as 24x34 pixel amber prescription vials, drug colour on cap and label stripe (the plan stated about 18x31 pixels; the implemented size differs). Proportions were informed by viewing the CC0 "32px Pill Bottle" listing on OpenGameArt by Airos (https://opengameart.org/content/32px-pill-bottle); nothing was downloaded or copied.
+- Pill bottles redrawn by hand as 24x34 pixel amber prescription vials, drug colour on cap and label stripe (the plan stated about 18x31 pixels; D034 item 6 was corrected to the implemented 24x34 size). Proportions were informed by viewing the CC0 "32px Pill Bottle" listing on OpenGameArt by Airos (https://opengameart.org/content/32px-pill-bottle); nothing was downloaded or copied.
 - Messages: the wait message during predictions reads "Predictions are still running..."; the loading message reads "(this may take several minutes)".
 - Not changed: models, inference, thresholds, cabinet frame art.
 
@@ -62,8 +62,8 @@ The profile is not validated. The D035 wording is stronger than the earlier "non
 
 ## 8. Stopping point and next step
 
-Stopping point: D034 redesign implemented and unit-tested (45 tests); backend restarted on port 8765 with models not loaded. Committed together with the earlier D032/D033 profile work (commit hash not supplied to the record).
+Stopping point: D034 redesign implemented and unit-tested (45 tests); backend restarted on port 8765 with models not loaded. Committed together with the earlier D032/D033 profile work as `3d99e1c`.
 
-D035 profile-text change: approved, being implemented; tests and commit not yet recorded.
+D035 profile-text change: committed as `f8acbaa`.
 
-Next step: finish and test the D035 text, then press Load models to run and observe a real load through `/api/load`, re-render the results view, confirm the served report and record the states for the 15 drugs.
+Next step: press Load models to run and observe a real load through `/api/load`, re-render the results view, confirm the served report and record the states for the 15 drugs.
