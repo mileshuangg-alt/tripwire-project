@@ -40,16 +40,30 @@ def classify(inhibited: bool, induced: bool) -> str:
     return {(True, True): "MIXED", (True, False): "INHIBITOR", (False, True): "INDUCER", (False, False): "SILENT"}[(inhibited, induced)]
 
 
-def profile_sentence(state: str, passing) -> str:
-    """The one-sentence profile for a state; passing = the isoforms that pass, in panel order."""
+def scenario_phrase() -> str:
+    return f"at the {config.PANEL_REPORT['scenario_uM']:g} \u00b5M screening concentration"
+
+
+def split_sentences(text: str) -> list:
+    return [x if x.endswith(".") else x + "." for x in text.split(". ")]
+
+
+def profile_sentence(state: str, passing, strongest=None) -> str:
+    """The profile text for a state; passing = the isoforms that pass, in panel order; strongest = the passing isoform with
+    the lowest IC50 (named only when two or more pass)."""
+    most = f", most strongly {strongest}" if strongest and len(list(passing)) > 1 else ""
     if state == "MIXED":
-        return f"Opposing effects. Predicted to inhibit {joined(passing)} and to activate PXR (induction potential)."
+        return (f"Opposing effects. Predicted to inhibit {joined(passing)} {scenario_phrase()}{most}, "
+                "and to activate PXR (induction potential).")
     if state == "INHIBITOR":
-        return f"Predicted to inhibit {joined(passing)}. No PXR activation predicted."
+        return (f"Predicted to inhibit {joined(passing)} {scenario_phrase()}{most}. "
+                "No PXR activation predicted, so no induction expected.")
     if state == "INDUCER":
-        return "Predicted to activate PXR (induction potential). No CYP inhibition predicted."
+        return (f"Predicted to activate PXR (induction potential) {scenario_phrase()}. "
+                "No CYP inhibition predicted, so no inhibition expected.")
     if state == "SILENT":
-        return "No CYP inhibition or PXR activation predicted."
+        return (f"No CYP inhibition or PXR activation predicted {scenario_phrase()}, "
+                "so no interaction is expected through these pathways.")
     return UNAVAILABLE_TEXT
 
 
@@ -81,7 +95,9 @@ def profile(ratios: dict, mean) -> dict:
         return {"state": "unavailable", "text": UNAVAILABLE_TEXT, "inhibited": [], "induced": None}
     passing = [e for e in ENZYMES if passes[e]]
     state = classify(bool(passing), induced)
-    return {"state": state, "text": profile_sentence(state, passing), "inhibited": passing, "induced": induced}
+    strongest = max(passing, key=lambda e: ratios[e]) if passing else None      # highest ratio = lowest IC50
+    return {"state": state, "text": profile_sentence(state, passing, strongest), "inhibited": passing, "induced": induced,
+            "strongest": strongest}
 
 
 class ReportInputError(ValueError):
@@ -191,7 +207,8 @@ def load(panel: dict = None, cfg: dict = None) -> dict:
                     "screen": {"seeds": seeds, "mean_log2fc": mean, "fold": fold,
                                "passes": induction_passes(mean, cfg["induction_log2fc_cutoff"])}},
             "cyp": cyp,
-            "profile": {"state": prof["state"], "text": prof["text"], "sentences": [prof["text"]]},
+            "profile": {"state": prof["state"], "text": prof["text"], "strongest": prof.get("strongest"),
+                        "sentences": split_sentences(prof["text"])},
             "detail": {"scenario": scenario_text, "scenario_uM": scenario, "state": prof["state"],
                        "inhibition_ratio_cutoff": cfg["inhibition_ratio_cutoff"],
                        "induction_log2fc_cutoff": cfg["induction_log2fc_cutoff"],

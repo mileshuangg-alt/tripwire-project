@@ -134,13 +134,39 @@ def test_state_table():
 
 
 def test_sentences_are_exact():
-    assert pr.profile_sentence("MIXED", ["CYP1A2", "CYP3A4"]) == \
-        "Opposing effects. Predicted to inhibit CYP1A2 and CYP3A4 and to activate PXR (induction potential)."
-    assert pr.profile_sentence("INHIBITOR", ["CYP1A2", "CYP2C9", "CYP3A4"]) == \
-        "Predicted to inhibit CYP1A2, CYP2C9 and CYP3A4. No PXR activation predicted."
-    assert pr.profile_sentence("INHIBITOR", ["CYP2D6"]) == "Predicted to inhibit CYP2D6. No PXR activation predicted."
-    assert pr.profile_sentence("INDUCER", []) == "Predicted to activate PXR (induction potential). No CYP inhibition predicted."
-    assert pr.profile_sentence("SILENT", []) == "No CYP inhibition or PXR activation predicted."
+    at = "at the 8.25 \u00b5M screening concentration"
+    four = ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"]
+    assert pr.profile_sentence("INHIBITOR", four, "CYP2D6") == \
+        f"Predicted to inhibit CYP1A2, CYP2C9, CYP2D6 and CYP3A4 {at}, most strongly CYP2D6. No PXR activation predicted, so no induction expected."
+    assert pr.profile_sentence("INHIBITOR", ["CYP2D6"], "CYP2D6") == \
+        f"Predicted to inhibit CYP2D6 {at}. No PXR activation predicted, so no induction expected."      # one isoform: no "most strongly"
+    assert pr.profile_sentence("SILENT", []) == \
+        f"No CYP inhibition or PXR activation predicted {at}, so no interaction is expected through these pathways."
+    assert pr.profile_sentence("INDUCER", []) == \
+        f"Predicted to activate PXR (induction potential) {at}. No CYP inhibition predicted, so no inhibition expected."
+    assert pr.profile_sentence("MIXED", ["CYP2C9", "CYP2D6", "CYP3A4"], "CYP3A4") == \
+        f"Opposing effects. Predicted to inhibit CYP2C9, CYP2D6 and CYP3A4 {at}, most strongly CYP3A4, and to activate PXR (induction potential)."
+    assert pr.profile_sentence("MIXED", ["CYP2D6"], "CYP2D6") == \
+        f"Opposing effects. Predicted to inhibit CYP2D6 {at}, and to activate PXR (induction potential)."
+
+
+def test_strongest_isoform_is_the_lowest_ic50_among_those_passing():
+    d = REPORT["drugs"]
+    assert d["paroxetine"]["profile"]["strongest"] == "CYP2D6"
+    assert d["paroxetine"]["profile"]["text"] == (
+        "Predicted to inhibit CYP1A2, CYP2C9, CYP2D6 and CYP3A4 at the 8.25 \u00b5M screening concentration, most strongly CYP2D6. "
+        "No PXR activation predicted, so no induction expected.")
+    assert d["levetiracetam"]["profile"]["text"] == (
+        "No CYP inhibition or PXR activation predicted at the 8.25 \u00b5M screening concentration, "
+        "so no interaction is expected through these pathways.")
+    assert d["ritonavir"]["profile"]["strongest"] == "CYP3A4"                         # IC50 1.95 uM is the lowest of the three passing
+    assert d["clarithromycin"]["profile"]["strongest"] == "CYP2D6" and "most strongly" not in d["clarithromycin"]["profile"]["text"]
+    for n, dr in d.items():
+        passing = [e for e in pr.ENZYMES if dr["cyp"][e]["passes"]]
+        if passing:
+            assert dr["profile"]["strongest"] == min(passing, key=lambda e: dr["cyp"][e]["ic50_uM"]), n
+        else:
+            assert dr["profile"]["strongest"] is None, n
 
 
 def test_profile_from_ratios_covers_all_four_states_and_missing():
@@ -157,7 +183,7 @@ def test_profile_from_ratios_covers_all_four_states_and_missing():
 def test_every_drug_has_one_sentence_and_no_caveat_words():
     for n, d in REPORT["drugs"].items():
         t = d["profile"]["text"]
-        assert d["profile"]["sentences"] == [t], n
+        assert " ".join(d["profile"]["sentences"]) == t and 1 <= len(d["profile"]["sentences"]) <= 2, n
         low = t.lower()
         for word in ("not excluded", "assum", "caveat", "unclear", "risk", "safe", "clinical"):
             assert word not in low, (n, word)

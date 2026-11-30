@@ -6598,3 +6598,37 @@ Models, inference, thresholds and the cabinet frame art.
 
 The GUI demo opens on a title card and loads the real models on demand, with presentation changes only and the D033 claim boundary unchanged.
 
+# D035 — GUI Predicted Interaction Profile: Two-Sentence Detailed Profile Text (GUI demo only)
+
+**Decision date:** 2026-11-29
+
+**Status:** Approved for the GUI per-drug card only. Implementation in `gui_backend/panel_report.py` and its tests is in progress; nothing is recorded as tested under this record. **This record authorizes no model change, retraining, inference, checkpoint or threshold change, and no change to the D033 claim boundary.**
+
+## Decision and scope
+
+Context: D031, D032, D033, D034 and `notes/Tripwire_GUI_002.md`.
+
+1. **Profile text length.** The per-drug "Predicted interaction profile" text on the GUI card is more detailed and may be up to two sentences. This changes item 3 of D033 (one-sentence profile) for the GUI card going forward. D033 text is not edited.
+2. **Approved forms.** Isoforms are listed in panel order. "Most strongly" names the passing isoform with the lowest IC50 (highest ratio) and is omitted when only one isoform passes. The micro sign is used in the GUI text.
+   - INHIBITOR, two or more isoforms pass: "Predicted to inhibit [isoforms] at the 8.25 µM screening concentration, most strongly [isoform]. No PXR activation predicted, so no induction expected."
+   - INHIBITOR, one isoform passes: "Predicted to inhibit [isoform] at the 8.25 µM screening concentration. No PXR activation predicted, so no induction expected."
+   - SILENT: "No CYP inhibition or PXR activation predicted at the 8.25 µM screening concentration, so no interaction is expected through these pathways."
+   - INDUCER: "Predicted to activate PXR (induction potential) at the 8.25 µM screening concentration. No CYP inhibition predicted, so no inhibition expected."
+   - MIXED: "Opposing effects. Predicted to inhibit [isoforms] at the 8.25 µM screening concentration, most strongly [isoform], and to activate PXR (induction potential)." The phrase "most strongly [isoform]" is omitted when one isoform passes.
+3. **Unchanged.** The collapsed "Concentration-dependent detail" section and its non-clinical note.
+
+## Limitations
+
+The wording is stronger than the earlier "none predicted" wording. The PXR rule's saved-set sensitivity was 14 of 60 measured hits (D031 record and `PXR_RULE_EVIDENCE` counts), so a negative PXR prediction is not reassuring.
+
+## Not authorized
+
+- use of the profile text, states or rules as a trigger, review flag, threshold or clinical risk category outside the GUI report;
+- any claim that the profile is validated;
+- any inference, training, checkpoint or threshold change under this record;
+- any edit to D033 or D034 text under this record.
+
+## Governing principle
+
+The GUI card profile text states, in up to two sentences, the predicted inhibition and induction findings at the fixed 8.25 µM scenario from saved model outputs, with the D033 not-authorized list unchanged.
+

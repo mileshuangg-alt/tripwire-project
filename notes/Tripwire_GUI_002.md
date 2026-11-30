@@ -18,13 +18,14 @@ Commit `33d7b0c` holds the three-item cards (PXR EC50, CYP3A4 IC50, exposure-bas
 - **D032 (Approved):** induction rule is `PXR_screen_log2fc_mean3` at or above 1 (FDA 2-fold line), per drug at 8.25 uM; supersedes D027's strictly-greater-than-1 hit rule; GUI profile only.
 - **D033 (Approved):** D031 (per-drug card layout with exposure-regimen-based CYP statement) is superseded by the Predicted interaction profile direction. D031 and D027 text is unchanged. `notes/Tripwire_GUI_001.md` Section 13 is not updated: it stays as the historical record of session 1, and the new card layout is recorded in this log, D032 and D033 (decided; D033 "Not decided" updated in place accordingly). D032's "Not decided" item on D031 was updated in place to point to D033. D032's second "Not decided" item (other profile items beyond the induction rule) remains open and was left as written.
 - **D034 (Approved plan):** GUI redesign (title card, real model loading, top bar and caveat removal, pill-bottle redraw); see Section 6. Presentation only.
+- **D035 (Approved):** the card's profile text may be up to two sentences with the approved per-state wording (D033 item 3 said one sentence; D033 text is not edited); see Section 4. Implementation in `gui_backend/panel_report.py` and tests is in progress, not yet recorded as tested or committed.
 
 ## 4. Predicted interaction profile (as decided)
 
 - Inhibition per isoform (CYP3A4, 2C9, 2D6, 1A2): IC50 uM = 10^(6 - pIC50); passes when 1 + 8.25/IC50 is at or above 1.25.
 - Induction: per D032.
 - States: INHIBITOR, INDUCER, MIXED, SILENT.
-- Card: PXR EC50, four CYP IC50 values, one-sentence profile; collapsed "Concentration-dependent detail" section (scenario, per-isoform IC50, ratio and pass/fail, screen log2fc and 2^log2fc against the 2-fold line, state, notes).
+- Card: PXR EC50, four CYP IC50 values, profile text (one sentence under D033; up to two sentences with more detailed per-state wording under D035, naming the passing isoforms and the most strongly inhibited one); collapsed "Concentration-dependent detail" section (scenario, per-isoform IC50, ratio and pass/fail, screen log2fc and 2^log2fc against the 2-fold line, state, notes).
 - Source of values: `analysis/gui_panel_predictions_20261128/run/panel_predictions.csv` (SHA-256 `80f56ee1e6195448803424173bddf03c651470082cf2f993d56a90bd6304b62a`).
 
 ## 5. Implementation and verification status
@@ -57,10 +58,12 @@ Design as implemented:
 
 ## 7. Claim boundary
 
-The profile is not validated. D032, D033 and D034 authorize no use outside the GUI and no inference, training, checkpoint or threshold change; the D033 claim boundary is unchanged.
+The profile is not validated. The D035 wording is stronger than the earlier "none predicted" wording, and the PXR rule's saved-set sensitivity was 14 of 60 measured hits, so a negative PXR prediction is not reassuring; the D033 not-authorized list is unchanged. D032, D033 and D034 authorize no use outside the GUI and no inference, training, checkpoint or threshold change; the D033 claim boundary is unchanged.
 
 ## 8. Stopping point and next step
 
 Stopping point: D034 redesign implemented and unit-tested (45 tests); backend restarted on port 8765 with models not loaded. Committed together with the earlier D032/D033 profile work (commit hash not supplied to the record).
 
-Next step: press Load models to run and observe a real load through `/api/load`, re-render the results view, confirm the served report and record the states for the 15 drugs.
+D035 profile-text change: approved, being implemented; tests and commit not yet recorded.
+
+Next step: finish and test the D035 text, then press Load models to run and observe a real load through `/api/load`, re-render the results view, confirm the served report and record the states for the 15 drugs.
