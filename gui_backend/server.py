@@ -4,8 +4,9 @@
 
   GET  /api/health   readiness, load progress, model/script provenance
   GET  /api/panel    the 15-drug panel (identity records; no model internals)
-  GET  /api/panel_report  the two-arm per-drug report built from the SAVED 2026-11-28 panel run (no model is run;
+  GET  /api/panel_report  the per-drug predicted interaction profile built from the SAVED 2026-11-28 panel run (no model is run;
                      503 with the reason if an input fails validation; it never substitutes for a failed live run)
+  POST /api/load     start loading the models (they are not loaded at server start); idempotent
   POST /api/predict  {"drug_a": "...", "drug_b": "..."} -> per-drug reports (live model outputs)
   GET  /             the GUI (files under gui/), so the page and the API share one origin
 
@@ -52,7 +53,7 @@ class Backend:
     def __init__(self, manager, panel: dict, static_dir: Path = STATIC_DIR, panel_report=None, panel_report_error=None):
         self.manager = manager
         self.panel = panel
-        self.panel_report = panel_report                  # saved-run two-arm report (no model is run for it)
+        self.panel_report = panel_report                  # saved-run interaction profile report (no model is run for it)
         self.panel_report_error = panel_report_error
         self.static_dir = static_dir
         self._busy = threading.Lock()
@@ -61,6 +62,11 @@ class Backend:
     def health(self) -> dict:
         return {"mode": "live", "ready": self.manager.ready(), "uptime_seconds": round(time.time() - self.started, 1),
                 "groups": self.manager.status(), "busy": self._busy.locked()}
+
+    def load(self) -> tuple:
+        """Start loading the models (idempotent: a second call while loading or loaded changes nothing)."""
+        started = self.manager.start()
+        return 200, {"started": bool(started), "health": self.health()}
 
     def predict(self, body) -> tuple:
         if not isinstance(body, dict):
@@ -135,6 +141,10 @@ def make_handler(backend: Backend):
                 self.wfile.write(data)
 
         def do_POST(self):
+            if self.path == "/api/load":
+                status, payload = backend.load()
+                self._send(status, payload)
+                return
             if self.path != "/api/predict":
                 self._send(404, {"error": "not_found"})
                 return
@@ -164,9 +174,8 @@ def main(argv=None) -> int:
         saved_report, report_error = None, f"{type(exc).__name__}: {exc}"
         print(f"saved panel report unavailable: {report_error}", flush=True)
     backend = Backend(Manager(), panel, panel_report=saved_report, panel_report_error=report_error)
-    backend.manager.start()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(backend))
-    print(f"serving on http://127.0.0.1:{args.port} (models loading; see /api/health)", flush=True)
+    print(f"serving on http://127.0.0.1:{args.port} (models load when the page calls POST /api/load; see /api/health)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

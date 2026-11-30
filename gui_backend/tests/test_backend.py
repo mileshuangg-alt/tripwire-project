@@ -46,6 +46,11 @@ class FakeManager:
     def __init__(self, ready=True, fail=None):
         self._ready, self._fail = ready, fail or []
         self.calls = 0
+        self.starts = 0
+
+    def start(self):
+        self.starts += 1
+        return self.starts == 1
 
     def ready(self):
         return self._ready
@@ -189,6 +194,38 @@ def test_http_round_trip_and_json_is_strict():
         assert err.value.code == 400
     finally:
         httpd.shutdown()
+
+
+def test_load_starts_the_manager_once_and_is_idempotent():
+    b = _backend()
+    s1, p1 = b.load()
+    s2, p2 = b.load()
+    assert s1 == s2 == 200 and p1["started"] is True and p2["started"] is False and "health" in p1
+
+
+def test_http_load_route_and_models_not_started_by_server_creation():
+    backend = _backend()
+    assert backend.manager.starts == 0                       # creating the backend loads nothing
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server_mod.make_handler(backend))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    try:
+        out = json.load(urllib.request.urlopen(urllib.request.Request(base + "/api/load", data=b"", method="POST")))
+        assert out["started"] is True and backend.manager.starts == 1
+    finally:
+        httpd.shutdown()
+
+
+def test_manager_start_only_starts_not_started_workers(tmp_path):
+    from gui_backend.manager import Manager
+    handles = {r: WorkerHandle(r, command=[sys.executable, "-c", FAKE_WORKER], log_dir=tmp_path) for r in Manager.ROLES}
+    m = Manager(handles)
+    assert all(h.state == "not_started" for h in handles.values()) and m.ready() is False
+    assert m.start() is True
+    for h in handles.values():
+        assert _wait(h, {"ready"}) == "ready"
+    assert m.start() is False and m.ready() is True
+    m.stop()
 
 
 # ------------------------------------------------------------------------------ static files

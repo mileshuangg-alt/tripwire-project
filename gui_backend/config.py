@@ -60,15 +60,12 @@ SCREEN = {
     "script_sha256": "7c0adfa4bde9f1323157f87ca37850774ff0e7523268a69a53fe4d6182a647b7",
 }
 
-# ---- per-drug two-arm report (saved panel run + sourced exposure scenarios); data, not model settings
+# ---- per-drug predicted interaction profile (saved panel run only); fixed rules, not model settings
 PANEL_REPORT = {
     "predictions": REPO / "analysis/gui_panel_predictions_20261128/run/panel_predictions.csv",
     "predictions_sha256": "80f56ee1e6195448803424173bddf03c651470082cf2f993d56a90bd6304b62a",
     "run_date": "2026-11-28",
-    "scenarios": REPO / "gui_backend/data/panel_report_20261128/scenario_inputs.csv",
-    "scenarios_sha256": "f8a846ecdb6dd9f2c4926c3dafcf8be749a4e847d049017931d08c76e0013aeb",
-    "status": REPO / "gui_backend/data/panel_report_20261128/panel_status.csv",
-    "status_sha256": "713a0b8cea5d47529acd59bea4b319f376e4868000bfa76406dad16bf049f77b",
-    "reference_ratio": 0.02,       # ICH M12 reference ratio named in the report brief
-    "pxr_rule_threshold": 1.0,     # fixed proposed rule: three-seed mean screen log2fc > 1 (strict)
+    "scenario_uM": 8.25,                  # fixed scenario concentration for the inhibition ratio and the PXR screen
+    "inhibition_ratio_cutoff": 1.25,      # FDA in vitro criterion: 1 + scenario/IC50 >= 1.25 (IC50 used as Ki)
+    "induction_log2fc_cutoff": 1.0,       # 2-fold: three-seed mean screen log2fc >= 1 (supersedes D027 strict > 1)
 }

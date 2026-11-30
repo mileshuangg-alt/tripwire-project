@@ -17,22 +17,32 @@
   button { font: inherit; cursor: pointer; }
   button:focus-visible, .bottle:focus-visible { outline: 3px solid var(--teal-l); outline-offset: 2px; }
 
-  #bar { width: 100%; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 6px 12px;
-    background: #17110c; border-bottom: 3px solid #000; font-size: 14px; letter-spacing: 1px; }
-  .badge { padding: 2px 8px; border: 2px solid var(--ink); font-weight: bold; }
-  .badge.live { background: var(--teal); color: #fff; }
-  .badge.mock { background: #b3541e; color: #fff; }
-  .badge.off { background: #555; color: #eee; }
   #mockbanner { width: 100%; background: #b3541e; color: #fff; text-align: center; padding: 6px; font-weight: bold; display: none; }
 
   #stage { position: relative; width: min(100vw, calc((100vh - 150px) * 4 / 3)); aspect-ratio: 4 / 3; margin: 8px auto 0;
     background: #2e2a25; border: 4px solid #000; overflow: hidden; }
   #fx { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: none; }
   #stage[data-view="canvas"] #fx { display: block; }
-  #stage[data-view="canvas"] #cabinet, #stage[data-view="canvas"] #slots { display: none; }
+  #stage[data-view="canvas"] #cabinet, #stage[data-view="canvas"] #slots, #stage[data-view="canvas"] #cabinetTitle { display: none; }
+  #stage[data-view="title"] #cabinet, #stage[data-view="title"] #slots, #stage[data-view="title"] #cabinetTitle { display: none; }
+  #cabinetTitle { position: absolute; left: 3%; right: 3%; top: 1.8%; margin: 0; text-align: center; font-size: calc(var(--u) * 3); line-height: 1.2;
+    color: var(--cream); letter-spacing: 1px; text-shadow: calc(var(--u) * 0.25) calc(var(--u) * 0.25) 0 #000; }
+  #titleCard { position: absolute; inset: 0; z-index: 6; display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: calc(var(--u) * 3); padding: 0 8%; text-align: center; background: var(--navy);
+    background-image: linear-gradient(rgba(111, 208, 200, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(111, 208, 200, 0.07) 1px, transparent 1px);
+    background-size: calc(var(--u) * 2.5) calc(var(--u) * 2.5); }
+  #stage[data-view="title"] #titleCard { display: flex; }
+  #titleCard h1 { margin: 0; font-size: calc(var(--u) * 4.2); line-height: 1.25; color: var(--cream); text-shadow: calc(var(--u) * 0.3) calc(var(--u) * 0.3) 0 #000; }
+  #titleCard h1 .tw { display: block; font-size: 1.5em; color: var(--amber-l); letter-spacing: calc(var(--u) * 0.4); }
+  #titleCard .btn { font-size: calc(var(--u) * 2.4); padding: calc(var(--u) * 1) calc(var(--u) * 3); }
+  #loadBar { width: 60%; height: calc(var(--u) * 2.6); border: calc(var(--u) * 0.4) solid #000; background: #17110c; padding: calc(var(--u) * 0.3); display: none; }
+  #loadFill { height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--amber) 0 calc(var(--u) * 0.9), #7a4a10 calc(var(--u) * 0.9) calc(var(--u) * 1.1)); }
+  #stage[data-phase="loading"] #loadBar { display: block; }
+  #loadMsg { min-height: 1.4em; font-size: calc(var(--u) * 1.7); color: #cbb99c; max-width: 80%; }
+  #loadMsg.error { color: #ffb08a; }
 
   /* ---- cabinet scene (DOM so names stay crisp and keyboard-selectable) ---- */
-  #cabinet { position: absolute; left: 3%; right: 3%; top: 3%; height: 72%; background: var(--wood-d);
+  #cabinet { position: absolute; left: 3%; right: 3%; top: 10%; height: 71%; background: var(--wood-d);
     border: calc(var(--u) * 0.9) solid var(--wood); box-shadow: inset 0 0 0 calc(var(--u) * 0.3) #24150b;
     display: grid; grid-template-rows: repeat(3, 1fr); padding: calc(var(--u) * 0.6) calc(var(--u) * 1.2); }
   .shelf { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
@@ -40,7 +50,7 @@
     box-shadow: 0 calc(var(--u) * 0.5) 0 #2e302c; background: linear-gradient(#3b2415, #2c1a0f); }
   .bottle { background: transparent; border: calc(var(--u) * 0.25) solid transparent; color: var(--cream);
     display: flex; flex-direction: column; align-items: center; padding: calc(var(--u) * 0.3) 0; position: relative; }
-  .bottle canvas { width: calc(var(--u) * 5.6); height: calc(var(--u) * 9.8); image-rendering: pixelated; }
+  .bottle canvas { width: calc(var(--u) * 7.5); height: calc(var(--u) * 10.625); image-rendering: pixelated; }   /* 24 x 34 sprite: one sprite pixel = one scene pixel (0.3125u) */
   .bottle .name { font-size: calc(var(--u) * 1.55); line-height: 1.1; margin-top: calc(var(--u) * 0.4); }
   .bottle[aria-pressed="true"] { border-color: var(--amber-l); background: rgba(255, 210, 122, 0.12); }
   .bottle[aria-pressed="true"] .name { color: var(--amber-l); font-weight: bold; }
@@ -49,7 +59,7 @@
   .bottle[aria-pressed="true"] .tag { display: block; }
   .bottle:disabled { cursor: not-allowed; opacity: 0.6; }
 
-  #slots { position: absolute; left: 3%; right: 3%; bottom: 3%; height: 18%; display: grid; grid-template-columns: 1fr 1fr; gap: 3%; }
+  #slots { position: absolute; left: 3%; right: 3%; bottom: 3%; height: 14%; display: grid; grid-template-columns: 1fr 1fr; gap: 3%; }
   .slot { background: #17110c; border: calc(var(--u) * 0.4) solid #000; box-shadow: inset 0 0 0 calc(var(--u) * 0.3) #5c4a33;
     display: flex; align-items: center; gap: calc(var(--u) * 1.4); padding: 0 calc(var(--u) * 1.6); font-size: calc(var(--u) * 2); }
   .slot .label { color: #cbb99c; font-size: calc(var(--u) * 1.5); }
@@ -121,7 +131,6 @@
   #errorDlg { width: min(560px, 94vw); }
   #errorDlg .dlg-body { font-size: 15px; }
   #errorDlg .acts { display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end; }
-  #healthDetail { font-size: 12px; color: #cbb99c; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   /* ---- liver close-up: results as docked panels beside the liver view, not a separate window ---- */
   #liverUI { position: absolute; inset: 0; display: none; pointer-events: none; z-index: 4; }
@@ -141,21 +150,34 @@
   .profile { border-top: 2px solid var(--ink); border-left: 4px solid #b9a77f; background: #f1e6c8; padding: 6px 6px; margin-top: 6px; flex: 1; }
   .profile .ml { font-size: 0.85em; font-weight: bold; color: var(--muted); margin-bottom: 4px; }
   .profile .pt { font-size: 1em; line-height: 1.3; }
+  .potency { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; border-top: 2px solid var(--ink); padding: 6px 0; }
+  .potency .metric { border-top: 0; min-height: 0; padding: 2px 0; }
+  .potency .metric .mv { font-size: 1.3em; }
+  .potency .metric .mv.na { font-size: 1em; }
+  details.detail { margin-top: 6px; border-top: 2px solid var(--ink); padding-top: 4px; font-size: 0.85em; }
+  details.detail summary { cursor: pointer; font-weight: bold; color: var(--muted); }
+  details.detail table { border-collapse: collapse; width: 100%; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  details.detail td, details.detail th { text-align: left; padding: 1px 4px 1px 0; }
+  details.detail ul { margin: 4px 0 0 16px; padding: 0; }
   @keyframes dockin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   #liverTop { position: absolute; left: 31%; right: 31%; top: 2.5%; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
   #liverTop .btn { pointer-events: auto; padding: 5px 12px; font-size: 14px; background: var(--cream); color: var(--ink); border-color: var(--ink); }
   #liverTitle { background: rgba(244, 231, 200, 0.94); color: var(--ink); border: 3px solid var(--ink); padding: 4px 8px; font-weight: bold;
     font-size: calc(var(--u) * 1.5); text-align: center; }
-  #liverShared { background: rgba(244, 231, 200, 0.96); color: var(--ink); border: 3px solid var(--ink); padding: 3px 10px; font-weight: bold;
-    font-size: max(12px, calc(var(--u) * 1.4)); text-align: center; }
   @media (prefers-reduced-motion: reduce) { .dock { animation: none; } }
 </style>
 </head>
 <body>
 <div id="mockbanner">MOCK MODE (?mock=1): fixture values only. These are not model predictions.</div>
-<div id="bar"><strong>TRIPWIRE MEDICINE CABINET</strong><span id="mode" class="badge off">CHECKING</span><span id="healthDetail"></span></div>
 
-<main id="stage" data-phase="boot" data-view="cabinet" aria-label="Medicine cabinet demo">
+<main id="stage" data-phase="title" data-view="title" aria-label="Tripwire drug-drug-interaction liability flagger">
+  <section id="titleCard" aria-label="Title">
+    <h1><span class="tw">TRIPWIRE:</span> <span>A Drug-Drug-Interaction Liability Flagger</span></h1>
+    <button id="loadBtn" class="btn alt" type="button">Load models</button>
+    <div id="loadBar" role="progressbar" aria-label="Model loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loadFill"></div></div>
+    <div id="loadMsg" role="status" aria-live="polite">Press the button to load the models on this computer.</div>
+  </section>
+  <h2 id="cabinetTitle">Medicine Cabinet: Select Drugs of Interest</h2>
   <section id="cabinet" aria-label="Medicine cabinet: choose two bottles"></section>
   <div id="slots">
     <div class="slot" id="slotA"><span class="label">SLOT A</span><span class="pill" style="background:#d98e2b"></span><span class="nm">choose a bottle</span></div>
@@ -167,14 +189,13 @@
   <div id="liverUI">
     <aside id="dockA" class="dock a" role="region" aria-label="Predictions for the first drug"></aside>
     <aside id="dockB" class="dock b" role="region" aria-label="Predictions for the second drug"></aside>
-    <div id="liverTop"><button id="backBody" class="btn ghost" type="button">Back to body</button><span id="liverTitle"></span><span id="liverShared">Research predictions, not a clinical risk rating.</span></div>
+    <div id="liverTop"><button id="backBody" class="btn ghost" type="button">Back to body</button><span id="liverTitle"></span></div>
   </div>
 </main>
 
 <div id="controls">
   <button id="predict" class="btn" disabled>Predict</button>
   <button id="clear" class="btn ghost">Clear selection</button>
-  <button id="openResults" class="btn alt" hidden>Open results</button>
   <button id="again" class="btn ghost" hidden>New prediction</button>
 </div>
 <p id="status" role="status" aria-live="polite"></p>
@@ -203,9 +224,6 @@ const BOTTLE_COLORS = [
   ["#ffc2cb","#e07a88","#9f3b48","#f0a040"],["#dfe8ea","#9db5bb","#5e7379","#7bbb3a"],["#f2d6a1","#c89b4f","#7d5a23","#2f7f79"],
   ["#ffb3b3","#e05e5e","#8f2d2d","#e04444"],["#d6c8ff","#9783e0","#50409a","#e8a0c8"],["#c9f0ea","#6fc7b8","#2e7f72","#4d8be0"],
   ["#ffe0b8","#f0a85c","#a65f1f","#d9a53a"],["#e6f7d0","#a7d877","#5e8f35","#86c05a"],["#fbd2e8","#e58ab8","#a2426f","#b56fbf"]];
-const BOTTLE = ["..kkkk..",".kCCCCk.",".kcccDk.",".kDDDDk.","kkkkkkkk","kwhwwssk","kwhwwssk","kwLLLLsk",
-  "kwLLLLsk","kwLLLLsk","kwLLLLsk","kwwwwwsk","kaaaaaak","kkkkkkkk"];
-
 // figure artwork: placed at FIG in the 240 x 180 logical canvas; anchors are fractions of the image
 const FIG = { x: 48, y: 0.75, w: 144, h: 177.75 };   // the figure sprite is 144 x 178 pixels: one sprite pixel = one scene pixel
 const at = (u, v) => [FIG.x + u * FIG.w, FIG.y + v * FIG.h];
@@ -215,7 +233,7 @@ const A = {
 };
 
 // ======================================================================= state
-const S = { names: [], selected: [], phase: "boot", running: false, req: null, healthy: false, lastData: null, t0: 0, tPhase: 0 };
+const S = { names: [], selected: [], phase: "title", running: false, req: null, healthy: false, lastData: null, t0: 0, tPhase: 0 };
 const $ = (id) => document.getElementById(id);
 const stage = $("stage"), fx = $("fx"), mainCtx = fx.getContext("2d");
 let ctx = mainCtx;
@@ -231,7 +249,7 @@ const backdrop = new Image(); backdrop.src = "/assets/xray_backdrop.png";
 function setPhase(p) {
   S.phase = p; S.tPhase = performance.now();
   stage.dataset.phase = p;
-  stage.dataset.view = (p === "select" || p === "boot" || p === "loading") ? "cabinet" : "canvas";
+  stage.dataset.view = (p === "title" || p === "loading") ? "title" : (p === "select" ? "cabinet" : "canvas");
   refreshControls();
 }
 function say(text, isError) { const el = $("status"); el.textContent = text; el.className = isError ? "error" : ""; }
@@ -249,11 +267,24 @@ function positionLiver() {
 window.addEventListener("resize", fit);
 
 // ======================================================================= cabinet
+// 24 x 34 amber prescription-vial sprite at the scene's pixel scale (proportions after a stubby amber vial: ridged cap, short neck,
+// wide shoulders, cream label with an accent stripe and text lines). Hand-drawn; the drug colour is on the cap and the label stripe.
+// colours = [light, mid, dark, label stripe].
 function bottleCanvas(colors) {
-  const c = document.createElement("canvas"); c.width = 8; c.height = 14;
+  const c = document.createElement("canvas"); c.width = 24; c.height = 34;
   const g = c.getContext("2d");
-  const map = { k: "#2a1d12", C: colors[0], c: colors[1], D: colors[2], w: "#efe2bf", h: "#ffffff", s: "#cfc4a8", L: colors[3], a: "#b87a2c" };
-  BOTTLE.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== ".") { g.fillStyle = map[ch]; g.fillRect(x, y, 1, 1); } }));
+  const [light, mid, dark, band] = colors;
+  const K = "#2a1d12", HI = "#ffffff", AMB = "#c96a1c", AMB_L = "#f0a04a", AMB_L2 = "#dd8630", AMB_D = "#8a4313", AMB_DD = "#5e2d0c";
+  const PAPER = "#f4e7c8", PAPER_SH = "#d3c39a", INK = "#6d5d4b";
+  const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  r(3, 0, 18, 8, K); r(4, 1, 16, 6, mid); r(4, 1, 16, 2, light); r(4, 6, 16, 1, dark); r(5, 1, 3, 1, HI);   // cap
+  for (let x = 5; x <= 19; x += 2) r(x, 3, 1, 3, dark);                                                    // cap ridges
+  r(5, 8, 14, 2, K); r(6, 8, 12, 2, AMB_D);                                                                // neck
+  r(3, 10, 18, 1, K); r(1, 11, 22, 2, K); r(2, 11, 20, 2, AMB);                                            // shoulders
+  r(0, 13, 24, 21, K); r(1, 13, 22, 20, AMB);                                                              // body: outline, amber glass
+  r(3, 11, 2, 21, AMB_L); r(5, 13, 1, 19, AMB_L2); r(19, 12, 2, 21, AMB_D); r(21, 12, 1, 21, AMB_DD);      // highlight and shade
+  r(2, 17, 20, 11, K); r(3, 18, 18, 9, PAPER); r(3, 26, 18, 1, PAPER_SH);                                  // label: outline, paper, shade
+  r(3, 18, 3, 9, band); r(8, 19, 11, 1, INK); r(8, 21, 11, 1, INK); r(8, 23, 7, 1, INK);                   // accent stripe, text lines
   return c;
 }
 function buildCabinet(names) {
@@ -300,43 +331,51 @@ function renderSelection() {
 function refreshControls() {
   $("predict").disabled = !(S.phase === "select" && S.selected.length === 2 && S.healthy && !S.running);
   $("clear").disabled = S.running || S.phase !== "select";
-  $("openResults").hidden = S.phase !== "ready";
   $("again").hidden = !(S.phase === "ready" || S.phase === "error");
-  $("predict").hidden = S.phase !== "select" && S.phase !== "boot" && S.phase !== "loading";
+  $("predict").hidden = S.phase !== "select";
   $("clear").hidden = $("predict").hidden;
 }
 
 // ======================================================================= backend
-async function pollHealth() {
-  if (MOCK) { S.healthy = true; $("mode").textContent = "MOCK"; $("mode").className = "badge mock"; $("mockbanner").style.display = "block";
-    $("healthDetail").textContent = "fixtures only"; if (S.phase === "boot") enterSelect(); return; }
+function loadMsg(text, isError) { const e = $("loadMsg"); e.textContent = text; e.className = isError ? "error" : ""; }
+function setBar(frac) { const pct = Math.round(clamp01(frac) * 100); $("loadFill").style.width = pct + "%"; $("loadBar").setAttribute("aria-valuenow", String(pct)); return pct; }
+// real progress: the CYP group reports n/150 members; the PXR and screen groups count only when they are ready
+function loadFraction(groups) {
+  const roles = ["cyp_potency", "pxr_potency", "screen"];
+  return roles.reduce((sum, r) => {
+    const g = groups[r]; if (!g) return sum;
+    if (g.state === "ready") return sum + 1;
+    const m = r === "cyp_potency" && g.progress && /(\d+)\/(\d+)/.exec(g.progress);
+    return sum + (m ? Number(m[1]) / Number(m[2]) : 0);
+  }, 0) / roles.length;
+}
+async function startLoad() {
+  $("loadBtn").disabled = true; loadMsg("Starting the models...");
   try {
-    const r = await fetch(API + "/api/health", { cache: "no-store" });
-    const h = await r.json();
-    if (h.ready) {
-      S.healthy = true; $("mode").textContent = "LIVE"; $("mode").className = "badge live";
-      $("healthDetail").textContent = "models loaded";
-      if (S.phase === "boot" || S.phase === "loading") enterSelect();
-      return;
-    }
-    S.healthy = false;
+    const r = await fetch(API + "/api/load", { method: "POST" });
+    if (!r.ok) throw new Error("load request returned " + r.status);
+  } catch (e) {
+    $("loadBtn").disabled = false;
+    loadMsg("The backend is not reachable at this address. Start it with the command in the project notes, then press the button again.", true);
+    return;
+  }
+  setBar(0); setPhase("loading"); pollHealth();
+}
+async function pollHealth() {
+  try {
+    const h = await (await fetch(API + "/api/health", { cache: "no-store" })).json();
+    const pct = setBar(loadFraction(h.groups));
     const failed = Object.entries(h.groups).filter(([, g]) => g.state === "failed");
     if (failed.length) {
-      $("mode").textContent = "NOT READY"; $("mode").className = "badge off";
-      $("healthDetail").textContent = "model check failed: " + failed.map(([k, g]) => k + ": " + g.error).join("; ");
-      say("A model group failed its load checks, so predictions are disabled. No substitute values are shown.", true);
-    } else {
-      $("mode").textContent = "LOADING"; $("mode").className = "badge off";
-      $("healthDetail").textContent = Object.entries(h.groups).map(([k, g]) => k + ": " + (g.progress || g.state)).join(" | ");
-      say("Models are loading. Predict becomes available when every model has passed its checks.");
-      if (S.phase === "boot") setPhase("loading");
+      loadMsg("A model group failed its load checks, so predictions are disabled: " + failed.map(([k, g]) => k + ": " + g.error).join("; ") + ". No substitute values are shown.", true);
+      return;
     }
-    setTimeout(pollHealth, 2500);
+    if (h.ready) { S.healthy = true; setBar(1); enterSelect(); return; }
+    loadMsg("(this may take several minutes)");
+    setTimeout(pollHealth, 1500);
   } catch (e) {
-    S.healthy = false; $("mode").textContent = "OFFLINE"; $("mode").className = "badge off";
-    $("healthDetail").textContent = "backend not reachable";
-    say("The backend is not reachable at this address. Start it with the command in the project notes, then reload.", true);
-    setTimeout(pollHealth, 4000);
+    loadMsg("Lost contact with the backend. Retrying...", true);
+    setTimeout(pollHealth, 3000);
   }
 }
 async function loadPanel() {
@@ -404,7 +443,7 @@ function predict() {
   if (REDUCED) { arriveXray(); } else { setPhase("take"); }
   refreshControls();
 }
-const HELD = "Predictions received. Finishing the illustrative animation...";
+const HELD = "Predictions are still running...";
 function arriveXray() {
   setPhase("xray");
   fit();
@@ -415,7 +454,7 @@ function arriveXray() {
 function enterReady() {
   S.running = false; S.lastData = S.req.data;
   setPhase("ready"); fit();
-  say("Results ready. Click the liver (or press Open results) to see the model predictions.");
+  say("Results ready. Click the liver to see the model predictions.");
   $("liverBtn").focus({ preventScroll: true });
 }
 function showError(text) {
@@ -428,7 +467,6 @@ function backToCabinet() { if ($("errorDlg").open) $("errorDlg").close(); S.runn
 $("predict").addEventListener("click", predict);
 $("clear").addEventListener("click", () => { S.selected = []; renderSelection(); });
 $("liverBtn").addEventListener("click", openResults);
-$("openResults").addEventListener("click", openResults);
 $("again").addEventListener("click", backToCabinet);
 $("errBack").addEventListener("click", backToCabinet);
 $("errRetry").addEventListener("click", () => { $("errorDlg").close(); S.running = false; S.req = null; predict(); });
@@ -452,16 +490,36 @@ function metric(label, text) {
   if (text === null) v.textContent = "unavailable"; else { v.appendChild(document.createTextNode(text)); v.appendChild(el("span", "mu", UM)); }
   m.appendChild(v); return m;
 }
+function sig(v, n) { return v === null || v === undefined || !isFinite(v) ? "unavailable" : Number(v.toPrecision(n)).toString(); }
+function detailBlock(rep) {
+  const det = el("details", "detail"); det.appendChild(el("summary", "", "Concentration-dependent detail"));
+  det.appendChild(el("div", "", rep.detail.scenario));
+  const t = el("table"); const hr = el("tr"); ["Isoform", "IC50 (" + UM + ")", "Ratio", "Result"].forEach((x) => hr.appendChild(el("th", "", x))); t.appendChild(hr);
+  ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"].forEach((e) => {
+    const c = rep.cyp[e], tr = el("tr");
+    [e, sig(c.ic50_uM, 4), sig(c.ratio, 4), c.passes === null ? "unavailable" : (c.passes ? "pass" : "fail")].forEach((x) => tr.appendChild(el("td", "", x)));
+    t.appendChild(tr);
+  });
+  det.appendChild(t);
+  const sc = rep.pxr.screen;
+  det.appendChild(el("div", "", "PXR screen log2fc " + sig(sc.mean_log2fc, 4) + "; 2^log2fc = " + sig(sc.fold, 4) + " against the " + sig(rep.detail.induction_fold_cutoff, 3) + "-fold line: " + (sc.passes === null ? "unavailable" : (sc.passes ? "pass" : "fail")) + "."));
+  det.appendChild(el("div", "", "State: " + rep.detail.state));
+  const ul = el("ul"); rep.detail.notes.forEach((n) => ul.appendChild(el("li", "", n))); det.appendChild(ul);
+  return det;
+}
 function drugPanel(d, idx) {
   const box = el("section", "drug " + "ab"[idx]);
   const h = el("h3", "", d.display_name); if (S.lastData && S.lastData.mode === "mock") h.appendChild(el("span", "mocktag", "MOCK"));
   box.appendChild(h);
   const rep = S.report && S.report.drugs && S.report.drugs[d.name];
   if (!rep) { box.appendChild(el("div", "profile", "The saved panel report is unavailable" + (S.reportError ? " (" + S.reportError + ")" : "") + ".")); return box; }
-  box.appendChild(metric("PXR EC50", fmtUM(rep.pxr.ec50_uM)));
-  box.appendChild(metric("CYP3A4 IC50", fmtUM(rep.cyp3a4.ic50_uM)));
-  const pr = el("div", "profile"); pr.appendChild(el("div", "ml", "Predicted interaction profile"));
+  const pot = el("div", "potency");
+  pot.appendChild(metric("PXR EC50", fmtUM(rep.pxr.ec50_uM)));
+  ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"].forEach((e) => pot.appendChild(metric(e + " IC50", fmtUM(rep.cyp[e].ic50_uM))));
+  box.appendChild(pot);
+  const pr = el("div", "profile"); pr.appendChild(el("div", "ml", "Predicted interaction profile:"));
   pr.appendChild(el("div", "pt", rep.profile.text)); box.appendChild(pr);
+  box.appendChild(detailBlock(rep));
   return box;
 }
 function enterLiver() {
@@ -476,10 +534,10 @@ function enterLiver() {
 function backToBody() {
   if (S.phase !== "liver") return;
   setPhase(REDUCED ? "ready" : "zoomout");
-  say("Results ready. Click the liver (or press Open results) to see the model predictions.");
+  say("Results ready. Click the liver to see the model predictions.");
   if (REDUCED) $("liverBtn").focus({ preventScroll: true });
 }
-function openResults() { enterLiver(); }   // kept as the name used by the liver and the "Open results" button
+function openResults() { enterLiver(); }   // the liver button opens the results
 $("backBody").addEventListener("click", backToBody);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.phase === "liver") backToBody(); });
 
@@ -883,10 +941,10 @@ window.__seek = function (phase, t, freeze) { S.phase = phase; stage.dataset.pha
 
 // ======================================================================= start
 (async function init() {
-  fit(); await loadPanel(); fit();
+  fit(); refreshControls(); await loadPanel(); fit();
   setTimeout(() => { try { TISSUE = buildTissue(); } catch (e) { TISSUE = null; } }, 400);
-  if (MOCK) { $("mode").textContent = "MOCK"; }
-  pollHealth();
+  if (MOCK) { S.healthy = true; $("mockbanner").style.display = "block"; enterSelect(); }
+  else $("loadBtn").addEventListener("click", startLoad);
   // development hook for screenshots: ?mock=1&view=ready jumps to a state without changing the flow code
 })();
 </script>

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tripwire-gui-backend",
+      "runtimeExecutable": "/opt/homebrew/Caskroom/miniforge/base/envs/tripwire_cyp002/bin/python",
+      "runtimeArgs": ["-I", "gui_backend/server.py", "--port", "8765"],
+      "port": 8765
+    }
+  ]
+}

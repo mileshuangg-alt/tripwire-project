@@ -101,9 +101,14 @@ class Manager:
     def __init__(self, handles: dict = None):
         self.handles = handles or {role: WorkerHandle(role) for role in self.ROLES}
 
-    def start(self) -> None:
+    def start(self) -> bool:
+        """Start every worker that has not been started; returns True if anything was started. Idempotent."""
+        started = False
         for handle in self.handles.values():
-            handle.start()
+            if handle.state == "not_started":
+                handle.start()
+                started = True
+        return started
 
     def stop(self) -> None:
         for handle in self.handles.values():

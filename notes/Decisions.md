@@ -6504,3 +6504,97 @@ D027 is referenced and unchanged: its reporting scope, and its bar on a hit labe
 
 The GUI reports each drug's CYP3A4 exposure/potency scenario and PXR reporter-hit rule as two separate, exploratory, unblended statements from saved model outputs, with unavailable inputs shown as unavailable and no claim of clinical risk.
 
+# D032 — GUI Predicted Interaction Profile: PXR Induction Rule at or above 1 (Supersedes D027 Hit Rule)
+
+**Decision date:** 2026-11-29
+
+**Status:** Approved as the induction rule of the GUI "Predicted interaction profile" only. D027 is superseded. **This record authorizes no model change, retraining, inference, checkpoint or threshold change, and no use of the rule outside the GUI.**
+
+## Decision and scope
+
+Context: D027, D031, `notes/Tripwire_GUI_001.md` and `notes/Handoffs/Tripwire_GUI_001_Handoff_20261129.md`.
+
+1. **Induction rule.** In the GUI "Predicted interaction profile", a drug is classed as inducing when `PXR_screen_log2fc_mean3` is at or above 1 (the FDA 2-fold line), evaluated per drug at the fixed 8.25 uM scenario. Equality counts as inducing.
+2. **Supersession.** This rule supersedes the strictly-greater-than-1 PXR hit rule of D027. D027 is superseded.
+3. **Value source.** The saved panel run `analysis/gui_panel_predictions_20261128/run/panel_predictions.csv` (SHA-256 `80f56ee1e6195448803424173bddf03c651470082cf2f993d56a90bd6304b62a`).
+
+## Not decided
+
+- whether D031 is superseded: decided in D033 (D031 superseded); `notes/Tripwire_GUI_001.md` Section 13 describes the earlier report layout and is not updated (see D033);
+- any other item of the new profile direction beyond the induction rule stated in item 1.
+
+An explicit decision entry is required for each.
+
+## Not authorized
+
+- use of the at-or-above-1 rule as a trigger, review flag or threshold outside the GUI report;
+- any inference, training, checkpoint, threshold or artwork change under this record.
+
+## Governing principle
+
+The GUI induction rule is the FDA 2-fold line applied inclusively to the saved three-seed mean screen log2fc at 8.25 uM, and replaces the earlier strict rule for the GUI profile only.
+
+# D033 — GUI Per-Drug Report Card: D031 Superseded by the Predicted Interaction Profile (GUI demo only)
+
+**Decision date:** 2026-11-29
+
+**Status:** Approved as a supersession of D031 for the GUI per-drug report only. D031 is superseded. **This record authorizes no model change, retraining, inference, checkpoint or threshold change, and no use of any rule outside the GUI.**
+
+## Decision and scope
+
+Context: D031, D032, D027, D028 and `notes/Tripwire_GUI_001.md`.
+
+1. **Supersession.** The D031 per-drug report card layout, including its exposure-regimen-based CYP statement, is superseded by the "Predicted interaction profile" direction under D032.
+2. **Profile.** The profile is evaluated at the fixed 8.25 uM scenario. Inhibition is evaluated per isoform (CYP3A4, CYP2C9, CYP2D6, CYP1A2): IC50 (uM) = 10^(6 - pIC50), and an isoform passes when 1 + 8.25/IC50 is at or above 1.25. Induction follows D032 (`PXR_screen_log2fc_mean3` at or above 1). The profile state is one of INHIBITOR, INDUCER, MIXED or SILENT.
+3. **Card content.** The card shows PXR EC50, the four CYP IC50 values and a one-sentence profile, with a collapsed "Concentration-dependent detail" section.
+4. **Implementation status.** Code edits exist in `gui_backend/panel_report.py`, `gui_backend/config.py`, `gui/index.html` and `gui_backend/tests/test_panel_report.py`. 38 tests in `gui_backend/tests` passed on 2026-11-29 (interpreter `/opt/homebrew/Caskroom/miniforge/base/envs/tripwire_cyp002/bin/python`). Three card states were viewed in the Browser pane through a temporary proxy; no screenshots are saved in the repository. The live backend on port 8765 serves the earlier report until restarted. Nothing is committed.
+
+## Not decided
+
+Nothing within this record's scope remains undecided. The one item listed when this record was first written, updating `notes/Tripwire_GUI_001.md` Section 13, is decided: it is not updated. Section 13 of the session 1 log stays as the historical record of session 1, and the new card layout belongs to session 2 and is recorded in `notes/Tripwire_GUI_002.md`, D032 and D033. This decision covers only the question of updating Section 13.
+
+## Relation to existing records
+
+D031 and D027 are not edited; their text is retained as the historical record. D031 is superseded by this entry; D027's hit rule is superseded by D032. D028 potency values are unchanged.
+
+## Not authorized
+
+- use of the inhibition ratio threshold 1.25, the induction rule or the profile states as a trigger, review flag, threshold or clinical risk category outside the GUI report;
+- any inference, training, checkpoint, threshold or artwork change under this record;
+- any claim that the profile is validated.
+
+## Governing principle
+
+The GUI per-drug report presents one predicted interaction profile at a fixed 8.25 uM scenario from saved model outputs, replacing the D031 exposure-regimen layout for the GUI only.
+
+# D034 — GUI Redesign: Title Card, Real Model Loading, Top Bar and Caveat Removal, Pill-Bottle Redraw (GUI demo only)
+
+**Decision date:** 2026-11-29
+
+**Status:** Approved as a plan for the GUI demo only. Implementation has started; nothing is implemented or tested under this record. **This record authorizes no model change, retraining, inference, checkpoint or threshold change, and no change to the D033 claim boundary.**
+
+## Decision and scope
+
+Context: D031, D032, D033 and `notes/Tripwire_GUI_002.md`.
+
+1. **Top bar.** The top bar (title, LIVE badge, health text) is removed.
+2. **Opening title card.** The GUI opens on a title card reading "TRIPWIRE: A Drug-Drug-Interaction Liability Flagger", with a button that loads the models and a loading bar. On completion the GUI proceeds to the medicine cabinet, headed "Medicine Cabinet: Select Drugs of Interest".
+3. **Real loading.** The load button starts loading. A `POST /api/load` endpoint is added; workers no longer start automatically at server start; health reports `not_started` until the button is used. The loading bar is derived from the CYP member count (n/150) together with the PXR and screen groups becoming ready.
+4. **Open results button.** The "Open results" button is removed; the liver remains clickable.
+5. **On-screen caveat.** The on-screen text "Research predictions, not a clinical risk rating." is removed. The collapsed detail section retains the non-clinical note, and the D033 claim boundary is unchanged.
+6. **Pill bottles.** The pill bottles are redrawn at the scene's pixel scale (about 18x31 pixels; one bottle pixel equals one scene pixel) to match the x-ray figure art style.
+
+## Unchanged
+
+Models, inference, thresholds and the cabinet frame art.
+
+## Not authorized
+
+- any model, inference, checkpoint, threshold or cabinet-frame-art change under this record;
+- any claim that the profile is validated, or any use of the GUI outputs as a clinical risk rating;
+- any use outside the GUI demo.
+
+## Governing principle
+
+The GUI demo opens on a title card and loads the real models on demand, with presentation changes only and the D033 claim boundary unchanged.
+
