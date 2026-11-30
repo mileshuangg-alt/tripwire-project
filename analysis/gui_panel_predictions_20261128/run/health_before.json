@@ -1,0 +1,72 @@
+{
+  "busy": false,
+  "groups": {
+    "cyp_potency": {
+      "elapsed_load_seconds": 50642.6,
+      "error": null,
+      "meta": {
+        "ensemble_rule": "equal-weight arithmetic mean over exactly 150 members, native pIC50",
+        "group": "cyp_potency",
+        "load_seconds": 264.9,
+        "max_gate_abs_diff": 1.4270413650763203e-06,
+        "members": 150,
+        "script_sha256": "1e236efe54d5ec58e632b5f6dcf5b8904cdb7d5ce1f63ce0b67d387fd0830f37",
+        "tasks": [
+          "CYP1A2_pIC50_direct_inhibition",
+          "CYP2C9_pIC50_direct_inhibition",
+          "CYP2D6_pIC50_direct_inhibition",
+          "CYP3A4_pIC50_direct_inhibition"
+        ]
+      },
+      "progress": "cyp_potency: 150/150 members loaded and gated",
+      "state": "ready"
+    },
+    "pxr_potency": {
+      "elapsed_load_seconds": 50642.6,
+      "error": null,
+      "meta": {
+        "group": "pxr_potency",
+        "load_seconds": 16.0,
+        "max_gate_abs_diff": 1.3352976058200738e-08,
+        "models": 10,
+        "primary": "PXR_pEC50_multitask_mean5",
+        "script_sha256": "561274ce955761801c716c05e3a95ab7b14b8a4c0febb640e11aaa36f25b5d3b",
+        "secondary": "PXR_pEC50_aux_off_mean5"
+      },
+      "progress": "pxr_potency: 10/10 models loaded and gated",
+      "state": "ready"
+    },
+    "screen": {
+      "elapsed_load_seconds": 50642.6,
+      "error": null,
+      "meta": {
+        "checkpoints": {
+          "cyp_r1_epoch_016": "96b75ceb4ddd629373e2356ba5cff3ae8ba58d27a4de1c48db0091646bcd5e7c",
+          "pxr_stage1_seed20261125": "56ba8157de3285b7c7c94e3f3242ed1dbdda171e8c3b745a17b3935e4a3cff1d",
+          "pxr_stage1_seed20261126": "15eabba65475cbfad748d8a902cf8f8066dcbc1270614d32f6e262a11b9e17b2",
+          "pxr_stage1_seed20261127": "6fabe68ba493c53798defc7f006832b22aeb07663566921f5148223d15acbf98"
+        },
+        "cyp_enzymes": [
+          "CYP1A2",
+          "CYP2C9",
+          "CYP2D6",
+          "CYP3A4"
+        ],
+        "group": "screen",
+        "load_seconds": 7.9,
+        "pxr_seeds": [
+          20261125,
+          20261126,
+          20261127
+        ],
+        "script_sha256": "7c0adfa4bde9f1323157f87ca37850774ff0e7523268a69a53fe4d6182a647b7",
+        "units": "native log2fc"
+      },
+      "progress": "screen: PXR stage-1 heads loaded",
+      "state": "ready"
+    }
+  },
+  "mode": "live",
+  "ready": true,
+  "uptime_seconds": 50642.6
+}

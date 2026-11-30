@@ -6461,3 +6461,46 @@ D029 per-cell times for cells 1-149 were not supplied, and the added compute of 
 - any rerun of a failed cell without separate adjudication;
 - any change to the arm, lambda, weights, tails or adoption rule.
 
+# D031 — GUI Per-Drug Report: CYP3A4 Exposure/Potency Scenario and PXR Reporter-Hit Rule (GUI demo only)
+
+**Decision date:** 2026-11-28
+
+**Status:** Approved as a reporting rule for the GUI per-drug report only, and recorded as implemented in the GUI (`gui_backend/`, `gui/index.html`). **This record authorizes no model change, retraining, checkpoint or threshold change, and no use of the rule outside the GUI.**
+
+## Decision and scope
+
+Context: D025, D026, D027, D028 and `notes/Tripwire_GUI_001.md`. The report gives one compact result per panel drug with two separately named arms.
+
+1. **Arm 1, CYP3A4 inhibition.** Predicted IC50 (uM) = 10^(6 - pIC50), from the saved model output. Where a sourced exposure regimen exists, an "Exploratory exposure/potency scenario" is reported as unbound Cmax / predicted IC50 and compared with the reference ratio 0.02. The comparison reads below, at or above, or straddles; equality counts as at or above. The stated assumption is that assay IC50 approximates unbound Ki. The scenario is not a clinical risk rating.
+2. **Regimen rows.** Each sourced regimen is a separate labelled row; no regimen is chosen silently, including the highest dose. Formulation, population, parent-only scope and row-level qualifications stay with their own row (paroxetine: fraction unbound measured at 100 and 400 ng/mL, not at Cmax; itraconazole: parent only, hydroxy-itraconazole excluded, population not stated; ritonavir: 2008 draft prescribing-information capsule/solution regimen in patients, not the current label). A drug without usable inputs shows "Exposure scenario unavailable."
+3. **Arm 2, PXR reporter activation.** Predicted reporter EC50 (uM) = 10^(6 - pEC50). The fixed rule applies to the existing three-seed mean log2fc at 8.25 uM: a value strictly greater than 1 reads "Predicted PXR reporter hit"; otherwise the report reads "Hit not detected; activity not excluded". A missing or non-finite value is reported as unavailable, not as a negative.
+4. **Data source.** Values are served from the saved panel run `analysis/gui_panel_predictions_20261128/run/panel_predictions.csv` (SHA-256 `80f56ee1e6195448803424173bddf03c651470082cf2f993d56a90bd6304b62a`; 15 panel drugs, 0 failures; itraconazole is the backend equal-weight mean over four cis isomers). The GUI states that values come from a saved run, not a fresh run. Exposure inputs, copied unmodified into `gui_backend/data/panel_report_20261128/`: `scenario_inputs.csv` (SHA-256 `f8a846ecdb6dd9f2c4926c3dafcf8be749a4e847d049017931d08c76e0013aeb`; 11 rows, 5 drugs) and `panel_status.csv` (SHA-256 `713a0b8cea5d47529acd59bea4b319f376e4868000bfa76406dad16bf049f77b`; 15 rows). The inputs are hash-pinned in `gui_backend/config.py` and validated at load. The exposure values were supplied by the project owner; their source documents were not independently re-read.
+5. **Coverage.** Exposure scenarios cover five of 15 drugs (fluconazole 3 rows, fluvoxamine 3, itraconazole 3, paroxetine 1, ritonavir 1). Ten drugs show "Exposure scenario unavailable." with reasons in `panel_status.csv`. The exposure panel is not complete.
+6. **Evidence limits stated in the GUI.** The rule's result on the 197 saved screening compounds is TP 14, FP 4, FN 46, TN 133 (60 measured hits; measured hit = measured log2fc > 1 and measured FDR < 0.05; FDR belongs to the measured reference labels only). These are not demo-panel validation statistics, and the combined profile is not validated. The exclusion check used the shared stage-1 monitor/training assignments (by OCNT_ID and connectivity InChIKey); each seed's own run directory on CoreHPC was not checked.
+7. **Saved-panel result.** Three of 15 drugs meet the PXR rule: verapamil 1.297, rifampin 1.571, ritonavir 1.479 (mean log2fc at 8.25 uM).
+
+## Not decided
+
+- a PXR hit definition, review trigger or threshold for any use outside the GUI report;
+- the discordance flag (the earlier zero-sign discordance badge and its config block were removed from the report path and UI);
+- completion of the exposure panel for the remaining ten drugs;
+- identity open items recorded in `notes/Tripwire_GUI_001.md`.
+
+An explicit decision entry is required for each.
+
+## Relation to existing records
+
+D027 is referenced and unchanged: its reporting scope, and its bar on a hit label or threshold, are not altered for any report other than the GUI per-drug report defined here. D028 potency values are unchanged. Nothing is superseded.
+
+## Not authorized
+
+- cancellation or offsetting between the two arms, a combined or clinical risk category, or a reassuring negative label;
+- confidence intervals inferred from source ranges or seed spread;
+- presentation of the scenario ratio as a clinical risk rating or of the saved-set counts as demo-panel validation;
+- use of the PXR rule or the 0.02 reference ratio as a trigger, review flag or threshold outside the GUI report;
+- any inference, training, checkpoint, threshold or artwork change under this record.
+
+## Governing principle
+
+The GUI reports each drug's CYP3A4 exposure/potency scenario and PXR reporter-hit rule as two separate, exploratory, unblended statements from saved model outputs, with unavailable inputs shown as unavailable and no claim of clinical risk.
+

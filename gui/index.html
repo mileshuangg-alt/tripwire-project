@@ -105,6 +105,8 @@
   .flag b { display: block; }
   .flag small { display: block; color: var(--muted); margin-top: 2px; font-size: 11px; }
   .flag.review { border-left-color: var(--amber); background: #ffe9b8; }
+  .flag.pxr.hit { border-left-color: var(--teal); background: #d9efe9; }
+  .flag.pxr.unavailable { border-left-color: #b3541e; }
   details.scr { margin-top: 10px; border: 0; background: transparent; }
   details.scr > summary { padding: 7px 0 2px; background: transparent; border-top: 2px solid var(--ink); font-weight: bold; font-size: 13px; }
   .screen { padding: 2px 0 4px; }
@@ -127,25 +129,25 @@
   .dock { position: absolute; top: 2.5%; bottom: 2.5%; width: 28%; font-size: calc(var(--u) * 1.5); overflow: auto; pointer-events: auto; background: rgba(255, 250, 240, 0.95);
     color: var(--ink); border: 3px solid var(--ink); box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5); animation: dockin 0.35s ease-out; }
   .dock.a { left: 1.5%; } .dock.b { right: 1.5%; }
-  .dock .drug { border: 0; border-top: 9px solid var(--amber); background: transparent; padding: 10px 12px; margin: 0; }
+  .dock { display: flex; flex-direction: column; font-size: max(12px, calc(var(--u) * 1.6)); overflow: hidden; }
+  .dock .drug { flex: 1; min-width: 0; display: flex; flex-direction: column; border: 0; border-top: 9px solid var(--amber); background: transparent; padding: 8px 8px 8px; margin: 0; }
   .dock .drug.b { border-top-color: var(--teal); }
-  .dock .drug h3 { font-size: 1.5em; }
-  .dock .ident { font-size: 0.8em; }
-  .dock .grp { font-size: 0.75em; }
-  .dock .tbl .v { font-size: 1.7em; }
-  .dock .tbl .u, .dock .tbl .sub { font-size: 0.75em; }
-  .dock .flag { font-size: 0.95em; }
-  .dock .flag small { font-size: 0.8em; }
-  .dock details.scr > summary, .dock .rows { font-size: 0.95em; }
-  .dock .screen p { font-size: 0.8em; }
+  .dock .drug h3 { font-size: 1.3em; line-height: 1.1; overflow-wrap: anywhere; margin-bottom: 8px; white-space: nowrap; }
+  .metric { border-top: 2px solid var(--ink); padding: 6px 0 6px; min-height: 4.4em; }
+  .metric .ml { font-size: 0.85em; font-weight: bold; color: var(--muted); }
+  .metric .mv { font-size: 2em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .metric .mv .mu { font-size: 0.45em; color: var(--muted); margin-left: 4px; }
+  .metric .mv.na { font-size: 1.1em; font-style: italic; color: #7a4b00; }
+  .profile { border-top: 2px solid var(--ink); border-left: 4px solid #b9a77f; background: #f1e6c8; padding: 6px 6px; margin-top: 6px; flex: 1; }
+  .profile .ml { font-size: 0.85em; font-weight: bold; color: var(--muted); margin-bottom: 4px; }
+  .profile .pt { font-size: 1em; line-height: 1.3; }
   @keyframes dockin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   #liverTop { position: absolute; left: 31%; right: 31%; top: 2.5%; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
   #liverTop .btn { pointer-events: auto; padding: 5px 12px; font-size: 14px; background: var(--cream); color: var(--ink); border-color: var(--ink); }
   #liverTitle { background: rgba(244, 231, 200, 0.94); color: var(--ink); border: 3px solid var(--ink); padding: 4px 8px; font-weight: bold;
     font-size: calc(var(--u) * 1.5); text-align: center; }
-  #liverNote { position: absolute; left: 34%; right: 34%; bottom: 1.5%; background: rgba(244, 231, 200, 0.94); color: var(--ink); border: 3px solid var(--ink);
-    padding: 3px 6px; font-size: calc(var(--u) * 0.9); line-height: 1.25; pointer-events: auto; border-width: 2px; }
-  #liverNote .ft { margin-top: 2px; color: var(--muted); }
+  #liverShared { background: rgba(244, 231, 200, 0.96); color: var(--ink); border: 3px solid var(--ink); padding: 3px 10px; font-weight: bold;
+    font-size: max(12px, calc(var(--u) * 1.4)); text-align: center; }
   @media (prefers-reduced-motion: reduce) { .dock { animation: none; } }
 </style>
 </head>
@@ -165,8 +167,7 @@
   <div id="liverUI">
     <aside id="dockA" class="dock a" role="region" aria-label="Predictions for the first drug"></aside>
     <aside id="dockB" class="dock b" role="region" aria-label="Predictions for the second drug"></aside>
-    <div id="liverTop"><button id="backBody" class="btn ghost" type="button">Back to body</button><span id="liverTitle"></span></div>
-    <div id="liverNote"></div>
+    <div id="liverTop"><button id="backBody" class="btn ghost" type="button">Back to body</button><span id="liverTitle"></span><span id="liverShared">Research predictions, not a clinical risk rating.</span></div>
   </div>
 </main>
 
@@ -344,6 +345,13 @@ async function loadPanel() {
   S.names = list ? list.map((x) => ({ name: x.name, display: x.display_name }))
                  : FALLBACK_NAMES.map((n) => ({ name: n, display: n[0].toUpperCase() + n.slice(1) }));
   buildCabinet(S.names);
+  S.report = null; S.reportError = "not loaded";
+  if (!MOCK) {
+    try {
+      const r = await fetch(API + "/api/panel_report"); const j = await r.json();
+      if (r.ok) { S.report = j; S.reportError = null; } else S.reportError = j.reason || j.error || "error " + r.status;
+    } catch (e) { S.reportError = "backend not reachable"; }
+  } else S.reportError = "mock mode";
 }
 function enterSelect() { setPhase("select"); S.selected = []; renderSelection(); fit(); }
 
@@ -356,11 +364,7 @@ function mockResponse(a, b) {
       PXR: { status: "ok", value: v(n, 5), unit: "pEC50", kind: "activation", secondary_aux_off_value: v(n, 6) } },
     screen: { CYP1A2: { status: "ok", value: -0.5, unit: "log2fc" }, CYP2C9: { status: "unavailable", reason: "MOCK: example of an unavailable value" },
       CYP2D6: { status: "ok", value: 0.1, unit: "log2fc" }, CYP3A4: { status: "ok", value: -1.2, unit: "log2fc" },
-      PXR_8p25uM: { status: "ok", unit: "log2fc", seeds: { 20261125: 0.2, 20261126: 0.3, 20261127: 0.25 }, mean: 0.25 } },
-    discordance: PARAMS.get("mockflag") === "review"
-      ? { status: "review", label: "Opposing predicted assay signals: review together", rule_label: "Exploratory rule",
-          detail: { cyp3a4_screen_log2fc: -1.2, pxr_8p25uM_screen_log2fc_mean: 1.4 } }
-      : { status: "not_configured", label: "Predicted interaction profile: not configured", note: "Trigger thresholds are not yet approved, so no status is evaluated." } });
+      PXR_8p25uM: { status: "ok", unit: "log2fc", seeds: { 20261125: 0.2, 20261126: 0.3, 20261127: 0.25 }, mean: 0.25 } } });
   return new Promise((res) => setTimeout(() => res({ request_id: "mock", mode: "mock", elapsed_seconds: 0, drugs: [drug(a), drug(b)],
     pair_note: "MOCK fixture. No pair-level interaction value is computed." }), Number(PARAMS.get("mockdelay") || 6000)));
 }
@@ -433,57 +437,31 @@ $("errorDlg").addEventListener("cancel", (e) => e.preventDefault());
 // ======================================================================= results panel
 const fmt = (v) => (Math.round(v * 100) / 100).toFixed(2);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-function tRow(tbl, label, cell, unit, secondary) {
-  tbl.appendChild(el("div", "k", label));
-  if (!cell || cell.status !== "ok") {
-    tbl.appendChild(el("div", "v na", "unavailable")); tbl.appendChild(el("div", "u", ""));
-    tbl.appendChild(el("div", "sub", (cell && cell.reason) || "no value returned")); return;
-  }
-  tbl.appendChild(el("div", "v", fmt(cell.value))); tbl.appendChild(el("div", "u", unit));
-  if (secondary !== undefined) tbl.appendChild(el("div", "sub", "Secondary (aux-off model): " + fmt(secondary) + ". Predicted activation in the assay, not the size of enzyme induction."));
+// ---- per-drug card: name, PXR EC50, CYP3A4 IC50 and a short interaction profile (all from the saved panel run)
+const UM = "\u00b5M";
+function fmtUM(v) {
+  if (v === null || v === undefined || !isFinite(v)) return null;
+  if (v >= 100) return Math.round(v).toLocaleString("en-US");
+  if (v >= 10) return v.toFixed(1);
+  if (v >= 1) return v.toFixed(2);
+  return Number(v.toPrecision(2)).toString();
 }
-function flagBlock(f) {
-  f = f || { status: "not_configured", label: "Predicted interaction profile: not configured" };
-  const box = el("div", "flag" + (f.status === "review" ? " review" : ""));
-  box.appendChild(el("b", "", f.label));
-  const bits = [];
-  if (f.status === "review" || f.status === "rule_not_met") {
-    const d = f.detail || {};
-    bits.push((f.rule_label || "Exploratory rule") + ": CYP3A4 screen " + fmt(d.cyp3a4_screen_log2fc) + ", PXR 8.25 uM screen " + fmt(d.pxr_8p25uM_screen_log2fc_mean));
-    if (f.status === "review") bits.push("Opposing predicted signals; review them together. This does not say which effect dominates.");
-    if (f.note) bits.push(f.note);
-  } else if (f.status === "unavailable") bits.push(f.reason || "inputs unavailable");
-  else if (f.note) bits.push(f.note);
-  bits.forEach((t) => box.appendChild(el("small", "", t)));
-  return box;
+function metric(label, text) {
+  const m = el("div", "metric"); m.appendChild(el("div", "ml", label));
+  const v = el("div", "mv" + (text === null ? " na" : ""));
+  if (text === null) v.textContent = "unavailable"; else { v.appendChild(document.createTextNode(text)); v.appendChild(el("span", "mu", UM)); }
+  m.appendChild(v); return m;
 }
 function drugPanel(d, idx) {
   const box = el("section", "drug " + "ab"[idx]);
   const h = el("h3", "", d.display_name); if (S.lastData && S.lastData.mode === "mock") h.appendChild(el("span", "mocktag", "MOCK"));
   box.appendChild(h);
-  if ((d.identity || {}).stereo_status === "mixture_of_four_cis_stereoisomers_equal_weight") box.appendChild(el("div", "ident", "mixture of four cis stereoisomers, equal weight"));
-  box.appendChild(el("div", "grp", "Inhibition potency (CYP)"));
-  const t1 = el("div", "tbl");
-  ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"].forEach((k) => tRow(t1, k, d.potency[k], "pIC50"));
-  box.appendChild(t1);
-  box.appendChild(el("div", "grp", "Activation potency (PXR)"));
-  const t2 = el("div", "tbl"); const px0 = d.potency.PXR;
-  tRow(t2, "PXR", px0, "pEC50", px0 && px0.status === "ok" ? px0.secondary_aux_off_value : undefined);
-  box.appendChild(t2);
-  box.appendChild(flagBlock(d.discordance));
-  const det = document.createElement("details"); det.className = "scr"; det.appendChild(el("summary", "", "Supporting screen predictions"));
-  const sc = el("div", "screen");
-  sc.appendChild(el("p", "", "Native-unit log2 fold-change from the screen-head models."));
-  const rows = el("div", "rows");
-  const row = (k, cell) => {
-    rows.appendChild(el("div", "", k));
-    if (cell && cell.status === "ok") { rows.appendChild(el("div", "r", fmt(cell.value))); return; }
-    rows.appendChild(el("div", "r", "unavailable")); rows.appendChild(el("div", "why", (cell && cell.reason) || "no value returned"));
-  };
-  ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"].forEach((k) => row(k + " screen", d.screen[k]));
-  const px = d.screen.PXR_8p25uM;
-  row("PXR 8.25 uM screen (mean)", px && px.status === "ok" ? { status: "ok", value: px.mean } : px);
-  sc.appendChild(rows); det.appendChild(sc); box.appendChild(det);
+  const rep = S.report && S.report.drugs && S.report.drugs[d.name];
+  if (!rep) { box.appendChild(el("div", "profile", "The saved panel report is unavailable" + (S.reportError ? " (" + S.reportError + ")" : "") + ".")); return box; }
+  box.appendChild(metric("PXR EC50", fmtUM(rep.pxr.ec50_uM)));
+  box.appendChild(metric("CYP3A4 IC50", fmtUM(rep.cyp3a4.ic50_uM)));
+  const pr = el("div", "profile"); pr.appendChild(el("div", "ml", "Predicted interaction profile"));
+  pr.appendChild(el("div", "pt", rep.profile.text)); box.appendChild(pr);
   return box;
 }
 function enterLiver() {
@@ -491,10 +469,6 @@ function enterLiver() {
   const data = S.lastData, [a, b] = data.drugs;
   [["dockA", a, 0], ["dockB", b, 1]].forEach(([id, d, i]) => { const dock = $(id); dock.replaceChildren(drugPanel(d, i)); dock.scrollTop = 0; });
   $("liverTitle").textContent = a.display_name + " and " + b.display_name + ": model predictions";
-  $("liverNote").replaceChildren(
-    el("div", "fr", "Predicted assay potencies (higher = more potent), not organ effects or clinical risk. Illustrative view."),
-    el("div", "ft", (data.mode === "mock" ? "MOCK fixture values. " : "Live model outputs" + (data.elapsed_seconds ? " (" + data.elapsed_seconds + " s). " : ". ")) +
-      "No pair-level interaction computed. Nonclinical demo."));
   setPhase(REDUCED ? "liver" : "zoomin");
   say("Viewing the model predictions. Press Esc or Back to body to return.");
   if (REDUCED) $("backBody").focus({ preventScroll: true });

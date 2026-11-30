@@ -5,8 +5,6 @@ Contract (per drug):
              aux-off five-seed mean as the secondary value)
   screen   - four CYP log2fc outputs and the PXR 8.25 uM log2fc (three seeds and their mean),
              kept separate from potency
-  discordance - per-drug predicted interaction profile (opposing-signal review); the explicit "not configured" object until the trigger
-               thresholds in config.DISCORDANCE are approved and set
 Every value comes from a worker output. A missing output is {"status": "unavailable", "reason": ...};
 it is never zero, never a default and never a mock. Potency and screen values are never combined, and
 no pair-level interaction value is computed.
@@ -53,37 +51,7 @@ def _outcome(outcomes: dict, role: str):
     return out["result"], None
 
 
-def discordance_state(screen: dict, cfg: dict = None) -> dict:
-    """Per-drug opposing-signal review, from this drug's own screen predictions only.
-
-    Exploratory rule: CYP3A4 screen log2fc <= cyp3a4_screen_max AND PXR 8.25 uM screen log2fc (three-seed
-    mean) > pxr_screen_min. It highlights opposing predicted assay signals for review; it does not decide
-    which effect wins or predict injury. While either threshold is None it reads "not configured". A
-    result that does not meet the rule is never presented as a statement about risk.
-    """
-    cfg = cfg or config.DISCORDANCE
-    name = cfg["name"]
-    purpose = ("Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen "
-               "signals for review. It does not say which effect dominates.")
-    low, high = cfg["cyp3a4_screen_max"], cfg["pxr_screen_min"]
-    if low is None or high is None:
-        return {"status": "not_configured", "label": f"{name}: not configured", "purpose": purpose,
-                "note": "Trigger thresholds are not yet approved, so no status is evaluated."}
-    cyp, pxr = screen.get("CYP3A4", {}), screen.get("PXR_8p25uM", {})
-    if cyp.get("status") != "ok" or pxr.get("status") != "ok":
-        return {"status": "unavailable", "label": f"{name}: unavailable", "purpose": purpose,
-                "reason": "needs both the CYP3A4 screen value and the PXR 8.25 uM screen value"}
-    detail = {"cyp3a4_screen_log2fc": cyp["value"], "pxr_8p25uM_screen_log2fc_mean": pxr["mean"],
-              "rule": f"CYP3A4 screen <= {low} and PXR 8.25 uM screen > {high}"}
-    if cyp["value"] <= low and pxr["mean"] > high:
-        return {"status": "review", "label": cfg["triggered_label"], "rule_label": cfg["rule_label"],
-                "purpose": purpose, "detail": detail}
-    return {"status": "rule_not_met", "label": f"{name}: exploratory rule not met",
-            "rule_label": cfg["rule_label"], "purpose": purpose, "detail": detail,
-            "note": "This is not a statement about risk."}
-
-
-def build_drug_report(drug: dict, start: int, stop: int, outcomes: dict, discordance_cfg: dict = None) -> dict:
+def build_drug_report(drug: dict, start: int, stop: int, outcomes: dict) -> dict:
     weights = drug["weights"]
     potency, screen = {}, {}
 
@@ -146,9 +114,8 @@ def build_drug_report(drug: dict, start: int, stop: int, outcomes: dict, discord
                      "n_structures": len(weights)},
         "potency": potency,
         "screen": screen,
-        "discordance": discordance_state(screen, discordance_cfg),
     }
 
 
-def build_report(drugs: list, slices: list, outcomes: dict, discordance_cfg: dict = None) -> list:
-    return [build_drug_report(d, s, e, outcomes, discordance_cfg) for d, (s, e) in zip(drugs, slices)]
+def build_report(drugs: list, slices: list, outcomes: dict) -> list:
+    return [build_drug_report(d, s, e, outcomes) for d, (s, e) in zip(drugs, slices)]

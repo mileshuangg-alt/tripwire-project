@@ -1,0 +1,64 @@
+{
+  "backend_url": "http://127.0.0.1:8765",
+  "failures": [],
+  "groups_meta_after_equal": true,
+  "groups_meta_before": {
+    "cyp_potency": {
+      "ensemble_rule": "equal-weight arithmetic mean over exactly 150 members, native pIC50",
+      "group": "cyp_potency",
+      "load_seconds": 264.9,
+      "max_gate_abs_diff": 1.4270413650763203e-06,
+      "members": 150,
+      "script_sha256": "1e236efe54d5ec58e632b5f6dcf5b8904cdb7d5ce1f63ce0b67d387fd0830f37",
+      "tasks": [
+        "CYP1A2_pIC50_direct_inhibition",
+        "CYP2C9_pIC50_direct_inhibition",
+        "CYP2D6_pIC50_direct_inhibition",
+        "CYP3A4_pIC50_direct_inhibition"
+      ]
+    },
+    "pxr_potency": {
+      "group": "pxr_potency",
+      "load_seconds": 16.0,
+      "max_gate_abs_diff": 1.3352976058200738e-08,
+      "models": 10,
+      "primary": "PXR_pEC50_multitask_mean5",
+      "script_sha256": "561274ce955761801c716c05e3a95ab7b14b8a4c0febb640e11aaa36f25b5d3b",
+      "secondary": "PXR_pEC50_aux_off_mean5"
+    },
+    "screen": {
+      "checkpoints": {
+        "cyp_r1_epoch_016": "96b75ceb4ddd629373e2356ba5cff3ae8ba58d27a4de1c48db0091646bcd5e7c",
+        "pxr_stage1_seed20261125": "56ba8157de3285b7c7c94e3f3242ed1dbdda171e8c3b745a17b3935e4a3cff1d",
+        "pxr_stage1_seed20261126": "15eabba65475cbfad748d8a902cf8f8066dcbc1270614d32f6e262a11b9e17b2",
+        "pxr_stage1_seed20261127": "6fabe68ba493c53798defc7f006832b22aeb07663566921f5148223d15acbf98"
+      },
+      "cyp_enzymes": [
+        "CYP1A2",
+        "CYP2C9",
+        "CYP2D6",
+        "CYP3A4"
+      ],
+      "group": "screen",
+      "load_seconds": 7.9,
+      "pxr_seeds": [
+        20261125,
+        20261126,
+        20261127
+      ],
+      "script_sha256": "7c0adfa4bde9f1323157f87ca37850774ff0e7523268a69a53fe4d6182a647b7",
+      "units": "native log2fc"
+    }
+  },
+  "inputs_sha256": {
+    "cyp/scripts/screen_predict.py": "7c0adfa4bde9f1323157f87ca37850774ff0e7523268a69a53fe4d6182a647b7",
+    "gui_backend/config.py": "3be205a5f6de0f353c505be152e26a86aea32fe91e8689bdc3de74e785bdfb5f",
+    "gui_backend/panel.py": "eab9f151a5aa68891da809c08524bbd6cb4cc04c29b61918cd0fce80f1b77544",
+    "gui_backend/report.py": "de7deee2eba069437bde328b7212c07174bcba604a07f80c107421095ebe7604",
+    "itraconazole_cis_isomers.csv": "3664552cdfea8cba2b557ed66e017ffc5baa9210878fc4312bd23e96ed9deb09",
+    "panel_identity_inputs.csv": "abfe60418cb673b1e64e4b61cd15e12852cc3abe7ea9f434b871b0b53d552e00"
+  },
+  "note": "Itraconazole values are the backend's equal-weight aggregate over four cis isomers; the endpoint does not expose per-isomer values.",
+  "threshold_rule": "PXR 8.25 uM screen three-seed mean log2fc > 1.0",
+  "unit_conversion": "uM = 10**(6 - p-value)"
+}

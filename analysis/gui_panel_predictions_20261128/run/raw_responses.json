@@ -1,0 +1,1530 @@
+[
+  {
+    "pair": [
+      "fluvoxamine",
+      "fluoxetine"
+    ],
+    "http_status": 200,
+    "response": {
+      "request_id": "4d3a78ec35c6",
+      "mode": "live",
+      "elapsed_seconds": 6.319,
+      "drugs": [
+        {
+          "name": "fluvoxamine",
+          "display_name": "Fluvoxamine",
+          "identity": {
+            "pubchem_cid": "5324346",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "stereo_marked_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 5.408277581532796,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 4.587498178482056,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.8220083618164065,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 4.411410026550293,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 3.4306660175323485,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 3.812449598312378,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.706078827381134,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.5653295516967773,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.19869111478328705,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -0.8424636125564575,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.11856254935264587,
+                "20261126": 0.12389063835144043,
+                "20261127": 0.0037855207920074463
+              },
+              "mean": 0.08207956949869792
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        },
+        {
+          "name": "fluoxetine",
+          "display_name": "Fluoxetine",
+          "identity": {
+            "pubchem_cid": "3386",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "no_stereo_marks_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 5.359807996749878,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 4.762136948903402,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 5.474731012980143,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 4.810098609924316,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 4.508221817016602,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 4.617664527893067,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.6771520972251892,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.6951675415039062,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.08727509528398514,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -1.337899923324585,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.2859098017215729,
+                "20261126": 0.2674151659011841,
+                "20261127": 0.34478121995925903
+              },
+              "mean": 0.2993687291940053
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        }
+      ],
+      "pair_note": "Model predictions for each selected drug. No pair-level interaction value is computed."
+    }
+  },
+  {
+    "pair": [
+      "paroxetine",
+      "mirabegron"
+    ],
+    "http_status": 200,
+    "response": {
+      "request_id": "0806b97a44c8",
+      "mode": "live",
+      "elapsed_seconds": 1.381,
+      "drugs": [
+        {
+          "name": "paroxetine",
+          "display_name": "Paroxetine",
+          "identity": {
+            "pubchem_cid": "43815",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "stereo_marked_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 5.219533176422119,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 5.15397621790568,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 5.580331427256266,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 5.370529610315959,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 4.477778816223145,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 4.548369884490967,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.5531985759735107,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.9485343098640442,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.051556214690208435,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -2.759317398071289,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.34464287757873535,
+                "20261126": 0.3881535530090332,
+                "20261127": 0.43136948347091675
+              },
+              "mean": 0.38805530468622845
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        },
+        {
+          "name": "mirabegron",
+          "display_name": "Mirabegron",
+          "identity": {
+            "pubchem_cid": "9865528",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "stereo_marked_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 4.9202667967478435,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 4.530365130106608,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 5.051716219584147,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 4.544321273167928,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 3.6622015476226806,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 3.6718045711517333,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.3335379362106323,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.634416401386261,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.1520073115825653,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -1.690914273262024,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.13385933637619019,
+                "20261126": 0.1485171765089035,
+                "20261127": 0.1503594070672989
+              },
+              "mean": 0.14424530665079752
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        }
+      ],
+      "pair_note": "Model predictions for each selected drug. No pair-level interaction value is computed."
+    }
+  },
+  {
+    "pair": [
+      "clarithromycin",
+      "itraconazole"
+    ],
+    "http_status": 200,
+    "response": {
+      "request_id": "9bc400e24aa9",
+      "mode": "live",
+      "elapsed_seconds": 2.575,
+      "drugs": [
+        {
+          "name": "clarithromycin",
+          "display_name": "Clarithromycin",
+          "identity": {
+            "pubchem_cid": "84029",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "stereo_marked_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 3.4475302124023437,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 3.250362993876139,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.555636094411214,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 2.4610188722610475,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 3.4331748485565186,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 3.6443655014038088,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.049933429807424545,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.17973855137825012,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.2512262761592865,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -0.7226554155349731,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.060143113136291504,
+                "20261126": 0.0445801317691803,
+                "20261127": -0.13353219628334045
+              },
+              "mean": -0.009602983792622885
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        },
+        {
+          "name": "itraconazole",
+          "display_name": "Itraconazole",
+          "identity": {
+            "pubchem_cid": "55283",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "mixture_of_four_cis_stereoisomers_equal_weight",
+            "representation": "mixture_average_4_cis_isomers",
+            "n_structures": 4
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 5.02338251988093,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 5.662087160746257,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.595864096482595,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 5.769672091007232,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 3.9170817017555235,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 4.138967037200928,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.45479684323072433,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -1.6888462007045746,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.09411385282874107,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -4.635756134986877,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.4136310815811157,
+                "20261126": 0.22761283442378044,
+                "20261127": 0.18965474143624306
+              },
+              "mean": 0.27696621914704644
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        }
+      ],
+      "pair_note": "Model predictions for each selected drug. No pair-level interaction value is computed."
+    }
+  },
+  {
+    "pair": [
+      "erythromycin",
+      "verapamil"
+    ],
+    "http_status": 200,
+    "response": {
+      "request_id": "3aa679b5534b",
+      "mode": "live",
+      "elapsed_seconds": 1.17,
+      "drugs": [
+        {
+          "name": "erythromycin",
+          "display_name": "Erythromycin",
+          "identity": {
+            "pubchem_cid": "12560",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "stereo_marked_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 3.260048580169678,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 3.025509270032247,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.4780951674779255,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 1.9855806477864584,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 3.394443893432617,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 3.621233510971069,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.037567202001810074,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.15448477864265442,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.26591062545776367,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -0.5595129132270813,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.038949668407440186,
+                "20261126": 0.0385284423828125,
+                "20261127": 0.08358456194400787
+              },
+              "mean": 0.05368755757808685
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        },
+        {
+          "name": "verapamil",
+          "display_name": "Verapamil",
+          "identity": {
+            "pubchem_cid": "2520",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "no_stereo_marks_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 4.753438765207926,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 4.385669941902161,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.985362482070923,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 4.556724392573039,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 4.711187076568604,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 4.98446798324585,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.7245486974716187,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.9715465307235718,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": -0.06896261125802994,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -3.1350855827331543,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.8760358095169067,
+                "20261126": 1.527767539024353,
+                "20261127": 1.4860016107559204
+              },
+              "mean": 1.29660165309906
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        }
+      ],
+      "pair_note": "Model predictions for each selected drug. No pair-level interaction value is computed."
+    }
+  },
+  {
+    "pair": [
+      "fluconazole",
+      "rifampin"
+    ],
+    "http_status": 200,
+    "response": {
+      "request_id": "62bc2eb7a388",
+      "mode": "live",
+      "elapsed_seconds": 1.192,
+      "drugs": [
+        {
+          "name": "fluconazole",
+          "display_name": "Fluconazole",
+          "identity": {
+            "pubchem_cid": "3365",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "no_stereo_marks_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 5.711266059875488,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 4.874572257995606,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.942896334330241,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 4.687563481330872,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 3.3746349811553955,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 3.4773194789886475,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.3032076060771942,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.3696880340576172,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.28785449266433716,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -0.7797905206680298,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.07096545398235321,
+                "20261126": 0.049970418214797974,
+                "20261127": -0.1267331838607788
+              },
+              "mean": -0.0019324372212092082
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        },
+        {
+          "name": "rifampin",
+          "display_name": "Rifampin",
+          "identity": {
+            "pubchem_cid": "135398735",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "stereo_marked_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 4.094612469673157,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 4.332561192512512,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.532209459940592,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 4.210066461563111,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 6.289981555938721,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 6.196260452270508,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 0.0042629847303032875,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.3993575870990753,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.2845674157142639,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -1.1755882501602173,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.3151063919067383,
+                "20261126": 2.529829740524292,
+                "20261127": 1.8687556982040405
+              },
+              "mean": 1.5712306102116902
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        }
+      ],
+      "pair_note": "Model predictions for each selected drug. No pair-level interaction value is computed."
+    }
+  },
+  {
+    "pair": [
+      "carbamazepine",
+      "phenytoin"
+    ],
+    "http_status": 200,
+    "response": {
+      "request_id": "98e62d12bebf",
+      "mode": "live",
+      "elapsed_seconds": 0.865,
+      "drugs": [
+        {
+          "name": "carbamazepine",
+          "display_name": "Carbamazepine",
+          "identity": {
+            "pubchem_cid": "2554",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "no_stereo_marks_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 5.459191258748373,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 4.890486456553141,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.632160485585531,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 4.4657946300506595,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 4.137176513671875,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 4.107025909423828,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.4861985146999359,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.714104413986206,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.2379930317401886,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -1.1098664999008179,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.2854324281215668,
+                "20261126": 0.16517390310764313,
+                "20261127": 0.0973731130361557
+              },
+              "mean": 0.18265981475512186
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        },
+        {
+          "name": "phenytoin",
+          "display_name": "Phenytoin",
+          "identity": {
+            "pubchem_cid": "1775",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "no_stereo_marks_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 4.985327866872152,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 4.739536279042562,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.571048714319865,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 4.337562770843506,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 4.093143510818481,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 4.06301851272583,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.25869473814964294,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.45393243432044983,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.31926289200782776,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -0.4951198399066925,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.2423335164785385,
+                "20261126": 0.16399559378623962,
+                "20261127": 0.2280268520116806
+              },
+              "mean": 0.21145198742548624
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        }
+      ],
+      "pair_note": "Model predictions for each selected drug. No pair-level interaction value is computed."
+    }
+  },
+  {
+    "pair": [
+      "ritonavir",
+      "levetiracetam"
+    ],
+    "http_status": 200,
+    "response": {
+      "request_id": "50a16fa8dd48",
+      "mode": "live",
+      "elapsed_seconds": 0.977,
+      "drugs": [
+        {
+          "name": "ritonavir",
+          "display_name": "Ritonavir",
+          "identity": {
+            "pubchem_cid": "392622",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "stereo_marked_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 4.432446931203207,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 5.447600142161051,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.515380490620931,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 5.710591513315837,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 5.072490119934082,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 5.036541271209717,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.24657997488975525,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -1.3912019729614258,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.09363509714603424,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -4.6081719398498535,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 1.2445515394210815,
+                "20261126": 1.3295307159423828,
+                "20261127": 1.8624743223190308
+              },
+              "mean": 1.4788521925608318
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        },
+        {
+          "name": "levetiracetam",
+          "display_name": "Levetiracetam",
+          "identity": {
+            "pubchem_cid": "5284583",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "stereo_marked_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 3.6419875844319662,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 3.178367533683777,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.442294352849324,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 2.2152767817179364,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 2.57712926864624,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 2.6279347419738768,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.02838015928864479,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.021124619990587234,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.3569811284542084,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -0.03460372984409332,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.06646741926670074,
+                "20261126": 0.07163824141025543,
+                "20261127": 0.127899631857872
+              },
+              "mean": 0.08866843084494273
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        }
+      ],
+      "pair_note": "Model predictions for each selected drug. No pair-level interaction value is computed."
+    }
+  },
+  {
+    "pair": [
+      "pregabalin",
+      "fluvoxamine"
+    ],
+    "http_status": 200,
+    "response": {
+      "request_id": "8405097ca836",
+      "mode": "live",
+      "elapsed_seconds": 0.873,
+      "drugs": [
+        {
+          "name": "pregabalin",
+          "display_name": "Pregabalin",
+          "identity": {
+            "pubchem_cid": "5486971",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "stereo_marked_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 4.212587796847026,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 3.493334091504415,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.477830594380697,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 2.4696855958302817,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 2.5667664051055907,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 2.4974660873413086,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.07270914316177368,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.08751492947340012,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.3330470025539398,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -0.0410977266728878,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.03984376788139343,
+                "20261126": 0.11433695256710052,
+                "20261127": 0.16831108927726746
+              },
+              "mean": 0.10749726990858714
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        },
+        {
+          "name": "fluvoxamine",
+          "display_name": "Fluvoxamine",
+          "identity": {
+            "pubchem_cid": "5324346",
+            "chemical_form": "parent_single_fragment",
+            "stereo_status": "stereo_marked_in_pubchem_isomeric_smiles",
+            "representation": "single_structure",
+            "n_structures": 1
+          },
+          "potency": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": 5.408277581532796,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": 4.587498178482056,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 4.8220083618164065,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": 4.411410026550293,
+              "unit": "pIC50",
+              "kind": "inhibition",
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk."
+            },
+            "PXR": {
+              "status": "ok",
+              "value": 3.4306660175323485,
+              "unit": "pEC50",
+              "kind": "activation",
+              "secondary_aux_off_value": 3.812449598312378,
+              "scale_note": "Higher value = lower predicted concentration for half-maximal effect in the corresponding assay. This does not by itself indicate clinical risk.",
+              "note": "Measures predicted activation in the assay; not the size of downstream enzyme induction."
+            }
+          },
+          "screen": {
+            "CYP1A2": {
+              "status": "ok",
+              "value": -0.706078827381134,
+              "unit": "log2fc"
+            },
+            "CYP2C9": {
+              "status": "ok",
+              "value": -0.5653295516967773,
+              "unit": "log2fc"
+            },
+            "CYP2D6": {
+              "status": "ok",
+              "value": 0.19869111478328705,
+              "unit": "log2fc"
+            },
+            "CYP3A4": {
+              "status": "ok",
+              "value": -0.8424636125564575,
+              "unit": "log2fc"
+            },
+            "PXR_8p25uM": {
+              "status": "ok",
+              "unit": "log2fc",
+              "seeds": {
+                "20261125": 0.11856254935264587,
+                "20261126": 0.12389063835144043,
+                "20261127": 0.0037855207920074463
+              },
+              "mean": 0.08207956949869792
+            }
+          },
+          "discordance": {
+            "status": "not_configured",
+            "label": "Predicted interaction profile: not configured",
+            "purpose": "Highlights opposing predicted CYP3A4-inhibition-related and PXR-activation-related screen signals for review. It does not say which effect dominates.",
+            "note": "Trigger thresholds are not yet approved, so no status is evaluated."
+          }
+        }
+      ],
+      "pair_note": "Model predictions for each selected drug. No pair-level interaction value is computed."
+    }
+  }
+]

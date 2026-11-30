@@ -101,64 +101,12 @@ def test_report_contract_and_separation():
     assert not any(f'"{word}' in blob for word in forbidden)
 
 
-def test_discordance_always_not_configured():
+def test_old_discordance_badge_is_removed_from_reports_and_config():
     drugs = [PANEL["fluoxetine"], PANEL["verapamil"]]
     _, slices = report.requests_for(drugs)
     for r in report.build_report(drugs, slices, fake_outcomes(drugs)):
-        assert r["discordance"]["status"] == "not_configured"
-        assert r["discordance"]["label"] == "Predicted interaction profile: not configured"
-        assert r["discordance"]["label"] == f"{config.DISCORDANCE['name']}: not configured"
-        text = json.dumps(r["discordance"]).lower()
-        assert "not triggered" not in text and "safe" not in text and "no interaction" not in text
-
-
-TEST_RULE = {"name": "Test review", "cyp3a4_screen_max": -1.0, "pxr_screen_min": 1.0,
-             "triggered_label": "Opposing predicted assay signals: review together", "rule_label": "Exploratory rule"}
-
-
-def _screen(cyp3a4=None, pxr_mean=None):
-    s = {"CYP3A4": {"status": "ok", "value": cyp3a4, "unit": "log2fc"} if cyp3a4 is not None
-         else report.unavailable("test"),
-         "PXR_8p25uM": {"status": "ok", "mean": pxr_mean, "unit": "log2fc", "seeds": {}} if pxr_mean is not None
-         else report.unavailable("test")}
-    return s
-
-
-def test_discordance_rule_boundaries_and_wording():
-    # triggered: both conditions met; the boundary is inclusive for CYP3A4 (<=) and strict for PXR (>)
-    hit = report.discordance_state(_screen(-1.0, 1.01), TEST_RULE)
-    assert hit["status"] == "review" and hit["label"] == "Opposing predicted assay signals: review together"
-    assert hit["rule_label"] == "Exploratory rule"
-    assert report.discordance_state(_screen(-1.0, 1.0), TEST_RULE)["status"] == "rule_not_met"     # PXR not > 1
-    assert report.discordance_state(_screen(-0.99, 2.0), TEST_RULE)["status"] == "rule_not_met"    # CYP3A4 not <= -1
-    for case in (_screen(-0.5, 0.2), _screen(-3.0, 0.2), _screen(0.5, 3.0)):
-        r = report.discordance_state(case, TEST_RULE)
-        text = json.dumps(r).lower()
-        assert r["status"] == "rule_not_met"
-        assert not any(w in text for w in ("safe", "no interaction", "dili", "not triggered", "no risk"))
-
-
-def test_discordance_missing_inputs_are_unavailable_never_a_negative():
-    for case in (_screen(None, 2.0), _screen(-2.0, None), _screen(None, None)):
-        r = report.discordance_state(case, TEST_RULE)
-        assert r["status"] == "unavailable" and "reason" in r
-
-
-def test_discordance_is_decided_per_drug():
-    drugs = [PANEL["fluoxetine"], PANEL["verapamil"]]
-    requests, slices = report.requests_for(drugs)
-    outcomes = fake_outcomes(drugs)
-    outcomes["screen"]["result"]["cyp"] = [[0, 0, 0, -2.0], [0, 0, 0, 0.5]]        # drug A low, drug B high
-    outcomes["screen"]["result"]["pxr_mean"] = [1.5, 1.5]
-    outcomes["screen"]["result"]["pxr_seeds"] = [[1.5, 1.5, 1.5], [1.5, 1.5, 1.5]]
-    a, b = report.build_report(drugs, slices, outcomes, TEST_RULE)
-    assert a["discordance"]["status"] == "review" and b["discordance"]["status"] == "rule_not_met"
-
-
-def test_unset_thresholds_keep_the_flag_not_configured():
-    for cfg in ({**TEST_RULE, "cyp3a4_screen_max": None}, {**TEST_RULE, "pxr_screen_min": None}):
-        r = report.discordance_state(_screen(-5.0, 5.0), cfg)
-        assert r["status"] == "not_configured" and r["label"].endswith("not configured")
+        assert "discordance" not in r
+    assert not hasattr(config, "DISCORDANCE") and not hasattr(report, "discordance_state")
 
 
 def test_itraconazole_is_equal_weight_average_of_its_four_isomers():

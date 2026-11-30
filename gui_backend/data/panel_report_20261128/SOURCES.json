@@ -1,0 +1,24 @@
+{
+  "created": "2026-11-28",
+  "purpose": "Inputs for the compact two-arm per-drug report in the Tripwire GUI (exploratory exposure/potency scenario). Copied unmodified.",
+  "copied_files": {
+    "scenario_inputs.csv": {
+      "origin": "user's Mac Downloads folder (downloaded 2026-11-28 15:17); the only version present",
+      "sha256": "f8a846ecdb6dd9f2c4926c3dafcf8be749a4e847d049017931d08c76e0013aeb",
+      "rows": 11,
+      "drugs": ["fluconazole (3 regimens)", "fluvoxamine (3)", "paroxetine (1)", "itraconazole (3)", "ritonavir (1)"],
+      "provenance_fields": "Per-row source URLs (cmax_source_url, fu_source_url, mw_source_url), read_method, source_status, evidence_status, caveat and note are inside the CSV and are shown in the GUI's Basis and assumptions."
+    },
+    "panel_status.csv": {
+      "origin": "user's Mac Downloads folder (downloaded 2026-11-28 15:17); the only version present",
+      "sha256": "713a0b8cea5d47529acd59bea4b319f376e4868000bfa76406dad16bf049f77b",
+      "rows": 15
+    }
+  },
+  "model_predictions_used (not copied; referenced and hash-pinned in gui_backend/config.py)": {
+    "path": "analysis/gui_panel_predictions_20261128/run/panel_predictions.csv",
+    "sha256": "80f56ee1e6195448803424173bddf03c651470082cf2f993d56a90bd6304b62a",
+    "note": "Saved output of the live GUI backend for all 15 panel drugs on 2026-11-28. Not a fresh run."
+  },
+  "not_verified_here": "The exposure values were supplied by the project owner and their source documents were not independently re-read in this implementation pass."
+}

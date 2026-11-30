@@ -1,0 +1,16 @@
+drug,status,reason
+fluconazole,scenario_available,100/200/400 mg qd; fu is label range 0.88-0.89
+fluvoxamine,scenario_available,100/200/300 mg/day; fu rounded label value
+itraconazole,scenario_available_with_caveat,parent only; hydroxy-itraconazole excluded; population not stated
+paroxetine,scenario_available_with_assumption,"30 mg only; fu measured at 100 and 400 ng/mL, not at Cmax"
+ritonavir,scenario_available_with_caveat,"2008 draft PI, capsule/solution, patients; no Cmax in current label"
+clarithromycin,gap_range_only,Cmax is a label range; fu from secondary 1993 review
+verapamil,gap_range_only,"125-400 ng/mL levels at 120 mg q6h, not a defined Cmax"
+fluoxetine,gap,"only a mean concentration, not Cmax; no adult label Cmax"
+mirabegron,gap,only an East Asian-subject Cmax from a search excerpt
+rifampin,gap,single-dose peak only; autoinducer
+carbamazepine,gap,therapeutic range only; autoinducer
+phenytoin,gap,therapeutic range only; nonlinear PK
+erythromycin,gap,no Cmax or reliable binding
+levetiracetam,gap,no numeric Cmax found
+pregabalin,gap,no numeric Cmax found

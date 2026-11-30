@@ -4,6 +4,8 @@
 
   GET  /api/health   readiness, load progress, model/script provenance
   GET  /api/panel    the 15-drug panel (identity records; no model internals)
+  GET  /api/panel_report  the two-arm per-drug report built from the SAVED 2026-11-28 panel run (no model is run;
+                     503 with the reason if an input fails validation; it never substitutes for a failed live run)
   POST /api/predict  {"drug_a": "...", "drug_b": "..."} -> per-drug reports (live model outputs)
   GET  /             the GUI (files under gui/), so the page and the API share one origin
 
@@ -24,6 +26,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from gui_backend import panel as panel_mod  # noqa: E402
+from gui_backend import panel_report  # noqa: E402
 from gui_backend import report  # noqa: E402
 from gui_backend.manager import Manager  # noqa: E402
 
@@ -46,9 +49,11 @@ def resolve_static(static_dir: Path, url_path: str):
 
 
 class Backend:
-    def __init__(self, manager, panel: dict, static_dir: Path = STATIC_DIR):
+    def __init__(self, manager, panel: dict, static_dir: Path = STATIC_DIR, panel_report=None, panel_report_error=None):
         self.manager = manager
         self.panel = panel
+        self.panel_report = panel_report                  # saved-run two-arm report (no model is run for it)
+        self.panel_report_error = panel_report_error
         self.static_dir = static_dir
         self._busy = threading.Lock()
         self.started = time.time()
@@ -111,6 +116,11 @@ def make_handler(backend: Backend):
                 self._send(200, backend.health())
             elif self.path == "/api/panel":
                 self._send(200, {"panel": panel_mod.public_panel(backend.panel)})
+            elif self.path == "/api/panel_report":
+                if backend.panel_report is None:
+                    self._send(503, {"error": "panel_report_unavailable", "reason": backend.panel_report_error})
+                else:
+                    self._send(200, backend.panel_report)
             else:
                 target = resolve_static(backend.static_dir, self.path.split("?", 1)[0])
                 if target is None:
@@ -147,7 +157,13 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args(argv)
-    backend = Backend(Manager(), panel_mod.load_panel())
+    panel = panel_mod.load_panel()
+    try:
+        saved_report, report_error = panel_report.load(panel), None
+    except (panel_report.ReportInputError, OSError, KeyError, ValueError) as exc:   # fail closed; inference is unaffected
+        saved_report, report_error = None, f"{type(exc).__name__}: {exc}"
+        print(f"saved panel report unavailable: {report_error}", flush=True)
+    backend = Backend(Manager(), panel, panel_report=saved_report, panel_report_error=report_error)
     backend.manager.start()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(backend))
     print(f"serving on http://127.0.0.1:{args.port} (models loading; see /api/health)", flush=True)

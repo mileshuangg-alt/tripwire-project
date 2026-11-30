@@ -60,16 +60,15 @@ SCREEN = {
     "script_sha256": "7c0adfa4bde9f1323157f87ca37850774ff0e7523268a69a53fe4d6182a647b7",
 }
 
-# ---- discordance review (exploratory; PER DRUG; never a cross-drug rule)
-# Purpose: highlight opposing predicted assay signals for review. It does not say which effect wins,
-# does not establish net induction versus inhibition, and does not predict liver injury.
-# The proposed rule is: CYP3A4 predicted screen log2fc <= cyp3a4_screen_max AND PXR 8.25 uM predicted
-# screen log2fc (three-seed mean) > pxr_screen_min. The thresholds are NOT approved, so both stay None:
-# while either is None the field reads "not configured". Setting them is a decision, not a code change.
-DISCORDANCE = {
-    "name": "Predicted interaction profile",   # display name (chosen by the project owner)
-    "cyp3a4_screen_max": None,
-    "pxr_screen_min": None,
-    "triggered_label": "Opposing predicted assay signals: review together",
-    "rule_label": "Exploratory rule",
+# ---- per-drug two-arm report (saved panel run + sourced exposure scenarios); data, not model settings
+PANEL_REPORT = {
+    "predictions": REPO / "analysis/gui_panel_predictions_20261128/run/panel_predictions.csv",
+    "predictions_sha256": "80f56ee1e6195448803424173bddf03c651470082cf2f993d56a90bd6304b62a",
+    "run_date": "2026-11-28",
+    "scenarios": REPO / "gui_backend/data/panel_report_20261128/scenario_inputs.csv",
+    "scenarios_sha256": "f8a846ecdb6dd9f2c4926c3dafcf8be749a4e847d049017931d08c76e0013aeb",
+    "status": REPO / "gui_backend/data/panel_report_20261128/panel_status.csv",
+    "status_sha256": "713a0b8cea5d47529acd59bea4b319f376e4868000bfa76406dad16bf049f77b",
+    "reference_ratio": 0.02,       # ICH M12 reference ratio named in the report brief
+    "pxr_rule_threshold": 1.0,     # fixed proposed rule: three-seed mean screen log2fc > 1 (strict)
 }
