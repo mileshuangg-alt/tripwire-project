@@ -85,8 +85,7 @@ class CypPotency:
                 raise RuntimeError(f"Reference gate failed for CYP member {member['cell_index']}: {gate}")
             max_diff = max(max_diff, float(gate["max_abs_diff"]))
             self.models.append((model, scaler))
-            if (n + 1) % 15 == 0:
-                progress(f"cyp_potency: {n + 1}/{len(members)} members loaded and gated")
+            progress(f"cyp_potency: {n + 1}/{len(members)} members loaded and gated")
         self.meta = {
             "group": "cyp_potency", "members": len(self.models), "max_gate_abs_diff": max_diff,
             "ensemble_rule": "equal-weight arithmetic mean over exactly 150 members, native pIC50",
