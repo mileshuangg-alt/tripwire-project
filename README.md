@@ -4,8 +4,6 @@ Two-arm drug-drug interaction liability characterization and re-ranking module: 
 
 A compound that induces PXR can increase clearance of co-administered drugs; one that inhibits CYPs can decrease it. Both can contribute to drug-drug interaction liability. Tripwire characterizes both arms so a candidate's DDI profile can be assessed before it becomes a clinical surprise.
 
-Tripwire is a **characterization and re-ranking layer, not an attrition gate**. Its outputs do not independently eliminate candidates from the upstream SBDD cascade.
-
 ## Setup
 
 Requirements: macOS on Apple Silicon or Linux on x86_64. Python 3.12 is installed by uv.
