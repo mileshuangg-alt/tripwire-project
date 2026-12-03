@@ -43,20 +43,6 @@ uv run --frozen python -I gui_backend/server.py --port 8765
 
 The server binds to `127.0.0.1` and prints `serving on http://127.0.0.1:8765`. Open that address in a browser. The saved 15-drug panel report loads without any models. Live predictions need the model files above; the page loads them when it calls `POST /api/load`. Check status at `/api/health`.
 
-## Running the tests
-
-```bash
-sh scripts/run_tests.sh
-```
-
-This runs `gui_backend/tests`, `pxr/tests` and `cyp/tests`, each in its own pytest process. To run chosen directories or files:
-
-```bash
-sh scripts/run_tests.sh pxr/tests
-```
-
-Known issue: `cyp/tests/test_t121_training_weights.py` has a collection error that predates the setup work. The other tests in that directory still run.
-
 ## Arms
 
 **CYP inhibition (lead arm).** Direct-inhibition pIC50 regression across four isoforms: CYP3A4, CYP2C9, CYP2D6, and CYP1A2. Entry in the OpenADMET CYP inhibition blind challenge: 750-compound blind test set built by hit expansion. Primary metric: MA-ST-RAE. Submission deadline: November 3, 2026.
