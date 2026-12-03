@@ -6,6 +6,59 @@ A compound that induces PXR can increase clearance of co-administered drugs; one
 
 Tripwire is a **characterization and re-ranking layer, not an attrition gate**. Its outputs do not independently eliminate candidates from the upstream SBDD cascade.
 
+## Setup
+
+Requirements: macOS on Apple Silicon or Linux on x86_64. Python 3.12 is installed by uv.
+
+Run these from the repository root.
+
+1. Install [uv](https://docs.astral.sh/uv/).
+2. On macOS only, install the OpenMP library that LightGBM needs:
+
+   ```bash
+   brew install libomp
+   ```
+
+3. Create the environment from the lock file:
+
+   ```bash
+   uv sync --frozen
+   ```
+
+The environment is defined by `pyproject.toml`, `uv.lock` and `.python-version`. Run every command below with `uv run --frozen`, which uses that environment.
+
+### Model and data files
+
+The GUI, and some tests, need model files that are not in git. `docs/data_and_models.md` lists them and explains how to package and install them. Check what is present with:
+
+```bash
+uv run --frozen python scripts/check_artifacts.py
+```
+
+The model folder is `$TRIPWIRE_MODELS`, or `~/tripwire_models` if that variable is unset. The check ends with `0 problem(s)` when everything is in place.
+
+## Running the GUI
+
+```bash
+uv run --frozen python -I gui_backend/server.py --port 8765
+```
+
+The server binds to `127.0.0.1` and prints `serving on http://127.0.0.1:8765`. Open that address in a browser. The saved 15-drug panel report loads without any models. Live predictions need the model files above; the page loads them when it calls `POST /api/load`. Check status at `/api/health`.
+
+## Running the tests
+
+```bash
+sh scripts/run_tests.sh
+```
+
+This runs `gui_backend/tests`, `pxr/tests` and `cyp/tests`, each in its own pytest process. To run chosen directories or files:
+
+```bash
+sh scripts/run_tests.sh pxr/tests
+```
+
+Known issue: `cyp/tests/test_t121_training_weights.py` has a collection error that predates the setup work. The other tests in that directory still run.
+
 ## Arms
 
 **CYP inhibition (lead arm).** Direct-inhibition pIC50 regression across four isoforms: CYP3A4, CYP2C9, CYP2D6, and CYP1A2. Entry in the OpenADMET CYP inhibition blind challenge: 750-compound blind test set built by hit expansion. Primary metric: MA-ST-RAE. Submission deadline: November 3, 2026.
@@ -57,21 +110,19 @@ Dataset revisions, upstream challenge materials, literature references, and pinn
 
 ## Layout
 
-    cyp/        CYP inhibition arm:
-                scripts/, data/, artifacts/
-
-    pxr/        PXR induction arm (quarter pace)
-
-    shared/     Featurization, analog-cluster splitting,
-                ST-RAE evaluation, and other components
-                explicitly shared across both arms
-
-    notes/      Decision records, project log, and
-                session logs
-
-    references/ Challenge documentation, papers,
-                dataset provenance, and pinned
-                upstream tutorial information
+    cyp/            CYP inhibition arm: scripts/, data/, artifacts/, tests/
+    pxr/            PXR induction arm: scripts/, data/, artifacts/, tests/
+    shared/         Components shared across both arms
+    gui_backend/    Local GUI server, workers and tests
+    scripts/        Setup, artifact check, model links and test runner
+    configs/        Model file manifest (model_artifacts.json)
+    docs/           Data and model file guide; transfer records
+    notes/          Decision records, project log, and session logs
+    references/     Challenge documentation, papers, dataset provenance,
+                    and pinned upstream tutorial information
+    analysis/       Saved analysis outputs
+    external/       Upstream source not tracked by git (ActFound); tests that
+                    need it skip when it is absent
 
 ## Current CYP Baseline
 
