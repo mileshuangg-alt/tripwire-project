@@ -44,12 +44,15 @@ def validate_manifest(manifest):
     original = manifest
     has_descriptors = isinstance(manifest, dict) and "descriptor_cache" in manifest
     has_chemeleon = isinstance(manifest, dict) and "chemeleon" in manifest
+    has_qhts = isinstance(manifest, dict) and "qhts_encoder" in manifest
     if has_descriptors and has_chemeleon:
         raise ValueError("D022 CheMeleon arm carries no descriptors.")
-    if has_descriptors or has_chemeleon:
+    if has_qhts and (has_descriptors or has_chemeleon):
+        raise ValueError("D036 qHTS arm carries no CheMeleon encoder and no descriptors.")
+    if has_descriptors or has_chemeleon or has_qhts:
         manifest = {
             k: v for k, v in manifest.items()
-            if k not in ("descriptor_cache", "chemeleon")
+            if k not in ("descriptor_cache", "chemeleon", "qhts_encoder")
         }
     require_keys("manifest", manifest, MANIFEST_KEYS)
     require_keys("screen_inputs", manifest["screen_inputs"], SCREEN_INPUT_KEYS)
@@ -78,6 +81,15 @@ def validate_manifest(manifest):
             raise ValueError("chemeleon.config_path must be the pinned chemeleon_config file.")
         if Path(spec["weights_path"]).resolve() != Path(pinned["chemeleon_weights"]["path"]).resolve():
             raise ValueError("chemeleon.weights_path must be the pinned chemeleon_weights file.")
+    if has_qhts:
+        spec = original["qhts_encoder"]
+        require_keys("qhts_encoder", spec, {"path", "sha256"})
+        if "qhts_encoder" not in pinned or "qhts_module" not in pinned:
+            raise ValueError("qhts_encoder requires pinned roles ['qhts_encoder', 'qhts_module'].")
+        if pinned["qhts_encoder"]["sha256"] != spec["sha256"]:
+            raise ValueError("qhts_encoder.sha256 must equal the pinned qhts_encoder hash.")
+        if Path(spec["path"]).resolve() != Path(pinned["qhts_encoder"]["path"]).resolve():
+            raise ValueError("qhts_encoder.path must be the pinned qhts_encoder file.")
     if has_descriptors:
         spec = original["descriptor_cache"]
         require_keys("descriptor_cache", spec, DESCRIPTOR_SECTION_KEYS)
@@ -143,6 +155,11 @@ def run_screen_chain(manifest, stage_module):
             spec["config_path"], spec["weights_path"],
             expected_config_sha256=spec["config_sha256"],
         )
+    if manifest.get("qhts_encoder"):
+        from qhts_pretrain import QhtsEncoder
+
+        spec = manifest["qhts_encoder"]
+        extra["qhts_encoder"] = QhtsEncoder.load(spec["path"], expected_sha256=spec["sha256"])
     prepared = stage_module.prepare_screen_stage(
         **dict(manifest["screen_inputs"]),
         proposal_path=manifest["proposal_path"],

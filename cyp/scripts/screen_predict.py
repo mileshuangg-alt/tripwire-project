@@ -42,7 +42,7 @@ Usage (CoreHPC, run by the project owner; every argument is required):
     python -I screen_predict.py --cyp-pins P --cyp-pins-sha256 H --pxr-pins P --pxr-pins-sha256 H \
         --protected-hashes P --protected-hashes-sha256 H --input FILE --input-sha256 H \
         --id-column NAME --smiles-column NAME --out-dir NEW_DIR --batch-size N --threads N \
-        [--verify-pxr-transform]
+        [--verify-pxr-transform] [--path-root DIR]
 """
 from __future__ import annotations
 
@@ -84,6 +84,20 @@ JOIN_NOTE = (
 
 
 # ----------------------------------------------------------------------- pure helpers
+# Pinned paths are recorded as CoreHPC absolute paths. With --path-root they are read from a local
+# mirror (this prefix replaced by the root); without it the recorded path is used unchanged. Hashes
+# and the pin files themselves are never altered.
+PINNED_PATH_PREFIX = "/scratch/user/mhuang8"
+_PATH_ROOT = None
+
+
+def resolve_pinned(path) -> Path:
+    text = str(path)
+    if _PATH_ROOT is not None and (text == PINNED_PATH_PREFIX or text.startswith(PINNED_PATH_PREFIX + "/")):
+        return Path(_PATH_ROOT) / text[len(PINNED_PATH_PREFIX):].lstrip("/")
+    return Path(text)
+
+
 def sha256_file(path) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -109,7 +123,7 @@ def verify_hashed_files(entries: dict) -> dict:
     """Hash every {role: {path, sha256}} entry; raise on a missing file or any mismatch."""
     verified = {}
     for role, entry in sorted(entries.items()):
-        path = Path(entry["path"])
+        path = resolve_pinned(entry["path"])
         if not path.is_file():
             raise ValueError(f"Required file missing: {role}: {path}")
         actual = sha256_file(path)
@@ -120,7 +134,7 @@ def verify_hashed_files(entries: dict) -> dict:
 
 
 def verify_stage_files(stage_root, files: dict) -> int:
-    stage_root = Path(stage_root)
+    stage_root = resolve_pinned(stage_root)
     for relative, expected in sorted(files.items()):
         path = stage_root / relative
         if not path.is_file():
@@ -301,7 +315,7 @@ def collect_checkpoint_records(cyp_pins: dict, pxr_pins: dict) -> dict:
     }
     for seed in PXR_SEEDS:
         pin = pxr_pins["seeds"][str(seed)]
-        path = Path(pin["run_dir"]) / "stage1" / "best.ckpt"
+        path = resolve_pinned(pin["run_dir"]) / "stage1" / "best.ckpt"
         if "stage2" in path.parts:
             raise ValueError("A stage-2 checkpoint path was constructed; refusing.")
         verified = verify_hashed_files({"checkpoint": {"path": str(path), "sha256": pin["best_checkpoint_sha256"]}})
@@ -486,7 +500,7 @@ def load_pxr_models(pins: dict, stage_root: Path, modules, tolerance32: float):
     models = {}
     for seed in PXR_SEEDS:
         pin = pins["seeds"][str(seed)]
-        path = Path(pin["run_dir"]) / "stage1" / "best.ckpt"
+        path = resolve_pinned(pin["run_dir"]) / "stage1" / "best.ckpt"
         if "stage2" in path.parts:
             raise ValueError("A stage-2 checkpoint path was constructed; refusing.")
         actual = sha256_file(path)
@@ -515,25 +529,25 @@ def load_cyp_model(pins: dict, weighted):
     import torch
 
     inputs = pins["screen_inputs"]
-    proposal = read_json(pins["pinned_files"]["proposal"]["path"])
+    proposal = read_json(resolve_pinned(pins["pinned_files"]["proposal"]["path"]))
     if proposal.get("trial_index") != 121:
         raise ValueError("Pinned proposal is not trial 121.")
     base = weighted.build_t121_screen_prefit_state(
-        screen_path=inputs["screen_path"],
-        identity_path=inputs["identity_path"],
-        similarity_path=inputs["similarity_path"],
-        contract_path=inputs["contract_path"],
+        screen_path=str(resolve_pinned(inputs["screen_path"])),
+        identity_path=str(resolve_pinned(inputs["identity_path"])),
+        similarity_path=str(resolve_pinned(inputs["similarity_path"])),
+        contract_path=str(resolve_pinned(inputs["contract_path"])),
         sampled_config=proposal["sampled_config"],
         config_name="D007-T121",
         training_seed=pins["training_seed"],
     )
     model, task_names = base["model"], tuple(base["training_dataset"].task_names)
     del base  # the screening dataset object is not used for any prediction
-    contract = read_json(inputs["contract_path"])
+    contract = read_json(resolve_pinned(inputs["contract_path"]))
     check_enzyme_order(task_names, contract["enzymes"])
     head = assert_native_identity_head(model, len(CYP_ENZYMES))
     checkpoint_entry = pins["run_files"]["checkpoint"]
-    path = Path(checkpoint_entry["path"])
+    path = resolve_pinned(checkpoint_entry["path"])
     actual = sha256_file(path)
     if actual != checkpoint_entry["sha256"]:
         raise ValueError(f"CYP checkpoint hash mismatch: {actual}")
@@ -548,6 +562,8 @@ def load_cyp_model(pins: dict, weighted):
 
 # ------------------------------------------------------------------------------ the run
 def run(args) -> dict:
+    global _PATH_ROOT
+    _PATH_ROOT = getattr(args, "path_root", None)
     started = time.time()
     for path, expected in ((args.cyp_pins, args.cyp_pins_sha256), (args.pxr_pins, args.pxr_pins_sha256)):
         if sha256_file(path) != expected:
@@ -566,7 +582,7 @@ def run(args) -> dict:
 
     # Hash the pinned code and artifacts before any scientific import.
     verified_cyp = verify_hashed_files(cyp_pins["pinned_files"])
-    stage_root = Path(pxr_pins["stage_root"])
+    stage_root = resolve_pinned(pxr_pins["stage_root"])
     n_stage_files = verify_stage_files(stage_root, pxr_pins["stage_files"])
     checkpoints = collect_checkpoint_records(cyp_pins, pxr_pins)
 
@@ -696,6 +712,10 @@ def run(args) -> dict:
                 "model_mode": "eval and inference_mode on every inference batch; no training-mode toggling",
                 "order": "PXR seeds first, then the CYP builder",
                 "verify_pxr_transform_requested": bool(args.verify_pxr_transform),
+                "pinned_path_remap": (
+                    {"from_prefix": PINNED_PATH_PREFIX, "to_root": str(args.path_root)}
+                    if getattr(args, "path_root", None) else None
+                ),
             },
             "pxr_transform_check": transform_check,
         },
@@ -713,6 +733,9 @@ def main(argv=None) -> int:
     parser.add_argument("--batch-size", required=True, type=int)
     parser.add_argument("--threads", required=True, type=int)
     parser.add_argument("--verify-pxr-transform", action="store_true")
+    parser.add_argument("--path-root", type=Path, default=None,
+                        help="optional local mirror root replacing the pinned /scratch/user/mhuang8 prefix; "
+                             "default: read the recorded paths unchanged")
     args = parser.parse_args(argv)
     if args.batch_size < 1 or args.threads < 1:
         raise ValueError("--batch-size and --threads must be at least 1.")

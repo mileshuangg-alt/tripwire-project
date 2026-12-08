@@ -1,0 +1,33 @@
+{
+  "arm": "updated_t121_from_screen_checkpoint",
+  "best_validation": {
+    "macro_st_rae": 0.6597079073094821,
+    "per_task": {
+      "CYP1A2_pIC50_direct_inhibition": 0.7594124009267625,
+      "CYP2C9_pIC50_direct_inhibition": 0.5773848878371417,
+      "CYP2D6_pIC50_direct_inhibition": 0.860575346345134,
+      "CYP3A4_pIC50_direct_inhibition": 0.4414589941288907
+    },
+    "task_order": [
+      "CYP1A2_pIC50_direct_inhibition",
+      "CYP2C9_pIC50_direct_inhibition",
+      "CYP2D6_pIC50_direct_inhibition",
+      "CYP3A4_pIC50_direct_inhibition"
+    ]
+  },
+  "cell_index": 145,
+  "checkpoint_path": "/scratch/user/mhuang8/tripwire_staging/t121_d021_r_s3_cells_run/trials/trial_121/cells/cell_145/fit/best.ckpt",
+  "checkpoint_sha256": "f2b1bb060b426afd1506bb6c4d92894e9eb2ef0da509e8e6af90323731fc9783",
+  "config_name": "D007-T121",
+  "fold": 9,
+  "macro_st_rae": 0.6597079073094821,
+  "proposal_path": "/scratch/user/mhuang8/tripwire_staging/t121_d021_r_s3_cells_run/trials/trial_121/proposal.json",
+  "repetition": 5,
+  "screen_checkpoint_sha256": "a3bb987338d65fe2eb9a7ede4f15e38cc088720a04078cfcb4902b330b86a5e2",
+  "screen_selected_epoch": 29,
+  "seed": 20261102,
+  "split_manifest_path": "/scratch/user/mhuang8/d012_runtime_qualification_20261110/tripwire-project/cyp/artifacts/cyp_007/split_manifests/rep_05_fold_09.json",
+  "split_manifest_sha256": "7a6e0ea1d8348ba55eebda64492c15f59e772ae4cdee7b648d6b47dfb37aca04",
+  "status": "completed",
+  "trial_index": 121
+}

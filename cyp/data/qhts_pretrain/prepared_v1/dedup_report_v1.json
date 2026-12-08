@@ -1,0 +1,143 @@
+{
+ "branch_decision": "D036 (Tripwire-CYP-012)",
+ "final_compounds": 12246,
+ "final_labels_per_assay_(0_inactive_1_active)": {
+  "CYP1A2": {
+   "0": 3519,
+   "1": 4012
+  },
+  "CYP2C9": {
+   "0": 6725,
+   "1": 1194
+  },
+  "CYP2D6": {
+   "0": 6167,
+   "1": 1475
+  },
+  "CYP3A4": {
+   "0": 6807,
+   "1": 3340
+  }
+ },
+ "final_labels_total": 33239,
+ "inputs": {
+  "cyp/artifacts/cyp_baseline/molecule_split_assignments.csv": "4cea719334a0836e4b9c0d50dd093872d472142b33337eb98362f95aa10c1902",
+  "cyp/data/cyp-challenge-TEST-BLINDED.csv": "a342f8444a8dcb531ca12f3685293f0bd6c36ae9073f491e44a9bc1cc4b741f9",
+  "cyp/data/cyp-challenge-TRAIN_inhibition.csv": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+  "cyp/data/qhts_pretrain/raw_ftp/aid_410/410.csv.gz": "984bcfa20dbbd5e547eb499d469b879d21971fda4b03d5fdbd862dbfe6965a2f",
+  "cyp/data/qhts_pretrain/raw_ftp/aid_883/883.csv.gz": "fb48c07c1a70b47495d24c98acadf0623880ff1f935a3cb2079634513743035b",
+  "cyp/data/qhts_pretrain/raw_ftp/aid_884/884.csv.gz": "82c56b7a47932ef7613d056a4daeb7aa90bf0ebb6b5384d6244d92b05a20aba1",
+  "cyp/data/qhts_pretrain/raw_ftp/aid_891/891.csv.gz": "fc40eca77b97ea37963d28fa52591af25de13cb83f6a5362fda7f9128b5f5366"
+ },
+ "kept_after_dedup": 12999,
+ "kept_without_definitive_label_dropped": 753,
+ "label_status_per_assay_among_kept_compounds": {
+  "410": {
+   "active": 4012,
+   "conflict": 59,
+   "inactive": 3519,
+   "inconclusive_only": 553,
+   "not_tested": 4856
+  },
+  "883": {
+   "active": 1194,
+   "conflict": 50,
+   "inactive": 6725,
+   "inconclusive_only": 1205,
+   "not_tested": 3825
+  },
+  "884": {
+   "active": 3340,
+   "conflict": 25,
+   "inactive": 6807,
+   "inconclusive_only": 2525,
+   "not_tested": 302
+  },
+  "891": {
+   "active": 1475,
+   "conflict": 60,
+   "inactive": 6167,
+   "inconclusive_only": 1472,
+   "not_tested": 3825
+  }
+ },
+ "near_neighbor_flag_tanimoto_ge_0p70_(count_of_final_compounds)": {
+  "any": 121,
+  "challenge_blinded": 3,
+  "internal_test": 20,
+  "train_val": 102
+ },
+ "outputs": {
+  "cyp/data/qhts_pretrain/prepared_v1/dedup_overlaps_v1.csv": "2714c60ac13c3f9ecf88fba9c15f6ee4582a3221f857638d45f249851fb90aec",
+  "cyp/data/qhts_pretrain/prepared_v1/dropped_records_v1.csv": "20593c0a48d68232b58cf7780e70800b2b2a921e9bf333246a7baaa85e5a7d94",
+  "cyp/data/qhts_pretrain/prepared_v1/qhts_pretrain_v1.csv": "50a77331684c6b9675b7ddbcf715749dfaf523366232f51350b64baeb14324ce"
+ },
+ "raw_records_per_assay": {
+  "410": {
+   "data_rows": 9198,
+   "outcomes": {
+    "Active": 4446,
+    "Inactive": 4019,
+    "Inconclusive": 733
+   }
+  },
+  "883": {
+   "data_rows": 10320,
+   "outcomes": {
+    "Active": 1327,
+    "Inactive": 7587,
+    "Inconclusive": 1406
+   }
+  },
+  "884": {
+   "data_rows": 14155,
+   "outcomes": {
+    "Active": 3571,
+    "Inactive": 7657,
+    "Inconclusive": 2927
+   }
+  },
+  "891": {
+   "data_rows": 10320,
+   "outcomes": {
+    "Active": 1776,
+    "Inactive": 6822,
+    "Inconclusive": 1722
+   }
+  }
+ },
+ "records_dropped": {
+  "empty_smiles": 112
+ },
+ "records_dropped_per_assay": {
+  "410": {
+   "empty_smiles": 24
+  },
+  "883": {
+   "empty_smiles": 24
+  },
+  "884": {
+   "empty_smiles": 40
+  },
+  "891": {
+   "empty_smiles": 24
+  }
+ },
+ "reference_counts": {
+  "challenge_blinded": 750,
+  "internal_test": 736,
+  "train_val": 4169
+ },
+ "reference_total": 5655,
+ "removed_by_overlap_per_set_(a compound can match several sets)": {
+  "internal_test": 84,
+  "train_val": 295
+ },
+ "removed_by_overlap_total": 379,
+ "schema": "qhts-pretrain-prep-report-v1",
+ "tools": {
+  "python": "3.12.14",
+  "rdkit": "2026.03.6"
+ },
+ "unique_compounds_before_dedup": 13378
+}

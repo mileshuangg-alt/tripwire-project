@@ -6632,3 +6632,125 @@ The wording is stronger than the earlier "none predicted" wording. The PXR rule'
 
 The GUI card profile text states, in up to two sentences, the predicted inhibition and induction findings at the fixed 8.25 µM scenario from saved model outputs, with the D033 not-authorized list unchanged.
 
+# D036 — qHTS CYP-Panel Pretraining of the Chemprop D-MPNN Encoder versus Matching Frozen Baselines (CYP, exploratory)
+
+**Decision date:** 2026-12-07
+
+**Status:** Approved as a plan, exploratory. No run has been launched. Nothing trains until an explicit GO decision entry is recorded. **This record authorizes no training, no SLURM submission, no scoring or tuning on the 736-compound internal test or the 750-compound challenge set, and no change to frozen baseline artifacts.**
+
+## Decision and scope
+
+Context: D007, D015, D021, D022 and `notes/Tripwire_CYP_008.md`.
+
+**Hypothesis (frozen before any result).** Pretraining the Chemprop D-MPNN encoder on the public NCGC qHTS CYP inhibition panel (PubChem AIDs 410, 883, 884, 891), then fine-tuning unfrozen on the four pIC50 endpoints, changes macro ST-RAE relative to the same architecture without qHTS pretraining. The hypothesis source is a public post-challenge participant cross-validation study. The study is exploratory: there is no numeric pass/fail bar. Paired deltas are reported with cluster-bootstrap 95% confidence intervals, where the cluster is the frozen molecular `cluster_id`. Protected labels and scoring are untouched: the 736-compound internal test and the 750-compound challenge set are not scored and nothing is tuned toward them.
+
+**Evidence base.** The development matrix only: the frozen D007 matrix of 5 clustered 10-fold repetitions over the 4,169 train+val molecules (50 folds), with 3 cell seeds 20261101, 20261102 and 20261103 (150 cells). Split manifests: `cyp/artifacts/cyp_007/split_manifests`; `FREEZE_RECORD.json` SHA-256 `9c6b292b8ca58ae83057cda157a338c0954b18b6f9253f040b0ca7344d6a2a85`.
+
+**Seed vocabulary.** A screening seed applies to the screening stage (updated-T121 arms only). A cell seed applies to the pIC50 stage (all arms). The identifiers coincide (20261101 to 20261103).
+
+**Arms.**
+
+1. **updated-T121 as-is.** Frozen records r_s1 (screening seed 20261101, selected epoch 16, O150 0.6769540372619428, local `t121_valinf_full_20261118/`), r_s2 (20261102, selected epoch 31) and r_s3 (20261103, selected epoch 29) from D021 (`notes/Tripwire_CYP_008.md`); 150 cells each. No rerun.
+2. **updated-T121 + qHTS pretrain.** Stage 1 is multitask qHTS pretraining of the D-MPNN encoder, with one independent stage-1 encoder per seed id s in {20261101, 20261102, 20261103}, never shared across seeds. Encoder s feeds the existing screening stage with screening seed s, which feeds that run's 150 cells (all three cell seeds). All weights are unfrozen at every stage, with fresh heads and an optimizer and scheduler restart at each stage. Pipeline order: qHTS, then existing screening, then pIC50, because the existing screening and pIC50 labels are all OpenADMET data. 450 cells, each paired cell-for-cell with the matching r_s cell.
+3. **C0 as-is.** Frozen per-cell records `c0_full_matrix_v1` (CoreHPC `/scratch/user/mhuang8/tripwire-d006/d006_bundle/cyp/artifacts/cyp_007/c0_full_matrix_v1/trials/trial_001/cells/cell_*/result.json`): 150 unique (repetition, fold, cell seed) cells, 50 per seed; per-seed means 0.716788301517629, 0.7193871343675028 and 0.7181346872791637; O150 recomputed 0.7181033743880987 against recorded 0.7181033743880986 (`C0_COMPARISON.json` SHA-256 `48bd619ebd42b30b0c8862f915b7696e2156e822f48e220789b1563eb46817a8`, aggregates only); 150 `best.ckpt` present. No rerun.
+4. **C0 + qHTS pretrain.** One independent stage-1 qHTS encoder per cell-seed id s; encoder s feeds the 50 cells with cell seed s (150 cells total), unfrozen fine-tune with fresh heads, paired 1:1 with the C0 cells. C0 has no screening stage.
+
+**Rejected.** Re-scoring the frozen CYP-002 C0 checkpoints (seeds 20261001 to 20261005) on the development matrix is rejected: they were trained on the frozen 3,433-compound train split and about 82% of each development-matrix fold's held-out molecules were in their training set (leakage). Those seeds are not used.
+
+**Data.** The four PubChem AIDs, each assay its own task and head, never mixed into the curated pIC50 labels. Structures are standardized with the frozen featurization pipeline. Deduplication drops any qHTS compound whose InChIKey connectivity block (first 14 characters) matches any compound in train+val, the 736 internal test or the 750 challenge set. Analog-cluster near-neighbors are flagged by the cluster-split method. Exact before and after counts and every overlap removed are reported. The expected scale (roughly 12-13k compounds and about 38k assay labels) is an expectation only, not a requirement.
+
+**Evaluation.** Per-isoform and macro ST-RAE on the development matrix, paired against the matching frozen baseline (arm 2 versus arm 1, arm 4 versus arm 3).
+
+**Standing gates.** Files read and written and sourced assertions, plus a smoke test, before any run. Per-epoch time benchmarked locally on a small development run and extrapolated against requested wall time before any SLURM submission, never benchmarked via SLURM. The real loading path proven to load the intended frozen data before any resubmit. Nothing trains until an explicit GO.
+
+## Not authorized
+
+- any training or SLURM submission;
+- any scoring or tuning on the 736-compound internal test or the 750-compound challenge set;
+- any change to frozen baseline artifacts, or to D007, D015, D021 or D022 text;
+- any claim of improvement without the paired deltas and their confidence intervals;
+- adding seeds after seeing results.
+
+## Governing principle
+
+Whether qHTS pretraining changes development-matrix macro ST-RAE is measured paired, seed-for-seed, against unchanged frozen baselines, exploratorily.
+
+## Stage-1 qHTS recipe (approved 2026-12-07)
+
+**Status of this part:** Approved, 2026-12-07. This part fixes the stage-1 recipe only. It is not the GO decision. The configuration `cyp/artifacts/d036_qhts/qhts_pretrain_config.json` (SHA-256 `d2e966ccaa1bd26be67adbab7d9167aa4db2145c709dcdbc25e1eaf038af14cf`) retains status `proposed_not_frozen_until_GO`. The text above this part is unchanged.
+
+**Dataset.** `cyp/data/qhts_pretrain/prepared_v1/qhts_pretrain_v1.csv` (SHA-256 `50a77331684c6b9675b7ddbcf715749dfaf523366232f51350b64baeb14324ce`): 12,246 compounds, 33,239 labels.
+
+**Recipe.**
+
+- **Task.** Four-task masked binary classification (CYP1A2, CYP2C9, CYP2D6, CYP3A4) with labels Active = 1 and Inactive = 0. The loss is masked binary cross-entropy averaged per task; missing labels are masked.
+- **Architecture.** The arm's own architecture (BondMessagePassing, NormAggregation(100), BinaryClassificationFFN). Arm 2 uses the updated-T121 architecture; arm 4 uses the C0 architecture.
+- **Training length and epoch selection.** 50 epochs. The selected epoch is the one with the lowest macro validation BCE; the earlier epoch wins ties.
+- **Validation.** An approximately 10% cluster-held-out split using the screening-stage method (Butina threshold 0.30, split seed 20261001): 1,225 validation and 11,021 train compounds.
+- **Transfer.** Encoder (message-passing) weights only. The head, optimizer and scheduler are fresh at every later stage. All weights remain trainable (unfrozen) in later stages.
+- **Encoders.** One independent stage-1 encoder per seed id (20261101, 20261102, 20261103) per arm, never shared across seeds: 6 encoders in total.
+
+**Not authorized by this part.**
+
+- the GO decision: no training and no SLURM submission, until a separate explicit GO decision entry is recorded (an explicit decision entry is required);
+- any change to the arms, evaluation, standing gates or not-authorized list of D036 above;
+- any scoring or tuning on the 736-compound internal test or the 750-compound challenge set;
+- any change to the recipe values above without a further explicit decision.
+
+## Stage-1 loss form and deferred censored-regression comparison arm (decided 2026-12-07)
+
+**Status of this part:** Decided, 2026-12-07. The text above this part is unchanged. D036 arms, evaluation, standing gates and the pending GO status are unchanged: GO is still pending and an explicit decision entry is required.
+
+**Stage-1 loss form.** The stage-1 recipe remains masked Active/Inactive binary cross-entropy, unchanged, after a literature and tradeoff comparison against censored regression on pAC50 and a joint loss. The comparison found no direct literature on classification versus regression pretraining from qHTS for transfer to pIC50. Adjacent evidence only: DEEPCYPs (Front Pharmacol 2023; same AIDs 410, 883, 884, 891; multitask classification from scratch), Svensson et al. 2025 (Tobit censored regression, arXiv 2409.04313), SparseChem (arXiv 2203.04676; censoring mask), and Permadi et al. 2025 (J Cheminform; modest, non-significant fine-tuning gains for scarce CYPs). Masked BCE is retained because the Active/Inactive label is the least noisy label and introduces no new untested design choice. Censored regression would require a per-assay censoring cutoff not present in the prepared dataset and a potency-noise handling choice.
+
+**Deferred comparison arm.** A stage-1 variant using censored regression on pAC50 is recorded as a separate, later comparison arm. It lies outside the four arms of D036 and is not authorized to be built or run. Its design is undecided: the per-assay censoring cutoff (to be verified from raw PubChem records), the loss form, the potency-noise handling and the pairing. A separate explicit decision entry is required before any implementation or run.
+
+**Not authorized by this part.**
+
+- building, implementing or running the censored-regression variant;
+- any change to the Stage-1 recipe values, the four arms, evaluation, standing gates or not-authorized list of D036 above;
+- the GO decision: no training and no SLURM submission until a separate explicit GO decision entry is recorded.
+
+## Benchmarking through Slurm batch and one-off D036 stage-1 timing (decided 2026-12-07)
+
+**Status of this part:** Decided, 2026-12-07. The text above this part is unchanged. GO is still pending and an explicit decision entry is required.
+
+**Decision and scope.** Timing and benchmark runs for this project are run through Slurm batch from this date. This replaces the practice of requiring an interactive timing outside Slurm, including the benchmarking clause of the D036 standing gates above. Reason: interactive GPU allocation on CoreHPC failed on 2026-12-07 with the recorded invocation (`srun --partition=gpu --gres=gpu:nvidia_l40s:1 --cpus-per-task=8 --mem=96G --time=2:00:00 --pty bash`): job 3470102 ended with "Insane message length" and "Srun communication socket apparently being written to by something other than Slurm"; job 3470105 was allocated on ggpu1-12, which reported that the nodes were not ready and that something was wrong with the boot of the nodes. Source: output from the CoreHPC login node.
+
+**Approved one-off timing run (D036 stage 1).** One batch timing job: 3 epochs per architecture (updated-T121 and C0) on the hash-verified prepared dataset (SHA-256 `50a77331684c6b9675b7ddbcf715749dfaf523366232f51350b64baeb14324ce`), one L40S GPU, writing only to a new scratch output directory. Wall-time cap: 1 hour, as a cap and not an estimate. The measured per-epoch time is extrapolated to 50 epochs and compared with the requested wall time for the stage-1 encoders. Output is a timing measurement only and is not a scientific result.
+
+**Not authorized by this part.**
+
+- training any production stage-1 encoder, running the 600 cells, or the GO decision (an explicit decision entry is required);
+- scoring or tuning on the 736-compound internal test or the 750-compound challenge set;
+- any change to the Stage-1 recipe values, the four arms, evaluation or frozen baseline artifacts;
+- benchmark runs beyond the one-off timing described above, other than under a further explicit decision where one is required by D036.
+
+**Pending separately.** Whether the global working-rule wording on benchmarking through Slurm is amended is a separate pending item; an explicit decision entry is required. No instruction file is changed by this part.
+
+## GO and production plan (decided 2026-12-08)
+
+**Status of this part:** Decided, 2026-12-08. The text above this part is unchanged. This part is the GO decision referred to above: the production plan is approved and GO is given, phase by phase as stated below.
+
+**Configuration freeze.** `cyp/artifacts/d036_qhts/qhts_pretrain_config.json` is frozen as of the GO. Its status field changes from `proposed_not_frozen_until_GO` to `frozen_at_GO_20261208`; no other field changes. SHA-256 `e876718e4180e066d92832e44efc29688f36e5d013159b10d12713c94d0b1e40` (previous proposed-file SHA-256 `d2e966ccaa1bd26be67adbab7d9167aa4db2145c709dcdbc25e1eaf038af14cf`).
+
+**Authorized scope.**
+
+1. **Phase 1.** Build of the hash-pinned production package, manifests, sbatch scripts, arm-4 plan generator and analysis script (new files).
+2. **Phase 2.** Six stage-1 encoder jobs: 3 updated-T121-architecture and 3 C0-architecture, one per seed id (20261101, 20261102, 20261103) per arm. Wall-time caps: 20 minutes per updated-T121 job and 15 minutes per C0 job.
+3. **Phase 3.** Three arm-2 screening runs, 30-minute cap each.
+4. **Phase 4.** Three arrays of 150 arm-2 cells (450 cells), 30-minute cap per task.
+5. **Phase 5.** One array of 150 arm-4 cells (C0 + qHTS; each cell uses the encoder of its own seed), 30-minute cap per task.
+6. **Phase 6.** Local paired analysis against the frozen baselines.
+
+Each phase is launched only after the output of the previous phase has been reported and checked. All Slurm jobs are submitted by the project owner. Failed cells are not retried blindly: a failure writes `INCOMPLETE.json` and is adjudicated by a human.
+
+**Not authorized by this part.**
+
+- scoring on the 736-compound internal test or the 750-compound challenge set, or tuning toward them;
+- any change to the recipe, the four arms or the frozen baselines;
+- the censored-regression arm (still deferred; a separate explicit decision entry is required);
+- any amendment of governing instructions.
+
+**Still undecided.** The unit of the cluster-bootstrap confidence interval is to be taken from the project's existing cluster-bootstrap definition once located; an explicit decision entry is required before the analysis is run. The global working-rule wording on benchmarking through Slurm remains pending; an explicit decision entry is required.
+

@@ -214,6 +214,7 @@ def prepare_screen_stage(
     training_seed,
     descriptor_cache=None,
     chemeleon=None,
+    qhts_encoder=None,
 ):
     """Prepare split, model and loaders; does not construct a Trainer or fit.
 
@@ -249,6 +250,7 @@ def prepare_screen_stage(
         training_seed=training_seed,
         descriptor_cache=descriptor_cache,
         chemeleon=chemeleon,
+        qhts_encoder=qhts_encoder,
     )
     dataset = base["training_dataset"]
 
@@ -342,6 +344,8 @@ def prepare_screen_stage(
         metadata["descriptors"] = descriptor_cache.provenance()
     if chemeleon is not None:
         metadata["chemeleon"] = base["chemeleon"]
+    if qhts_encoder is not None:
+        metadata["qhts_encoder"] = base["qhts_encoder"]
     (out / "preparation.json").write_text(
         json.dumps(metadata, indent=2) + "\n"
     )

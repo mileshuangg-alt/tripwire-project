@@ -588,16 +588,23 @@ def build_t121_screen_prefit_state(
     training_seed,
     descriptor_cache=None,
     chemeleon=None,
+    qhts_encoder=None,
 ):
     """Construct the screening stage without fitting or selecting a checkpoint.
 
     descriptor_cache (D021, opt-in): carries cached descriptors on every
     screening datapoint and widens the first FFN layer to match. None keeps
     the graph-only construction exactly as before.
+
+    qhts_encoder (D036, opt-in): a loaded qhts_pretrain.QhtsEncoder; its message-passing
+    weights initialize the screening encoder. Head, aggregation, optimizer and schedule stay
+    those of updated T121 and all weights train. None leaves construction unchanged.
     """
     from torch.utils.data import DataLoader
     if chemeleon is not None and descriptor_cache is not None:
         raise ValueError("D022 CheMeleon arm carries no descriptors.")
+    if qhts_encoder is not None and (chemeleon is not None or descriptor_cache is not None):
+        raise ValueError("D036 qHTS arm carries no CheMeleon encoder and no descriptors.")
     from cyp002_config import CYP002_VARIANT_STOCK
     from cyp002_model import build_cyp002_model
     from cyp002_train import _configure_determinism
@@ -645,6 +652,11 @@ def build_t121_screen_prefit_state(
     chemeleon_report = None
     if chemeleon is not None:
         chemeleon_report = apply_chemeleon(stock, chemeleon, config, training_seed)
+    qhts_report = None
+    if qhts_encoder is not None:
+        from qhts_pretrain import apply_qhts_encoder
+
+        qhts_report = apply_qhts_encoder(stock, qhts_encoder, config)
     model = T121ScreenTrainingMPNN(
         message_passing=stock.message_passing,
         agg=stock.agg,
@@ -679,6 +691,8 @@ def build_t121_screen_prefit_state(
     }
     if chemeleon_report is not None:
         result["chemeleon"] = chemeleon_report
+    if qhts_report is not None:
+        result["qhts_encoder"] = qhts_report
     return result
 
 

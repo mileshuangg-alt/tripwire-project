@@ -1,0 +1,6 @@
+D036 qHTS package (updated T121 and C0 with a qHTS stage-1 encoder).
+Built from the unchanged reference package t121_production_chain_20261117 plus the files
+listed in SHA256SUMS.txt; files not overlaid are the reference package's bytes. Datasets,
+split manifests, screening data, stage-1 encoders and environments are referenced by pinned
+path and SHA-256. No run or submission is authorized by this package; screening manifests
+are generated separately after the qualification check passes (t121_d036_layout.py manifests).

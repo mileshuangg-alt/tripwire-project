@@ -1,0 +1,30 @@
+{
+  "best_validation": {
+    "macro_st_rae": 0.6945023590637014,
+    "per_task": {
+      "CYP1A2_pIC50_direct_inhibition": 0.7891917646161942,
+      "CYP2C9_pIC50_direct_inhibition": 0.6685061052221507,
+      "CYP2D6_pIC50_direct_inhibition": 0.8885236627206541,
+      "CYP3A4_pIC50_direct_inhibition": 0.4317879036958065
+    },
+    "task_order": [
+      "CYP1A2_pIC50_direct_inhibition",
+      "CYP2C9_pIC50_direct_inhibition",
+      "CYP2D6_pIC50_direct_inhibition",
+      "CYP3A4_pIC50_direct_inhibition"
+    ]
+  },
+  "cell_index": 124,
+  "checkpoint_path": "cyp/artifacts/cyp_007/c0_full_matrix_v1/trials/trial_001/cells/cell_124/fit/best.ckpt",
+  "checkpoint_sha256": "9edc20453a12f91c652e33455959fe4c11edecd52d8341367ecf829687904c48",
+  "config_name": "C0",
+  "fold": 2,
+  "macro_st_rae": 0.6945023590637014,
+  "proposal_path": "cyp/artifacts/cyp_007/c0_full_matrix_v1/trials/trial_001/proposal.json",
+  "repetition": 5,
+  "seed": 20261102,
+  "split_manifest_path": "cyp/artifacts/cyp_007/split_manifests/rep_05_fold_02.json",
+  "split_manifest_sha256": "09e38fbbed0c8ed2e0ee3a03f491ac48da2f385c1d4cac061a8f502840ed862d",
+  "status": "completed",
+  "trial_index": 1
+}
