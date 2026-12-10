@@ -6711,6 +6711,147 @@ Whether qHTS pretraining changes development-matrix macro ST-RAE is measured pai
 - any change to the Stage-1 recipe values, the four arms, evaluation, standing gates or not-authorized list of D036 above;
 - the GO decision: no training and no SLURM submission until a separate explicit GO decision entry is recorded.
 
+## Censoring cutoff form for the deferred censored-regression arm (decided 2026-12-08)
+
+**Status of this part:** Decided, 2026-12-08. It settles one of the open design items of the part "Stage-1 loss form and deferred censored-regression comparison arm" and leaves the text of that part unchanged. The censored-regression arm remains outside the four arms of D036 and is not authorized to be built or run.
+
+**Decision and scope.** For the deferred censored-regression stage-1 arm, the censoring cutoff c is defined per compound, derived from each compound's own raw PubChem qHTS records, and not as a single global cutoff. The cutoff is taken from the highest concentration with a reported value in the record's raw "Activity at ..." columns; the floor is pAC50 = 6 - log10(C_max in uM). The cutoff form applies to every compound in the stage-1 qHTS dataset (training and validation parts). It has no role at inference or in the downstream development matrix or held-out sets, because stage 1 only sets starting encoder weights.
+
+**Basis.** The highest reported concentration varies per record, so a single global cutoff is not supported. Nominal top concentration is 57 uM (57.14 uM in AIDs 883, 884 and 891; 0.057 mM in AID 410), floor pAC50 4.243; inactive records tested to about 57 uM are 53% (AID 410), 43% (AID 883), 61% (AID 884) and 52% (AID 891), and the remainder top out at 25.6, 11.4 or 2.3 uM (floors 4.59, 4.94, 5.64). The minimum pAC50 among actives in the prepared set is 4.4 in all four isoforms (effective active threshold about 40 uM); inconclusive records are excluded from label and pAC50. Source: local raw files `cyp/data/qhts_pretrain/raw_ftp/aid_{410,883,884,891}/*.csv.gz` and the prepared dataset `cyp/data/qhts_pretrain/prepared_v1/qhts_pretrain_v1.csv`, computed in-session (no saved script).
+
+**Open verification items (not resolved by this part).**
+
+- Reading an empty "Activity at X uM" cell as "not tested" is supported by structural patterns (records cluster in fixed shapes, for example 7 or 15 non-empty cells) but is not confirmed against the PubChem assay descriptions or a Number-of-Points field (empty in AID 410).
+- Roughly 8 to 12% of records list excluded points (1113 in AID 410, 843 in AID 883, 788 in AID 884, 495 in AID 891); their handling is undecided.
+
+**Not authorized by this part (a separate explicit decision entry is required for each).**
+
+- the loss form (Tobit, one-sided squared, imputed, actives-only, joint);
+- potency-noise handling;
+- which base or bases (updated T121, C0, or both), pairing and baselines, replicates and compute;
+- building a new prepared dataset version: the frozen configuration pins dataset SHA-256 `50a77331684c6b9675b7ddbcf715749dfaf523366232f51350b64baeb14324ce`, and a per-compound floor column requires a new artifact;
+- any build or run of the arm;
+- any change to the four arms, evaluation, standing gates, Stage-1 recipe values or not-authorized list of D036.
+
+**Proposed, not decided.** Merging several inactive records of one compound by taking the lowest floor (highest tested concentration); a fallback or drop rule for records with no concentration values; a rule for records with excluded points; a global c = 4.4 fallback.
+
+## Loss form for the deferred censored-regression arm (decided 2026-12-08)
+
+**Status of this part:** Decided, 2026-12-08. It settles the loss-form item left open in the parts "Stage-1 loss form and deferred censored-regression comparison arm" and "Censoring cutoff form for the deferred censored-regression arm", and leaves the text of both unchanged. The censored-regression arm remains outside the four arms of D036 and is not authorized to be built or run.
+
+**Decision and scope.** For the deferred censored-regression stage-1 arm, the loss form is Tobit-style censored regression on pAC50. Compounds with a measured pAC50 (actives) contribute a Gaussian likelihood. Compounds that are inactive contribute a left-censored likelihood, the probability that the latent pAC50 falls below the per-compound cutoff c defined in the part "Censoring cutoff form for the deferred censored-regression arm". The Tobit likelihood introduces an explicit noise scale (sigma).
+
+**Basis.** The Tobit likelihood carries an explicit noise scale. The literature comparison recorded in the part "Stage-1 loss form and deferred censored-regression comparison arm" (Svensson et al. 2025, arXiv 2409.04313; SparseChem, arXiv 2203.04676; DEEPCYPs; Permadi et al. 2025) remains the basis; no further citations are added.
+
+**Not decided and not authorized by this part (a separate explicit decision entry is required for each).**
+
+- how sigma is specified (fixed, learned per isoform, or per compound);
+- treatment of potency noise in actives;
+- treatment of inconclusive records;
+- the validation criterion for epoch selection in this arm;
+- which base or bases (updated T121, C0, or both), pairing and baselines, replicates and compute;
+- the new prepared dataset version;
+- any build or run of the arm;
+- any change to the four arms, evaluation, standing gates, Stage-1 recipe values or not-authorized list of D036.
+
+## Design choices for the deferred censored-regression arm (decided 2026-12-08)
+
+**Status of this part:** Decided, 2026-12-08. It settles the design items left open in the parts "Censoring cutoff form for the deferred censored-regression arm" and "Loss form for the deferred censored-regression arm", and leaves the text of both unchanged. The censored-regression arm remains outside the four arms of D036 and is not authorized to be built or run.
+
+**Decision and scope.** For the deferred censored-regression (Tobit) stage-1 arm:
+
+- **Sigma.** The Tobit noise scale is learned, one parameter per isoform (4 parameters), so that the scale can adapt for the worse-performing isoforms.
+- **Potency noise in actives.** All actives are treated equally: no curve-class weighting and no dropping of actives near the 4.4 pAC50 threshold. The per-isoform sigma absorbs the noise, and equal treatment isolates the source of any gain.
+- **Inconclusive records.** Excluded, as in the BCE arms, so that the comparison differs only in the loss.
+- **Epoch selection.** Lowest macro validation Tobit NLL on the same Butina 0.30 cluster validation split (seed 20261001), with 50 epochs and the stage-1 recipe otherwise unchanged.
+- **Bases.** Both updated T121 and C0, in stages. The C0 stage comes first (3 stage-1 encoders, 150 cells). The updated-T121 stage (3 screening replicates, 450 cells) follows after the C0 stage is reported, and its launch requires its own explicit decision.
+- **Comparison.** Each new arm is paired cell by cell, on identical cells and seeds, with its matching BCE arm (arm 4 for C0, arm 2 for updated T121), which is the primary comparison because the question is loss form, and with the frozen baseline as reference.
+- **Replicates.** One stage-1 run per seed for the C0 first pass. Replication is considered only if the result differs clearly from the BCE arm, and is decided at that point.
+- **New prepared dataset version (v2).** Built from the same raw files, the same rows and the same split as v1, adding per-compound floor columns per isoform. v1 and its pinned SHA-256 `50a77331684c6b9675b7ddbcf715749dfaf523366232f51350b64baeb14324ce` stay untouched. Merge rule: for a compound with several inactive records, the lowest floor is taken (the highest tested concentration). The floor is taken from the highest filled "Activity at X uM" cell, so excluded points matter only where their cell is empty. Records with no concentration values have their censored term masked (not imputed); the number of such records is counted before building.
+
+**Basis.** The literature comparison recorded in the part "Stage-1 loss form and deferred censored-regression comparison arm" remains the basis; no further citations are added.
+
+**Governing principle.** The comparison differs only in the loss form: same rows, split, recipe, inconclusive-record exclusion and epoch budget as the BCE arms.
+
+**Open and not authorized by this part (a separate explicit decision entry is required for each).**
+
+- verification of the reading of an empty "Activity at X uM" cell as not tested against the PubChem assay descriptions (recommended, not decided or done);
+- building the v2 dataset, any stage-1 or cell run, and any Slurm submission; a consolidated plan with hashes and measured interactive timing must be presented and approved first;
+- launch of the updated-T121 stage;
+- replication of the C0 run;
+- any change to the four arms, evaluation, standing gates, Stage-1 recipe values or not-authorized list of D036.
+
+## Phase A for the deferred censored-regression arm (decided 2026-12-08)
+
+**Status of this part:** Decided, 2026-12-08. It follows the part "Design choices for the deferred censored-regression arm" and leaves its text unchanged. The censored-regression arm remains outside the four arms of D036. Only phase A below (local, no GPU) is authorized.
+
+**Decision and scope.**
+
+- **Phase A implementation (approved).** The consolidated implementation plan for the censored (Tobit) arm is approved for phase A, covering the stated edits and new files: (1) an extension of the qHTS dataset builder that emits prepared dataset v2 with per-compound floor columns per isoform, with v1 and its pinned SHA-256 untouched and the v1 columns byte-identical in v2; (2) a Tobit loss with a learned per-isoform sigma, and a stage-1 module with a regression head, epoch selection by macro validation Tobit NLL, and the same encoder file format as the BCE stage 1; (3) a new separate configuration file, which remains a draft until a GO and leaves the frozen v1 configuration untouched; (4) unit tests; (5) a local CPU micro-fit; (6) a package dry run outside the repository under `python -I`.
+- **Standardization and loss values.** Target pAC50 values and floors are standardized per isoform with the mean and standard deviation of the train-partition actives. Sigma starts at 1 in standardized units. Loss reduction is the same pooled masked mean as the BCE arm.
+- **Empty-cell reading (approved, read-only).** The reading of an empty "Activity at X uM" cell as not tested is to be verified against the PubChem assay descriptions. This closes the first open item of the preceding part as an authorization to verify; it does not decide the outcome.
+- **Timing.** No separate timing job is run for this arm. The architecture and data match the BCE C0 arm, whose real stage-1 run is on record, so wall time is extrapolated locally. The existing 15-minute stage-1 cap and 30-minute cell cap are kept. This replaces, for this arm only, the requirement of a measured interactive timing and the one-off Slurm timing routine.
+
+**Not authorized by this part (a separate explicit decision entry is required for each).**
+
+- any GPU run or Slurm submission, including stage-1 encoders and the 150 cells, which requires a separate explicit GO after phase A evidence;
+- the updated-T121 stage;
+- replication of the C0 run;
+- any test-set or challenge-set scoring;
+- any change to the four arms, evaluation, standing gates, Stage-1 recipe values or not-authorized list of D036.
+
+## GO for phase B of the deferred censored-regression arm, C0 stage (decided 2026-12-08)
+
+**Status of this part:** Decided, 2026-12-08. It follows the part "Phase A for the deferred censored-regression arm" and leaves its text unchanged. It is the separate explicit GO that part required for GPU runs of the C0 stage only. The censored-regression arm remains outside the four arms of D036.
+
+**Decision and scope.**
+
+- **Stage-1 encoders.** GO is given for three C0 stage-1 encoders with the Tobit loss, one per seed id 20261101, 20261102 and 20261103, run as a Slurm array with the 15-minute cap per task.
+- **C0 cells.** GO is given for the 150 C0 cells (30-minute cap per task, the stage-1 encoder of the matching cell seed in each cell). The cells are launched only after the encoder phase is reported and checked; failed cells are adjudicated and not retried blindly, the same phase discipline as the D036 GO of 2026-12-08.
+- **Frozen configuration.** `cyp/artifacts/d036_qhts/qhts_censored_config.json` is frozen at this GO: status `frozen_at_GO_20261208`, SHA-256 `682effdf8952ec403ff6b54aa06b27a0aff0aa6cd64ba5e3b883c02cb0ee5b1f`. Only the status field differs from the draft (SHA-256 `8fcdeb0ae84c086941051ad9a37a7c499de5f202625c09a9025570cfdbead85d`). The frozen BCE configuration (SHA-256 `e876718e4180e066d92832e44efc29688f36e5d013159b10d12713c94d0b1e40`) and prepared dataset v1 are unchanged.
+
+**Not authorized by this part (a separate explicit decision entry is required for each).**
+
+- the updated-T121 stage;
+- replication of the C0 run;
+- any scoring or tuning on the 736-compound internal test set or the 750-compound challenge set;
+- any change to the design choices already decided for the arm, or to the four arms, evaluation, standing gates, Stage-1 recipe values or not-authorized list of D036.
+
+## Decision to run the updated-T121 stage of the deferred censored-regression arm (decided 2026-12-08)
+
+**Status of this part:** Decided, 2026-12-08. It follows the part "GO for phase B of the deferred censored-regression arm, C0 stage" and leaves its text unchanged. It is the separate explicit decision that the part "Design choices for the deferred censored-regression arm" required for the updated-T121 stage. The censored-regression arm remains outside the four arms of D036.
+
+**Decision and scope.**
+
+- The updated-T121 stage of the censored (Tobit) arm is to be run, following the design choices already decided: learned per-isoform sigma, all actives treated equally, inconclusive records excluded, epoch selection by lowest macro validation Tobit NLL, and per-compound floors from prepared dataset v2.
+- The stage consists of three updated-T121 Tobit stage-1 encoders (seed ids 20261101, 20261102, 20261103), three screening replicates and 450 cells. Comparison is paired cell by cell with arm 2 (primary) and with the frozen updated-T121 baselines r_s1 to r_s3 (reference).
+- Phase discipline is the same as for the C0 stage: each phase is launched only after the prior phase is reported and checked; failed cells are adjudicated and not retried blindly.
+- This part decides that the stage is to be run. The implementation and packaging plan (new or extended scripts, package, run roots, wall-time caps) remains to be presented and approved, and no GPU run or Slurm submission is authorized until that plan is approved and its pre-submission checks are reported.
+
+**Not authorized by this part (a separate explicit decision entry is required for each).**
+
+- replication of any run;
+- any scoring or tuning on the 736-compound internal test set or the 750-compound challenge set;
+- any change to the design choices already decided for the arm, or to the four arms, evaluation, standing gates, Stage-1 recipe values or not-authorized list of D036.
+
+## Implementation plan for the updated-T121 stage of the deferred censored-regression arm (decided 2026-12-08)
+
+**Status of this part:** Decided, 2026-12-08. It follows the part "Decision to run the updated-T121 stage of the deferred censored-regression arm" and leaves its text unchanged. It is the approval of the implementation and packaging plan that part required. The frozen censored configuration (`cyp/artifacts/d036_qhts/qhts_censored_config.json`, SHA-256 `682effdf8952ec403ff6b54aa06b27a0aff0aa6cd64ba5e3b883c02cb0ee5b1f`) is unchanged; its statement that the updated-T121 stage is launched only by its own decision is satisfied by the preceding part.
+
+**Decision and scope.**
+
+- **Edits and new files approved.** (1) A T121 Tobit stage-1 production script: a copy of the C0 Tobit script with the arm fixed to t121, reading the T121 proposal from the package inputs; the C0 script is left unchanged so its recorded hash stays valid. (2) An sbatch for three T121 Tobit stage-1 encoders, with a 20-minute cap per task and output directory `d036_tobit_t121_stage1_20261208`. (3) A package builder for that stage-1 package. (4) A `--variant` switch in `cyp/scripts/t121_d036_layout.py`, default `bce` with existing behavior unchanged, and a `tobit` variant with run roots `t121_d036_tobit_s{N}_screen_run` and `t121_d036_tobit_s{N}_cells_run` that reads the new stage-1 encoders. (5) New tests for the T121 Tobit model, an end-to-end tiny fit and the layout variant. (6) A local CPU micro-fit with the updated-T121 configuration (BCE versus Tobit time) for the wall-time extrapolation. (7) A package dry run outside the repository under `python -I`.
+- **Package reuse.** The deployed updated-T121 package on CoreHPC (`t121_d036_package_20261208`, hand-patched earlier with `t121_screening_penalty.py`) is reused for the screening and cell phases, after `sha256sum -c` of its `SHA256SUMS.txt` there passes. If that check fails, the run stops and the package is rebuilt.
+- **Timing.** No separate timing job is run. The stage-1 wall time is extrapolated from the local micro-fit and the recorded BCE updated-T121 real stage-1 run (7:05). Caps: 20 minutes per stage-1 task, 30 minutes per screening run, 30 minutes per cell.
+- **Phase discipline.** Each phase (encoders, screening, cells) is launched only after the previous phase is reported and checked; failed cells are adjudicated and not retried blindly.
+
+**Not authorized by this part (a separate explicit decision entry is required for each).**
+
+- any GPU run or Slurm submission for this stage, until the pre-submission checks are reported and a separate go is given;
+- replication of any run;
+- any scoring or tuning on the 736-compound internal test set or the 750-compound challenge set;
+- any change to the design choices already decided for the arm, or to the four arms, evaluation, standing gates, Stage-1 recipe values or not-authorized list of D036.
+
 ## Benchmarking through Slurm batch and one-off D036 stage-1 timing (decided 2026-12-07)
 
 **Status of this part:** Decided, 2026-12-07. The text above this part is unchanged. GO is still pending and an explicit decision entry is required.

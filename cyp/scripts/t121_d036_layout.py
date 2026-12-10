@@ -7,6 +7,11 @@ encoders were produced by the D036 stage-1 jobs 3477817 (updated-T121 architectu
 
 Run roots (CoreHPC): t121_d036_q_s{N}_{screen,cells}_run, N = 1..3.
 
+Variants (--variant, default bce, which is the layout above and unchanged): "tobit" is the deferred
+censored-regression (Tobit) arm on the same package. Its run roots are
+t121_d036_tobit_s{N}_{screen,cells}_run and its stage-1 encoders are read from
+d036_tobit_t121_stage1_20261208/out/t121_s{seed}/ (D036 design choices of 2026-12-08).
+
 Subcommands:
     pins       build d036_pins.json from a local package tree (run by the builder)
     manifests  write the three screening manifests and cell-array environments; evidence is the
@@ -27,6 +32,10 @@ R_PACKAGE = base.R_PACKAGE
 Q_PACKAGE = f"{STAGING}/t121_d036_package_20261208"
 SEEDS = base.SEEDS
 STAGE1_OUT = f"{STAGING}/d036_stage1_20261208/out"
+VARIANTS = {
+    "bce": {"run_prefix": "t121_d036_q_s", "stage1_out": STAGE1_OUT},
+    "tobit": {"run_prefix": "t121_d036_tobit_s", "stage1_out": f"{STAGING}/d036_tobit_t121_stage1_20261208/out"},
+}
 
 Q_EDITED_ROLES = {
     "screen_stage": "cyp/scripts/t121_screen_stage.py",
@@ -52,20 +61,26 @@ def seed_for(replicate):
     return SEEDS[replicate - 1]
 
 
-def run_name(replicate):
-    return f"t121_d036_q_s{replicate}"
+def variant_spec(variant):
+    if variant not in VARIANTS:
+        raise ValueError(f"Unknown layout variant: {variant!r}")
+    return VARIANTS[variant]
 
 
-def screen_run_dir(replicate):
-    return f"{STAGING}/{run_name(replicate)}_screen_run"
+def run_name(replicate, variant="bce"):
+    return f"{variant_spec(variant)['run_prefix']}{replicate}"
 
 
-def cells_run_dir(replicate):
-    return f"{STAGING}/{run_name(replicate)}_cells_run"
+def screen_run_dir(replicate, variant="bce"):
+    return f"{STAGING}/{run_name(replicate, variant)}_screen_run"
 
 
-def encoder_path(replicate):
-    return f"{STAGE1_OUT}/t121_s{seed_for(replicate)}/qhts_encoder.pt"
+def cells_run_dir(replicate, variant="bce"):
+    return f"{STAGING}/{run_name(replicate, variant)}_cells_run"
+
+
+def encoder_path(replicate, variant="bce"):
+    return f"{variant_spec(variant)['stage1_out']}/t121_s{seed_for(replicate)}/qhts_encoder.pt"
 
 
 def build_pins(package_dir, reference_manifest):
@@ -123,7 +138,7 @@ def smoke_evidence(pins, result_sha256):
     }]
 
 
-def screen_manifest(pins, evidence, replicate, encoder_sha256):
+def screen_manifest(pins, evidence, replicate, encoder_sha256, variant="bce"):
     if replicate not in (1, 2, 3):
         raise ValueError("qHTS arm 2 has screening replicates 1 to 3.")
     if not (isinstance(encoder_sha256, str) and HEX64.fullmatch(encoder_sha256)):
@@ -131,26 +146,26 @@ def screen_manifest(pins, evidence, replicate, encoder_sha256):
     if not isinstance(evidence, list) or not evidence:
         raise ValueError("Evidence must be a non-empty list of PASS checks.")
     pinned = json.loads(json.dumps(pins["pinned_files"]))
-    pinned["qhts_encoder"] = {"path": encoder_path(replicate), "sha256": encoder_sha256}
+    pinned["qhts_encoder"] = {"path": encoder_path(replicate, variant), "sha256": encoder_sha256}
     return {
-        "output_dir": screen_run_dir(replicate),
+        "output_dir": screen_run_dir(replicate, variant),
         "training_seed": seed_for(replicate),
         "proposal_path": pins["proposal_path"],
         "pinned_files": pinned,
         "screen_inputs": dict(pins["screen_inputs"]),
-        "qhts_encoder": {"path": encoder_path(replicate), "sha256": encoder_sha256},
+        "qhts_encoder": {"path": encoder_path(replicate, variant), "sha256": encoder_sha256},
         "evidence": evidence,
     }
 
 
-def cell_environment(replicate, pins):
+def cell_environment(replicate, pins, variant="bce"):
     """Variables for t121_cells.slurm, except SCREEN_SELECTION_SHA256 (known only after the screening
     run). The arm-2 cells take the screening checkpoint only; no qHTS argument is passed to them."""
     return {
         "PACKAGE_ROOT": Q_PACKAGE,
         "T121_ENV": base.T121_ENV,
-        "CELL_RUN_ROOT": cells_run_dir(replicate),
-        "SCREEN_SELECTION": f"{screen_run_dir(replicate)}/selected_screen_record.json",
+        "CELL_RUN_ROOT": cells_run_dir(replicate, variant),
+        "SCREEN_SELECTION": f"{screen_run_dir(replicate, variant)}/selected_screen_record.json",
         "EXECUTOR_SOURCE_SHA256": base.EXECUTOR_CELL_FIT_SHA256,
         "DATASET": f"{base.PROJECT_ROOT}/cyp/data/cyp-challenge-TRAIN_inhibition.csv",
         "ORIGINAL_SPLIT": f"{base.PROJECT_ROOT}/cyp/artifacts/cyp_baseline/molecule_split_assignments.csv",
@@ -167,13 +182,13 @@ def shell_exports(environment):
     return "".join(f"export {key}={shlex.quote(value)}\n" for key, value in sorted(environment.items()))
 
 
-def cell_environment_with_selection(replicate, pins, screen_selection_sha256, helpers_sha256):
+def cell_environment_with_selection(replicate, pins, screen_selection_sha256, helpers_sha256, variant="bce"):
     """cell_environment plus the hashes known after the screening run and the two the cell planner
     needs (the proposal and the pinned production helpers)."""
     for name, value in (("screen_selection_sha256", screen_selection_sha256), ("helpers_sha256", helpers_sha256)):
         if not (isinstance(value, str) and HEX64.fullmatch(value)):
             raise ValueError(f"{name} must be a lowercase SHA-256 hex digest.")
-    environment = cell_environment(replicate, pins)
+    environment = cell_environment(replicate, pins, variant)
     environment["SCREEN_SELECTION_SHA256"] = screen_selection_sha256
     environment["PROPOSAL_SHA256"] = pins["pinned_files"]["proposal"]["sha256"]
     environment["HELPERS_SHA256"] = helpers_sha256
@@ -192,11 +207,13 @@ def main(argv=None):
     manifests.add_argument("--smoke-result-sha256", required=True)
     manifests.add_argument("--encoder-sha256", required=True, nargs=3, metavar=("S1", "S2", "S3"))
     manifests.add_argument("--output-dir", required=True, type=Path)
+    manifests.add_argument("--variant", choices=sorted(VARIANTS), default="bce")
     cells = sub.add_parser("cells")
     cells.add_argument("--pins", required=True, type=Path)
     cells.add_argument("--package-dir", required=True, type=Path)
     cells.add_argument("--screen-selection-sha256", required=True, nargs=3, metavar=("S1", "S2", "S3"))
     cells.add_argument("--output-dir", required=True, type=Path)
+    cells.add_argument("--variant", choices=sorted(VARIANTS), default="bce")
     args = parser.parse_args(argv)
 
     if args.command == "cells":
@@ -204,8 +221,8 @@ def main(argv=None):
         helpers = sha256_file(args.package_dir / "executor_source/cyp007_production_helpers.py")
         args.output_dir.mkdir(parents=True)
         for replicate, selection_sha in zip((1, 2, 3), args.screen_selection_sha256):
-            environment = cell_environment_with_selection(replicate, pins_data, selection_sha, helpers)
-            name = run_name(replicate)
+            environment = cell_environment_with_selection(replicate, pins_data, selection_sha, helpers, args.variant)
+            name = run_name(replicate, args.variant)
             write_new_json(args.output_dir / f"cells_env_{name}.json", environment)
             with (args.output_dir / f"cells_env_{name}.sh").open("x") as handle:
                 handle.write(shell_exports(environment))
@@ -219,10 +236,10 @@ def main(argv=None):
     evidence = smoke_evidence(pins_data, args.smoke_result_sha256)
     args.output_dir.mkdir(parents=True)
     for replicate, encoder_sha in zip((1, 2, 3), args.encoder_sha256):
-        name = run_name(replicate)
+        name = run_name(replicate, args.variant)
         write_new_json(args.output_dir / f"screen_manifest_{name}.json",
-                       screen_manifest(pins_data, evidence, replicate, encoder_sha))
-        write_new_json(args.output_dir / f"cells_env_{name}.json", cell_environment(replicate, pins_data))
+                       screen_manifest(pins_data, evidence, replicate, encoder_sha, args.variant))
+        write_new_json(args.output_dir / f"cells_env_{name}.json", cell_environment(replicate, pins_data, args.variant))
         print("wrote", name)
     return 0
 

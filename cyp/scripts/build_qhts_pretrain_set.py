@@ -22,6 +22,14 @@ when a definitive record exists; a compound with both Active and Inactive record
 a conflict and gets no label for that assay. Active compounds also carry pAC50.
 Raw outcome counts are reported so a different label definition can be chosen without
 re-downloading. No curated pIC50 label value is read into any computation.
+
+With --emit-floors the prepared set is written as version v2: every v1 column unchanged and in the
+same order, plus one per-isoform column {iso}_floor_pAC50 for the censored-regression arm (D036
+design choices, 2026-12-08). The floor of an Inactive record is 6 - log10(C_max in uM), C_max the
+highest concentration with a reported "Activity at ..." value; a compound's floor is the lowest
+floor over its Inactive records in that assay (the highest tested concentration). Only compounds
+labeled Inactive carry a floor; a compound with no concentration values gets none (its censored
+term is masked downstream).
 """
 from __future__ import annotations
 
@@ -32,7 +40,9 @@ import gzip
 import hashlib
 import io
 import json
+import math
 import platform
+import re
 import sys
 from pathlib import Path
 
@@ -121,6 +131,32 @@ def aggregate_labels(records):
         return 0, "inactive", None
     return None, "inconclusive_only", None
 
+_CONC_COLUMN = re.compile(r"^Activity at ([0-9.]+)\s*(nM|uM|mM)$")
+_TO_MICROMOLAR = {"nM": 1e-3, "uM": 1.0, "mM": 1e3}
+
+
+def concentration_columns(header):
+    """[(concentration in uM, column name)] for the 'Activity at X unit' columns, ascending."""
+    out = []
+    for name in header:
+        m = _CONC_COLUMN.match(name)
+        if m:
+            out.append((float(m.group(1)) * _TO_MICROMOLAR[m.group(2)], name))
+    return sorted(out)
+
+
+def record_floor_pac50(row, conc_columns):
+    """6 - log10(highest concentration (uM) with a reported value), or None if no value is reported."""
+    reported = [c for c, name in conc_columns if str(row.get(name, "")).strip() != ""]
+    return 6.0 - math.log10(max(reported)) if reported else None
+
+
+def aggregate_floor(records):
+    """records: list of (outcome, floor|None). Lowest floor over Inactive records (the tightest valid
+    upper bound on pAC50), or None when no Inactive record has one."""
+    floors = [f for o, f in records if o == "Inactive" and f is not None]
+    return min(floors) if floors else None
+
 
 def morgan_fp(smiles):
     from rdkit import Chem, DataStructs
@@ -132,6 +168,7 @@ def morgan_fp(smiles):
 
 def build(args):
     from rdkit import DataStructs
+    emit_floors = bool(getattr(args, "emit_floors", False))
     out = Path(args.out_dir)
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"output directory {out} exists and is not empty")
@@ -162,6 +199,7 @@ def build(args):
 
     # ---- qHTS records ----
     file_hashes, raw_counts, per_assay_records = {}, {}, {}
+    conc_cols = {}
     for aid in ASSAYS:
         p = Path(args.raw_dir) / f"aid_{aid}" / f"{aid}.csv.gz"
         file_hashes[str(p)] = sha256_file(p)
@@ -169,6 +207,7 @@ def build(args):
         raw_counts[aid] = {"data_rows": len(rows),
                            "outcomes": dict(collections.Counter(r["PUBCHEM_ACTIVITY_OUTCOME"] for r in rows))}
         per_assay_records[aid] = rows
+        conc_cols[aid] = concentration_columns(rows[0].keys()) if rows else []
 
     compounds = {}   # full_key -> dict
     dropped = []     # (aid, sid, reason, smiles)
@@ -181,10 +220,12 @@ def build(args):
             if k is None:
                 dropped.append((aid, r["PUBCHEM_SID"], "rdkit_parse_failure", smi)); continue
             c = compounds.setdefault(k[0], {"full_key": k[0], "lf_key": k[1], "smiles": set(), "sids": set(),
-                                            "cids": set(), "records": {a: [] for a in ASSAYS}})
+                                            "cids": set(), "records": {a: [] for a in ASSAYS},
+                                            "floors": {a: [] for a in ASSAYS}})
             c["smiles"].add(smi); c["sids"].add(r["PUBCHEM_SID"]); c["cids"].add(r["PUBCHEM_CID"])
             outcome = r["PUBCHEM_ACTIVITY_OUTCOME"]
             c["records"][aid].append((outcome, potency_pac50(aid, r)))
+            c["floors"][aid].append((outcome, record_floor_pac50(r, conc_cols[aid])))
 
     # ---- dedup against protected / development compounds ----
     overlaps, kept = [], []
@@ -205,6 +246,7 @@ def build(args):
 
     # ---- labels, near-neighbor flags ----
     rows_out, label_status = [], {a: collections.Counter() for a in ASSAYS}
+    floor_counts = {a: collections.Counter() for a in ASSAYS}
     for c in kept:
         smi = sorted(c["smiles"])[0]
         row = {"qhts_id": "QHTS-" + block(c["full_key"]) + "-" + c["full_key"][14:], "smiles": smi,
@@ -213,11 +255,16 @@ def build(args):
         for aid, iso in ASSAYS.items():
             recs = c["records"][aid]
             if not recs:
-                row[f"{iso}_outcome"], row[f"{iso}_pAC50"] = "", ""; label_status[aid]["not_tested"] += 1; continue
+                row[f"{iso}_outcome"], row[f"{iso}_pAC50"], row[f"{iso}_floor_pAC50"] = "", "", ""
+                label_status[aid]["not_tested"] += 1; continue
             lab, status, pac = aggregate_labels(recs)
             label_status[aid][status] += 1
             row[f"{iso}_outcome"] = "" if lab is None else lab
             row[f"{iso}_pAC50"] = "" if pac is None else f"{pac:.6f}"
+            floor = aggregate_floor(c["floors"][aid]) if lab == 0 else None
+            row[f"{iso}_floor_pAC50"] = "" if floor is None else f"{floor:.6f}"
+            if lab == 0:
+                floor_counts[aid]["floor" if floor is not None else "no_concentration_values"] += 1
             any_label |= lab is not None
         row["_any_label"] = any_label
         rows_out.append(row)
@@ -242,15 +289,18 @@ def build(args):
     fields = ["qhts_id", "smiles", "inchikey", "n_pubchem_cids"] + \
              [f"{iso}_{k}" for iso in ASSAYS.values() for k in ("outcome", "pAC50")] + \
              ["nn_max_tanimoto", "nn_reference", "nn_reference_set", "nn_flag_ge_0p70", "nn_sets_ge_0p70"]
-    ds = out / "qhts_pretrain_v1.csv"
+    version = "v2" if emit_floors else "v1"
+    if emit_floors:  # v1 columns first and unchanged; the floor columns are appended
+        fields = fields + [f"{iso}_floor_pAC50" for iso in ASSAYS.values()]
+    ds = out / f"qhts_pretrain_{version}.csv"
     with open(ds, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(rows_out)
-    ov = out / "dedup_overlaps_v1.csv"
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore"); w.writeheader(); w.writerows(rows_out)
+    ov = out / f"dedup_overlaps_{version}.csv"
     with open(ov, "w", newline="") as f:
         cols = ["qhts_full_inchikey", "qhts_cids", "qhts_smiles", "matched_sets", "matched_references",
                 "match_basis", "assays_present"]
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(sorted(overlaps, key=lambda o: o["qhts_full_inchikey"]))
-    dr = out / "dropped_records_v1.csv"
+    dr = out / f"dropped_records_{version}.csv"
     with open(dr, "w", newline="") as f:
         w = csv.writer(f); w.writerow(["aid", "sid", "reason", "smiles"]); w.writerows(dropped)
 
@@ -264,7 +314,7 @@ def build(args):
         for s in o["matched_sets"].split(";"):
             overlap_by_set[s] += 1
     report = {
-        "schema": "qhts-pretrain-prep-report-v1",
+        "schema": f"qhts-pretrain-prep-report-{version}",
         "branch_decision": "D036 (Tripwire-CYP-012)",
         "tools": {"python": platform.python_version(), "rdkit": __import__("rdkit").__version__},
         "inputs": {**file_hashes, args.train_csv: sha256_file(args.train_csv),
@@ -285,7 +335,15 @@ def build(args):
         "near_neighbor_flag_tanimoto_ge_0p70_(count_of_final_compounds)": dict(nn_summary),
         "outputs": {str(ds): sha256_file(ds), str(ov): sha256_file(ov), str(dr): sha256_file(dr)},
     }
-    with open(out / "dedup_report_v1.json", "w") as f:
+    if emit_floors:
+        report["floors_per_assay_(inactive_labels_with_floor_or_without_concentration_values)"] = {
+            str(a): dict(v) for a, v in floor_counts.items()}
+        report["floor_value_counts_per_isoform_(pAC50_rounded_3dp)"] = {
+            iso: {f"{v:.3f}": n for v, n in sorted(collections.Counter(
+                round(float(r[f"{iso}_floor_pAC50"]), 3) for r in rows_out
+                if r[f"{iso}_floor_pAC50"] != "").items())}
+            for iso in ASSAYS.values()}
+    with open(out / f"dedup_report_{version}.json", "w") as f:
         json.dump(report, f, indent=1, sort_keys=True)
     print(json.dumps(report, indent=1, sort_keys=True))
     # Final guards: no kept compound shares a connectivity block with any reference compound.
@@ -302,6 +360,8 @@ def main(argv=None):
     p.add_argument("--blind-csv", required=True)
     p.add_argument("--split-csv", required=True)
     p.add_argument("--out-dir", required=True)
+    p.add_argument("--emit-floors", action="store_true",
+                   help="write version v2: v1 columns unchanged plus per-isoform floor_pAC50 columns")
     build(p.parse_args(argv))
 
 

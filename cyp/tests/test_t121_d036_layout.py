@@ -65,3 +65,38 @@ def test_cell_environment_with_selection_requires_hex_and_exports_cleanly():
         layout.cell_environment_with_selection(1, pins, "C" * 64, "d" * 64)
     text = layout.shell_exports(env)
     assert "export CELL_RUN_ROOT=" in text and text.count("\n") == len(env)
+
+
+def test_default_variant_is_the_unchanged_bce_layout():
+    """Risk: the --variant switch silently moving the arm-2 (BCE) run roots or encoder paths."""
+    assert layout.run_name(1) == "t121_d036_q_s1"
+    assert layout.screen_run_dir(2) == f"{layout.STAGING}/t121_d036_q_s2_screen_run"
+    assert layout.encoder_path(3) == f"{layout.STAGE1_OUT}/t121_s{layout.SEEDS[2]}/qhts_encoder.pt"
+    pins = fake_pins()
+    assert layout.screen_manifest(pins, layout.smoke_evidence(pins, H), 1, "b" * 64) == \
+        layout.screen_manifest(pins, layout.smoke_evidence(pins, H), 1, "b" * 64, "bce")
+
+
+def test_tobit_variant_uses_its_own_run_roots_and_encoders_and_passes_the_launcher_rules():
+    """Risk: Tobit screening or cells writing into the arm-2 run roots, or reading the BCE encoders."""
+    pins = fake_pins()
+    ev = layout.smoke_evidence(pins, H)
+    for replicate in (1, 2, 3):
+        m = layout.screen_manifest(pins, ev, replicate, "b" * 64, "tobit")
+        seed = layout.SEEDS[replicate - 1]
+        assert m["output_dir"] == f"{layout.STAGING}/t121_d036_tobit_s{replicate}_screen_run"
+        assert m["qhts_encoder"]["path"] == (
+            f"{layout.STAGING}/d036_tobit_t121_stage1_20261208/out/t121_s{seed}/qhts_encoder.pt")
+        assert m["pinned_files"]["qhts_encoder"] == {"path": m["qhts_encoder"]["path"], "sha256": "b" * 64}
+        assert "d036_stage1_20261208" not in json.dumps(m)  # no path into the BCE stage-1 output
+        launcher.validate_manifest(m)
+    env = layout.cell_environment(2, pins, "tobit")
+    assert env["CELL_RUN_ROOT"].endswith("t121_d036_tobit_s2_cells_run")
+    assert env["SCREEN_SELECTION"].endswith("t121_d036_tobit_s2_screen_run/selected_screen_record.json")
+    env = layout.cell_environment_with_selection(3, pins, "c" * 64, "d" * 64, "tobit")
+    assert env["CELL_RUN_ROOT"].endswith("t121_d036_tobit_s3_cells_run") and env["SCREEN_SELECTION_SHA256"] == "c" * 64
+
+
+def test_unknown_variant_refused():
+    with pytest.raises(ValueError):
+        layout.run_name(1, "nope")
