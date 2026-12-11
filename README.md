@@ -1,6 +1,6 @@
 # Tripwire
 
-Two-arm drug-drug interaction (DDI) liability characterization module covering CYP inhibition and PXR induction. Built for the OpenADMET blind challenges and Stanford CS230.
+Two-arm drug-drug interaction (DDI) prediction system covering CYP inhibition and PXR induction. Built for the OpenADMET blind challenges and Stanford CS230.
 
 A compound that induces PXR can increase clearance of co-administered drugs; one that inhibits CYPs can decrease it. Both can contribute to DDI liability. Tripwire characterizes both arms so a candidate's DDI profile can be assessed before it becomes a clinical surprise.
 
