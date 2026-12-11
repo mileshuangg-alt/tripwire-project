@@ -61,7 +61,7 @@ Useful checks and options:
 
 ## What the GUI shows
 
-Choosing two drugs from the cabinet opens a panel for each. Each panel has one flag: what that drug does to the other drug's exposure, with the strength (Strongly, Moderately or Weakly) and the mechanism. Rifampin as the other drug reads "no meaningful effect", because rifampin is cleared by deacetylation, not CYP3A4. Below the flag, a clickable detail tab shows the numbers behind it: the five potency predictions, 3A4 and 2D6 TDI probability, PXR pEC50 and Emax, unbound Cmax, the induction response and score for every drug (with the strong edge), the exposure multiple, and the head table.
+Choosing two drugs from the cabinet opens a panel for each, with one composite verdict line in the center header. That line is the only place the victim-side reading appears, and it follows the two perpetrator directions: the same direction on both drugs gives one combined verdict ("Mutual CYP3A4 inhibition: each drug raises the other's exposure."), opposing directions give a two-clause verdict, one active direction gives a one-way verdict, and no direction reads "NO INTERACTION PREDICTED". Each panel has one flag: what that drug does to the other drug's exposure, with the strength (Strongly, Moderately or Weakly) and the mechanism. Rifampin as the other drug reads "no meaningful effect", because rifampin is cleared by deacetylation, not CYP3A4. Below the flag, a clickable detail tab shows the numbers behind it: the five potency predictions, 3A4 and 2D6 TDI probability, PXR pEC50 and Emax, unbound Cmax, the induction response and score for every drug (with the strong edge), the exposure multiple, and the head table.
 
 ### Where the data comes from
 
@@ -97,7 +97,7 @@ Known limitation: inhibition flags run at a fixed concentration with fm=1 and un
 
 Direct-inhibition pIC50 regression across CYP3A4, CYP2C9, CYP2D6 and CYP1A2 on the OpenADMET CYP data (4,905 training compounds, sparse across isoforms). Primary metric: **MA-ST-RAE**, the macro-averaged soft-threshold relative absolute error. Lower is better.
 
-The official OpenADMET CYP blind-challenge deadline passed without a submission. Predictions from the frozen T121 ensemble for the 750-compound blind set were generated and frozen before the labels were released. At the last record, the labels were unreleased and no blind scoring had occurred.
+The official OpenADMET CYP blind-challenge deadline passed without a submission. Predictions from the frozen T121 ensemble for the 750-compound blind set were generated and frozen before OpenADMET released the test labels on 2026-11-04. The released labels are preserved in the repository. Any evaluation against them is a post-deadline blind evaluation, not an official challenge result, and no challenge score is reported here.
 
 Macro ST-RAE:
 

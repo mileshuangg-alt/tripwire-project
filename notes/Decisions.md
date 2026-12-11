@@ -7458,3 +7458,42 @@ Context: D040, D047, D049 and `notes/Tripwire_CYP_013.md`.
 
 The tier boundaries are held as named frozen constants and are changed only by a new decision record.
 
+---
+
+# D051 — GUI Composite Verdict Line Restored in the Center Header of Every Pair View (GUI backend and results screen only)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved for the GUI backend and results screen only.
+
+## Decision and scope
+
+Context: D042, D043, D045, D050 and `notes/Tripwire_CYP_013.md`.
+
+1. **Composite line.** A composite verdict line is shown in the center header of every pair view. Under the frozen design, victim-direction information appears exactly once, as this line; the per-drug flags remain perpetrator-direction only.
+2. **Relation to the earlier removal.** This reverses the removal of the center verdict box made earlier on 2026-12-11 for reasons of clutter. The element removed then was a different, larger box. The pair title line is unchanged.
+3. **Driver.** The line is driven by the two perpetrator directions (raises, lowers, both, none). A direction of none, including any victim not cleared by CYP3A4 (rifampin), is not a direction.
+4. **Wording rules.**
+   - The same direction on both drugs gives one combined verdict, for example "Mutual CYP3A4 inhibition: each drug raises the other's exposure." and "Mutual PXR induction: each drug lowers the other's exposure."
+   - Opposing or mixed directions give a two-clause verdict naming each drug, for example "Itraconazole raises Carbamazepine's exposure by CYP3A4 inhibition; Carbamazepine lowers Itraconazole's exposure by PXR induction."
+   - Exactly one active direction gives a one-way verdict, for example "One-way PXR induction: Rifampin lowers Itraconazole's exposure."
+   - No direction gives "NO INTERACTION PREDICTED".
+5. **Wording provenance.** The one-way wording and the PXR induction mutual wording follow the stated pattern and are not otherwise specified.
+6. **Implementation.** `verdict.composite_line` and a `composite` field on `pair_verdict` in `gui_backend/verdict.py` (the older `text` field is unchanged and not displayed); the element `pairComposite` in the `liverTop` header of `gui/index.html`, filled by `renderComposite` when the pair loads; `README.md` updated.
+7. **Tests.** gui_backend suite: 91 passed, including `test_composite_line_follows_the_two_perpetrator_directions`, `test_every_pair_view_gets_a_composite_line_and_victim_direction_appears_once`, and `test_pair_screen_renders_the_composite_line_in_the_centre_header` (runs the page's own `renderComposite` on real pair verdicts under node). Browser check in mock mode (itraconazole with carbamazepine): the line renders in the center header.
+
+## Not authorized
+
+- changing any flag sentence structure, tier or cutoff;
+- any change to PXR-005 models, checkpoints or outputs;
+- any claim of clinical validation.
+
+## Governing principle
+
+Victim-direction information is shown once per pair view, as the composite line, and is derived only from the two perpetrator directions.
+
+## Dated note (2026-12-11), not an edit to any earlier entry
+
+1. **README wording on CYP blind-set labels.** The `README.md` sentence about the CYP blind-set labels was reworded on 2026-12-11 because it described the labels as unreleased. The records show that OpenADMET released the test labels on 2026-11-04 (D039 fact paragraph) and that the unblinded release is preserved at `cyp/data/openadmet_unblinded_release_2026-11-06/`. The README now states that no challenge score is reported.
+2. **Unresolved conflict between records (not resolved here).** D039 states that the inhibition and PXR labels were used in earlier one-shot scoring, as recorded. The D007 closure text and `notes/Tripwire_CYP_003.md` line 492 state that the frozen 750-compound prediction artifact has not been scored. No scoring result for the 750-compound direct-inhibition predictions was found in the notes. Both statements are preserved and the conflict remains unresolved.
+

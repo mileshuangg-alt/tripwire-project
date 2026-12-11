@@ -269,8 +269,63 @@ def test_inhibition_flags_use_the_two_sentence_form_and_always_name_the_perpetra
                 assert "the inhibitor" not in body and "the inducer" not in body, body
 
 
-def test_centre_verdict_box_is_gone():
+def test_old_centre_verdict_box_is_gone():
     assert "pairLine" not in INDEX and "renderPairLine" not in INDEX
+
+
+# ------------------------------------------------------------------------------ composite verdict line (centre header)
+COMPOSITE_CASES = {
+    ("itraconazole", "ritonavir"): "Mutual CYP3A4 inhibition: each drug raises the other's exposure.",
+    ("paroxetine", "verapamil"): "Mutual CYP3A4 inhibition: each drug raises the other's exposure.",
+    ("carbamazepine", "phenytoin"): "Mutual PXR induction: each drug lowers the other's exposure.",
+    ("itraconazole", "carbamazepine"): "Itraconazole raises Carbamazepine's exposure by CYP3A4 inhibition; "
+                                       "Carbamazepine lowers Itraconazole's exposure by PXR induction.",
+    ("itraconazole", "rifampin"): "One-way PXR induction: Rifampin lowers Itraconazole's exposure.",
+    ("levetiracetam", "pregabalin"): "NO INTERACTION PREDICTED",
+}
+
+
+@pytest.mark.parametrize("pair,line", list(COMPOSITE_CASES.items()))
+def test_composite_line_follows_the_two_perpetrator_directions(pair, line):
+    a, b = pair
+    assert V.pair_verdict(ALL, a, b)["composite"] == line
+    flip = V.pair_verdict(ALL, b, a)["composite"]                                      # drug order does not matter, except clause order
+    assert sorted(c.rstrip(".") for c in flip.split("; ")) == sorted(c.rstrip(".") for c in line.split("; "))
+
+
+def test_every_pair_view_gets_a_composite_line_and_victim_direction_appears_once():
+    names = sorted(ALL["drugs"])
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            p = V.pair_verdict(ALL, a, b)
+            assert p["composite"], (a, b)
+            for e in p["flags"].values():                                              # the perpetrator flags never restate the victim side
+                assert "Mutual" not in e["body"] and "One-way" not in e["body"], (a, b)
+
+
+def test_pair_screen_renders_the_composite_line_in_the_centre_header():
+    """Runs the page's own renderComposite on the real pair verdicts and checks the centre-header element it fills."""
+    import json
+    import re
+    import shutil
+    import subprocess
+    assert 'id="pairComposite"' in INDEX and re.search(r'<div id="liverTop">.*?id="liverTitle".*?id="pairComposite".*?</div>', INDEX, re.S)
+    assert INDEX.count("renderComposite()") >= 3                                       # cleared on entry, filled when the pair loads
+    fn = re.search(r"function renderComposite\(\) \{.*?\n\}\n", INDEX, re.S).group(0)
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed; the static checks above still ran")
+    for (a, b), line in COMPOSITE_CASES.items():
+        pair = V.pair_verdict(ALL, a, b)
+        js = ("const els = {pairComposite: {textContent: '', cls: new Set(), classList: {toggle(c, on) { on ? els.pairComposite.cls.add(c) : "
+              "els.pairComposite.cls.delete(c); }}}}; const $ = (id) => els[id]; const S = {pair: " + json.dumps(pair) + "};\n" + fn +
+              "\nrenderComposite(); console.log(JSON.stringify({text: els.pairComposite.textContent, on: els.pairComposite.cls.has('on')}));")
+        out = json.loads(subprocess.run([node, "-e", js], capture_output=True, text=True, check=True).stdout)
+        assert out == {"text": line, "on": True}, (a, b, out)
+    js = ("const els = {pairComposite: {textContent: 'stale', cls: new Set(['on']), classList: {toggle(c, on) { on ? els.pairComposite.cls.add(c) : "
+          "els.pairComposite.cls.delete(c); }}}}; const $ = (id) => els[id]; const S = {pair: null};\n" + fn +
+          "\nrenderComposite(); console.log(JSON.stringify({text: els.pairComposite.textContent, on: els.pairComposite.cls.has('on')}));")
+    assert json.loads(subprocess.run([node, "-e", js], capture_output=True, text=True, check=True).stdout) == {"text": "", "on": False}
 
 
 # ------------------------------------------------------------------------------ route 2 score and the strong-edge rule (D044, D045)

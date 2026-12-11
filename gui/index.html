@@ -185,6 +185,9 @@
   #liverTop .btn { pointer-events: auto; padding: 5px 12px; font-size: 14px; background: var(--cream); color: var(--ink); border-color: var(--ink); }
   #liverTitle { background: rgba(244, 231, 200, 0.94); color: var(--ink); border: 3px solid var(--ink); padding: 4px 8px; font-weight: bold;
     font-size: calc(var(--u) * 1.5); text-align: center; }
+  #pairComposite { background: rgba(244, 231, 200, 0.94); color: var(--ink); border: 3px solid var(--ink); padding: 4px 8px; font-size: calc(var(--u) * 1.2);
+    text-align: center; display: none; }
+  #pairComposite.on { display: block; }
   @media (prefers-reduced-motion: reduce) { .dock { animation: none; } }
 </style>
 </head>
@@ -210,7 +213,7 @@
   <div id="liverUI">
     <aside id="dockA" class="dock a" role="region" aria-label="Predictions for the first drug"></aside>
     <aside id="dockB" class="dock b" role="region" aria-label="Predictions for the second drug"></aside>
-    <div id="liverTop"><button id="backBody" class="btn ghost" type="button">Back to body</button><span id="liverTitle"></span></div>
+    <div id="liverTop"><button id="backBody" class="btn ghost" type="button">Back to body</button><span id="liverTitle"></span><span id="pairComposite"></span></div>
   </div>
 </main>
 
@@ -591,12 +594,17 @@ function renderDocks() {
   const [a, b] = S.lastData.drugs;
   [["dockA", a, 0], ["dockB", b, 1]].forEach(([id, d, i]) => { const dock = $(id), top = dock.scrollTop; dock.replaceChildren(drugPanel(d, i)); dock.scrollTop = top; });
 }
+// The one place the victim-side reading of the pair appears: the composite verdict line in the centre header.
+function renderComposite() {
+  const el = $("pairComposite"), line = S.pair && S.pair.composite;
+  el.textContent = line || ""; el.classList.toggle("on", !!line);
+}
 function enterLiver() {
   if (S.phase !== "ready" || !S.lastData) return;
   const data = S.lastData, [a, b] = data.drugs;
-  S.pair = null; renderDocks();
+  S.pair = null; renderComposite(); renderDocks();
   fetch(API + "/api/pair_verdict?drug_a=" + encodeURIComponent(a.name) + "&drug_b=" + encodeURIComponent(b.name))
-    .then((r) => r.ok ? r.json() : null).then((j) => { if (j && S.lastData === data) { S.pair = j; renderDocks(); } }).catch(() => {});
+    .then((r) => r.ok ? r.json() : null).then((j) => { if (j && S.lastData === data) { S.pair = j; renderComposite(); renderDocks(); } }).catch(() => {});
   $("liverTitle").textContent = a.display_name + " and " + b.display_name + ": model predictions";
   setPhase(REDUCED ? "liver" : "zoomin");
   say("Viewing the model predictions. Press Esc or Back to body to return.");

@@ -319,22 +319,45 @@ def _victim_phrase(e):
     return f"{Vp} exposure {word} by {P} ({tag})"
 
 
+def composite_line(a: str, b: str, flags: dict) -> str:
+    """The one place the victim-side reading of the pair appears (the centre header), driven by the two perpetrator directions.
+
+    Same direction on both drugs -> one combined verdict; opposing (or mixed) directions -> a two-clause verdict; one direction
+    only -> a one-way verdict. A direction of "none" (no signal, or a victim not cleared by CYP3A4) is not a direction."""
+    verb = {"raises": "raises", "lowers": "lowers", "both": "raises and lowers"}
+    mech = {"raises": "CYP3A4 inhibition", "lowers": "PXR induction", "both": "CYP3A4 inhibition and PXR induction"}
+    active = [(p, flags[p]) for p in (a, b) if flags[p]["direction"] != "none"]
+    if len(active) == 2 and active[0][1]["direction"] == active[1][1]["direction"] != "both":
+        d = active[0][1]["direction"]
+        return f"Mutual {mech[d]}: each drug {verb[d]} the other's exposure."
+    clauses = []
+    for p, e in active:
+        v = e["victim"]
+        clauses.append(f"{_name(p)} {verb[e['direction']]} {_poss(v)} exposure by {mech[e['direction']]}"
+                       + (" (not netted)" if e["direction"] == "both" else ""))
+    if len(active) == 2:
+        return "; ".join(clauses) + "."
+    p, e = active[0]
+    return f"One-way {mech[e['direction']]}: {_name(p)} {verb[e['direction']]} {_poss(e['victim'])} exposure."
+
+
 def pair_verdict(verdicts: dict, a: str, b: str, fm_table: dict = None, conc_uM=None) -> dict:
-    """One flag per drug (that drug acting on the other) and one centre line with the victim-side summary."""
+    """One flag per drug (that drug acting on the other) and one composite line for the centre header."""
     fm_table = config.FM_CYP3A4 if fm_table is None else fm_table
     conc = REFERENCE_CONC_UM if conc_uM is None else conc_uM
     drugs = {a: verdicts["drugs"][a], b: verdicts["drugs"][b]}
     if any(v["verdict"] == "UNAVAILABLE" for v in drugs.values()):
-        return {"drugs": [a, b], "state": "unavailable", "directional": [], "flags": {},
-                "text": "A required value is missing for one of the drugs, so no pair verdict is shown."}
+        msg = "A required value is missing for one of the drugs, so no pair verdict is shown."
+        return {"drugs": [a, b], "state": "unavailable", "directional": [], "flags": {}, "text": msg, "composite": msg}
     flags = {}
     for perp, victim in ((a, b), (b, a)):
         entry = fm_table.get(victim) or {}
         flags[perp] = _perpetrator_effect(drugs[perp], victim, entry.get("fm"), conc, entry)
     directional = [e for e in flags.values() if e["direction"] != "none"]
     if not directional:
-        return {"drugs": [a, b], "state": "none", "directional": [], "flags": flags, "text": NO_INTERACTION_TEXT}
+        return {"drugs": [a, b], "state": "none", "directional": [], "flags": flags, "text": NO_INTERACTION_TEXT,
+                "composite": NO_INTERACTION_TEXT}
     phrases = [_victim_phrase(e) for e in directional]
     text = "; ".join(phrases) + "."
     return {"drugs": [a, b], "state": "both" if len(directional) == 2 else "one", "directional": directional,
-            "flags": flags, "text": text[0].upper() + text[1:]}
+            "flags": flags, "text": text[0].upper() + text[1:], "composite": composite_line(a, b, flags)}
