@@ -123,7 +123,7 @@ def test_pair_both_signalling_gives_two_directional_verdicts_and_unfrozen_fm_is_
         {("itraconazole", "ritonavir"), ("ritonavir", "itraconazole")}
     inh = next(e for e in p["directional"] if e["perpetrator"] == "itraconazole")
     assert inh["number"]["text"].startswith("by at most ") and "fm is not frozen" in inh["note"]      # upper bound, flagged
-    assert inh["body"].startswith("Moderately raises Ritonavir's exposure by inhibiting CYP3A4-mediated metabolism. ")
+    assert inh["body"].startswith("Moderately raises Ritonavir's exposure by inhibiting CYP3A4-mediated metabolism, by at most 2.18x. ")
 
 
 def test_pair_multiple_uses_the_victims_frozen_fm():
@@ -197,7 +197,7 @@ def test_each_panel_gets_one_flag_naming_the_counterpart_with_direction_and_numb
     p = V.pair_verdict(ALL, "itraconazole", "carbamazepine")
     assert set(p["flags"]) == {"itraconazole", "carbamazepine"}
     a = p["flags"]["itraconazole"]
-    assert a["direction"] == "raises" and a["body"].startswith("Moderately raises Carbamazepine's exposure by inhibiting CYP3A4-mediated metabolism. ")
+    assert a["direction"] == "raises" and a["body"].startswith("Moderately raises Carbamazepine's exposure by inhibiting CYP3A4-mediated metabolism, by at most 2.18x. ")
     p = V.pair_verdict(ALL, "itraconazole", "rifampin")
     b = p["flags"]["rifampin"]
     assert b["direction"] == "lowers" and b["body"].startswith("Strongly lowers Itraconazole's exposure by activating PXR and upregulating CYP3A4 expression. ")
@@ -216,7 +216,7 @@ def test_flags_carry_perpetrator_direction_only_with_no_victim_side_phrasing():
 def test_frozen_fm_gives_an_exact_number_and_tdi_and_clean_flags_read_correctly():
     p = V.pair_verdict(ALL, "itraconazole", "levetiracetam", fm_table={"levetiracetam": {"fm": 0.9}})
     f = p["flags"]["itraconazole"]
-    assert f["body"].startswith("Weakly raises Levetiracetam's exposure by inhibiting CYP3A4-mediated metabolism. ")
+    assert f["body"].startswith("Weakly raises Levetiracetam's exposure by inhibiting CYP3A4-mediated metabolism, by at most 2.18x. ")
     t = V.pair_verdict(ALL, "verapamil", "levetiracetam")
     assert t["flags"]["verapamil"]["body"].startswith("Strongly raises Levetiracetam's exposure by irreversibly inactivating CYP3A4. ")
     assert t["flags"]["levetiracetam"]["body"].startswith("No meaningful effect on verapamil expected")
@@ -243,7 +243,7 @@ def test_static_equation_number_is_labelled_as_a_model_bound_in_the_detail():
 def test_every_signalling_flag_follows_the_sentence_structure_with_no_numbers_or_scale_language():
     import itertools
     import re
-    pat = re.compile(r"^(Strongly|Moderately|Weakly) (raises|lowers) [A-Z][a-z]+'s exposure by [^.]+\. [^.]+\.$")
+    pat = re.compile(r"^(Strongly|Moderately|Weakly) (raises|lowers) [A-Z][a-z]+'s exposure by [^.]+(?:, by at most \d+\.\d+x)?\. [^.]+\.$")
     seen = 0
     for a, b in itertools.permutations(PANEL, 2):
         for e in V.pair_verdict(ALL, a, b)["flags"].values():
@@ -251,13 +251,13 @@ def test_every_signalling_flag_follows_the_sentence_structure_with_no_numbers_or
                 continue
             seen += 1
             assert pat.match(e["body"]) or e["direction"] == "both", e["body"]
-            assert not re.search(r"\d|%|reference|rifampin itself|demo|upper bound", e["body"].lower().replace("cyp3a4", "")), e["body"]
+            assert not re.search(r"\d|%|reference|rifampin itself|demo|upper bound", re.sub(r"by at most \d+\.\d+x", "", e["body"].lower().replace("cyp3a4", ""))), e["body"]
     assert seen > 50
 
 
 def test_inhibition_flags_use_the_two_sentence_form_and_always_name_the_perpetrator():
     p = V.pair_verdict(ALL, "itraconazole", "carbamazepine")
-    assert p["flags"]["itraconazole"]["body"] == ("Moderately raises Carbamazepine's exposure by inhibiting CYP3A4-mediated metabolism. "
+    assert p["flags"]["itraconazole"]["body"] == ("Moderately raises Carbamazepine's exposure by inhibiting CYP3A4-mediated metabolism, by at most 2.18x. "
         "The effect scales with Itraconazole concentration and reverses as Itraconazole clears.")
     q = V.pair_verdict(ALL, "rifampin", "carbamazepine")["flags"]["rifampin"]["body"]
     assert q.startswith("Strongly lowers Carbamazepine's exposure by activating PXR and upregulating CYP3A4 expression. ")
@@ -400,3 +400,29 @@ def test_only_scores_at_or_above_the_edge_get_a_strong_flag_and_nothing_else():
 def test_scores_and_edge_are_visible_in_the_detail_tab():
     for text in ("Induction score", "strong edge", "Unbound Cmax", "d.induction_strong_edge", "d.unbound_cmax_uM"):
         assert text in INDEX, text
+
+
+def test_inhibition_flags_fold_the_worst_case_exposure_bound_into_the_flag_sentence():
+    import re
+    p = V.pair_verdict(ALL, "itraconazole", "carbamazepine")
+    f = p["flags"]["itraconazole"]
+    d = ALL["drugs"]["itraconazole"]["details"]
+    b = f["exposure_bound"]
+    assert b["value"] == pytest.approx(1.0 + V.REFERENCE_CONC_UM / d["cyp3a4_ki_uM"])
+    assert b["value"] == pytest.approx(d["exposure_multiple_reference_substrate"])          # fm = 1 multiple equals 1 + [I]/Ki
+    assert b["text"] == f"by at most {V._fmt_multiple(b['value'])}"
+    assert f["body"].startswith(f"Moderately raises Carbamazepine's exposure by inhibiting CYP3A4-mediated metabolism, {b['text']}. ")
+    # fires only with an inhibition flag: induction-only, TDI, no-effect and non-CYP3A4 victims carry none
+    assert V.pair_verdict(ALL, "rifampin", "carbamazepine")["flags"]["rifampin"]["exposure_bound"] is None
+    for a in PANEL:
+        for c in PANEL:
+            if a != c:
+                e = V.pair_verdict(ALL, a, c)["flags"][a]
+                assert (e["exposure_bound"] is not None) == (ALL["drugs"][a]["signals"]["inhibition"] is True and e["direction"] in ("raises", "both") and e["body"].find("irreversibly") < 0), (a, c)
+
+
+def test_exposure_bound_is_only_in_the_flag_sentence_not_a_separate_line_or_the_detail_tab():
+    fb = INDEX[INDEX.index("function flagBlock"):INDEX.index("function headDetail")]
+    assert "exposure_bound" not in fb
+    hd = INDEX[INDEX.index("function headDetail"):INDEX.index("function drugPanel")]
+    assert "exposure_bound" not in hd

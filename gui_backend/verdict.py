@@ -257,12 +257,25 @@ def _trail_mixed(P):
             "so the net effect shifts with the duration of dosing.")
 
 
+def exposure_bound(perp, victim, conc_uM):
+    """Worst-case bound for a reversible CYP3A4 inhibition flag: X = 1 + [I]/Ki at the declared concentration, Ki = IC50/2 (shown Ki)."""
+    ki = perp["details"]["cyp3a4_ki_uM"]
+    x = 1.0 + conc_uM / ki
+    return {"value": x, "conc_uM": conc_uM, "ki_uM": ki, "text": f"by at most {_fmt_multiple(x)}"}
+
+
+def _bound_clause(out):
+    """", by at most Xx" folded into the inhibition flag sentence (worst case at the declared concentration), or nothing."""
+    b = out["exposure_bound"]
+    return f", {b['text']}" if b else ""
+
+
 def _perpetrator_effect(perp, victim, victim_fm, conc_uM, victim_entry=None):
     """What the perpetrator does to this victim (perpetrator direction only): badge, one sentence naming both drugs, number."""
     d = perp["details"]
     P, V, Vp = _name(perp["name"]), _name(victim), _poss(victim)
     out = {"perpetrator": perp["name"], "victim": victim, "mechanism": perp["mechanism"], "perpetrator_badge": perp["badge"],
-           "victim_fm": victim_fm, "direction": None, "note": None}
+           "victim_fm": victim_fm, "direction": None, "note": None, "exposure_bound": None}
     if victim_entry and victim_entry.get("cyp3a4_cleared") is False:
         # every effect modelled here acts through CYP3A4; a victim cleared elsewhere is not affected by it (no number is shown)
         return {**out, "direction": "none", "badge": "NO MEANINGFUL DDI", "number": None,
@@ -289,16 +302,18 @@ def _perpetrator_effect(perp, victim, victim_fm, conc_uM, victim_entry=None):
         pct = f"{rel * 100:.0f}% of the reference induction response (rifampin itself)" if perp["name"] == ref \
             else f"{rel * 100:.0f}% of {ref}'s induction response"
         ind = {"badge": perp["induction_tier"], "value": rel, "text": pct}
+    if inh:
+        out["exposure_bound"] = exposure_bound(perp, victim, conc_uM)
     if inh and ind:
         return {**out, "direction": "both", "badge": max(inh["badge"], ind["badge"], key=SEVERITY.get),
                 "number": {"label": "exposure multiple (inhibition only)", "text": inh["text"], "value": inh["value"]},
-                "body": f"{_degree(max(inh['badge'], ind['badge'], key=SEVERITY.get))} raises {Vp} exposure by {MECH_INHIBITION} "
-                        f"and also lowers it by {MECH_INDUCTION}. {_trail_mixed(P)}",
+                "body": f"{_degree(max(inh['badge'], ind['badge'], key=SEVERITY.get))} raises {Vp} exposure by {MECH_INHIBITION}"
+                        f"{_bound_clause(out)} and also lowers it by {MECH_INDUCTION}. {_trail_mixed(P)}",
                 "note": "Induction is reported as a relative score and not netted into the multiple."}
     if inh:
         return {**out, "direction": "raises", "badge": inh["badge"],
                 "number": {"label": "exposure multiple", "text": inh["text"], "value": inh["value"]},
-                "body": f"{_degree(inh['badge'])} raises {Vp} exposure by {MECH_INHIBITION}. {_trail_inhibition(P)}",
+                "body": f"{_degree(inh['badge'])} raises {Vp} exposure by {MECH_INHIBITION}{_bound_clause(out)}. {_trail_inhibition(P)}",
                 "note": None if not inh["bound"] else "The victim's CYP3A4 fm is not frozen yet, so the exposure multiple is an upper bound."}
     if ind:
         return {**out, "direction": "lowers", "badge": ind["badge"],
