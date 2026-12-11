@@ -1,0 +1,49 @@
+{
+  "accelerator": "cpu",
+  "epochs_timed_per_stage": 3,
+  "extrapolation": {
+    "assumptions": "3 seeds, 100 epochs for select and for final, 120 s fixed overhead per job",
+    "fits_per_job": false,
+    "per_seed_job_with_safety_h": 4.9681257570084805,
+    "per_seed_job_worst_case_h": 1.6560419190028268,
+    "requested_wall_hours_per_job": 2.0,
+    "total_with_safety_h": 14.904377271025442,
+    "total_worst_case_h": 4.9681257570084805
+  },
+  "extrapolation_using_max_epoch": {
+    "assumptions": "3 seeds, 100 epochs for select and for final, 120 s fixed overhead per job",
+    "fits_per_job": false,
+    "per_seed_job_with_safety_h": 5.158042996495109,
+    "per_seed_job_worst_case_h": 1.7193476654983695,
+    "requested_wall_hours_per_job": 2.0,
+    "total_with_safety_h": 15.474128989485326,
+    "total_worst_case_h": 5.158042996495109
+  },
+  "final": {
+    "epoch_seconds": [
+      31.94119362498168,
+      31.788513584062457,
+      31.095720750046894
+    ],
+    "max_epoch_s": 31.94119362498168,
+    "median_epoch_s": 31.788513584062457,
+    "n_train": 4139
+  },
+  "host": "Miless-MacBook-Pro-10.local",
+  "n_cores": 6,
+  "select": {
+    "epoch_seconds": [
+      28.755322332959622,
+      26.62899550003931,
+      23.945918416953646
+    ],
+    "max_epoch_s": 28.755322332959622,
+    "median_epoch_s": 26.62899550003931,
+    "n_train": 2897
+  },
+  "versions": {
+    "chemprop": "2.3.1",
+    "python": "3.12.14",
+    "torch": "2.14.1"
+  }
+}

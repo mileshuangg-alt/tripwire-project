@@ -1,0 +1,27 @@
+{
+  "accelerator": "gpu",
+  "config_sha256": "9e008470e359bd79317e76c2e8d8b3c14059072702017b65db4e3698fcb93ee9",
+  "decision": "D037",
+  "host": "ggpu1-08",
+  "mode": "select",
+  "n_train": 2897,
+  "n_validation": 621,
+  "scaler_mean": [
+    4.327605645225019,
+    2.593830593343333
+  ],
+  "scaler_scale": [
+    1.1150143386833142,
+    0.6290868318562703
+  ],
+  "seed": 20261211,
+  "session": "Tripwire-PXR-005",
+  "start_utc": "2026-12-10T23:32:02.162728+00:00",
+  "test_or_holdout_labels_used": false,
+  "versions": {
+    "chemprop": "2.3.1",
+    "python": "3.12.14",
+    "torch": "2.14.1+cu126"
+  },
+  "weights_sha256": "c376624d3407204e780a0ed13a9ac097cc9bb1c13ef89cdbc633c1715c183651"
+}

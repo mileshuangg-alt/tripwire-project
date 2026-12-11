@@ -1,0 +1,35 @@
+{
+  "session": "Tripwire-PXR-005",
+  "decision": "D037",
+  "note": "Frozen constants for the PXR pEC50 + Emax two-head arm. Basis: PXR-004 direct arm (D020) executed precedent; no value here was tuned on any labels.",
+  "targets": {"primary": "pEC50", "second": "Emax_log2FC", "second_source_column": "Emax_estimate (log2FC vs. baseline)"},
+  "seeds": [20261210, 20261211, 20261212],
+  "training": {
+    "batch_size": 64,
+    "max_epochs": 100,
+    "patience": 20,
+    "min_delta": 0.0,
+    "lr": {"initial": 0.0001, "max": 0.001, "final": 0.0001, "warmup_epochs": 2},
+    "ffn": {"hidden": 300, "layers": 1, "dropout": 0.0},
+    "selection_monitor": "val_macro_nmae",
+    "selection_monitor_definition": "mean over the two heads of validation MAE (original units) divided by that head's training-set standard deviation"
+  },
+  "inputs": {
+    "release_dir": "pxr/data/openadmet_pxr_release_2026-11-15",
+    "train_file": "pxr-challenge_TRAIN.csv",
+    "train_sha256": "fdc2252bb5763ab5742e78cb1ba692bebe131a972cf83aa1bd45e43d8c5bc223",
+    "test_blinded_file": "pxr-challenge_TEST_BLINDED.csv",
+    "split_assignments": "pxr/artifacts/pxr001_split/pxr001_split_assignments.csv",
+    "split_assignments_sha256": "c6028f1b7216ab2ea4bab96616fc02b95ce011be20b1b96f807d1e7d582ece46",
+    "weights": "pxr/artifacts/pxr004_weights/chemeleon_mp.pt",
+    "weights_sha256": "c376624d3407204e780a0ed13a9ac097cc9bb1c13ef89cdbc633c1715c183651",
+    "expected_train_rows": 4139,
+    "expected_split_counts": {"train": 2897, "validation": 621, "holdout": 621},
+    "expected_test_blinded_rows": 513,
+    "explicit_report_row": "OADMET-0003727"
+  },
+  "firewall": {
+    "forbidden_path_fragment": "heldout_labels",
+    "consumed_holdout_split_label": "holdout"
+  }
+}

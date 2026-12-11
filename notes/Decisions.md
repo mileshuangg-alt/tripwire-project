@@ -6895,3 +6895,67 @@ Each phase is launched only after the output of the previous phase has been repo
 
 **Still undecided.** The unit of the cluster-bootstrap confidence interval is to be taken from the project's existing cluster-bootstrap definition once located; an explicit decision entry is required before the analysis is run. The global working-rule wording on benchmarking through Slurm remains pending; an explicit decision entry is required.
 
+---
+
+# D037 — PXR Induction Arm: Two-Head pEC50 and Emax Model on the OpenADMET PXR Challenge Data (Tripwire-PXR-005)
+
+**Decision date:** 2026-12-10
+
+**Status:** Approved as a plan. Authorizes code creation and local tests only. **This record authorizes no Slurm submission, no training on CoreHPC, and no scoring against the unblinded TEST_BLINDED labels.**
+
+## Decision and scope
+
+Tripwire-PXR-005 develops a PXR induction arm separate from the CYP arm. The model predicts transcriptional activation from structure and fits two targets per structure. The CYP arm and any composite flag logic are not touched. Work is on branch `cyp-012-qhts-pretrain`.
+
+**Data.** OpenADMET PXR challenge, `pxr/data/openadmet_pxr_release_2026-11-15/pxr-challenge_TRAIN.csv`. TRAIN has 4,139 rows with unique Molecule Names (counted 2026-12-10). All 4,139 rows are kept, including OADMET-0003727 (auranofin), which D018 and PXR-002 excluded as descriptor-ineligible; the row is reported explicitly. A quoted figure of 4,138 is probably TRAIN without OADMET-0003727; this is an inference, not established. The 513 TEST_BLINDED structures stay strictly outside supervision and receive predictions only. Their unblinded labels (`pxr/data/openadmet_pxr_heldout_labels_2026-11-15/`) are not read by training or evaluation code. About 1,370 TRAIN structures reportedly overlap the direct CYP train; this is unverified, is to be measured and reported, and triggers no action beyond keeping the splits pinned.
+
+**Targets.** Two heads: pEC50 (primary; derived from molar EC50) and Emax, taken as Emax_estimate (log2 fold change versus baseline).
+
+**Model base.** The PXR-004 direct arm (released CheMeleon encoder, descriptor-free, D020), extended to two heads. Literature check under working rule 8, 2026-12-10 (web search, descriptive): CheMeleon (arXiv 2506.15792) is a Mordred-descriptor-pretrained D-MPNN foundation model reported to outperform Random Forest and other foundation models on Polaris and MoleculeACE tasks when fine-tuned end to end, and does not reliably resolve activity cliffs. The benefit of multitask learning is conditional: largest for sparse or small related endpoints, small with ample data per task. No source was found that isolates joint potency-plus-efficacy learning with a D-MPNN. Public PXR challenge write-ups use fingerprints with XGBoost and multitask Chemprop with external data; their leaderboard figures are self-reported.
+
+**Selection stage.** D014 train (2,897) and validation (621) partitions only. The consumed D014 holdout is not used.
+
+**Final stage.** One refit on all labeled TRAIN rows with the selected settings. For this arm only, this replaces the earlier open item that retraining on train plus validation is unauthorized. The validation-stage numbers are the only internal estimate of performance; the refit has no held-out score.
+
+**Benchmark.** Per-unit time is measured interactively before any production Slurm submission and extrapolated against the requested wall time. It is never benchmarked through Slurm. If interactive GPU allocation on CoreHPC is unavailable, a local CPU benchmark with a wide safety margin is used. This applies to the PXR-005 arm only and does not change D036.
+
+**Code.** Creation of `pxr/scripts/pxr005_*.py` and `pxr/tests/test_pxr005.py`, and local tests.
+
+## Not authorized
+
+- any Slurm submission or CoreHPC training;
+- scoring against the unblinded TEST_BLINDED labels, or reading them in training or evaluation code (a separate explicit decision entry is required);
+- use of the consumed D014 holdout;
+- a single-task control versus the two-head model (a new requirement; a separate explicit decision entry is required);
+- any change to D014, D018, D020 or D036, to frozen artifacts, or to the CYP arm.
+
+## Governing principle
+
+The validation-stage numbers on the D014 partitions are the only internal performance estimate; the TEST_BLINDED structures stay outside supervision and scoring.
+
+## Amendments
+
+**Amendment 1 (2026-12-10) — Benchmark rule: single Slurm batch timing job.** Interactive CoreHPC gpu-partition allocation failed (srun jobs 3560521 and 3560524 queued, with socket errors reporting an invalid message length and an srun communication socket written to by something other than Slurm), and the local CPU fallback (3 epochs per stage) produced no timing because the process was killed at session end. For the timing measurement only, one Slurm batch timing job is the chosen route: `pxr/scripts/pxr005_benchmark.slurm` (sha256 `101f25183d246220f02920c31d7f9e313d03615127c655e9c9a53cc76dea0e7a`), 1:00:00 request following the PXR-004 timing wrapper, L40S, verifying the staged files against the reviewed hash list before running. It times 3 real epochs of the select stage and 3 of the final stage and extrapolates one seed job and the three-seed total against a wall time set at submission. Staged inputs: `pxr005_stage_20261210.tar.gz` (sha256 `54908861d0c1693dc72e09e1376b56639c678d8e724988e0a1062088cf3839fc`) and `pxr005_stage_hashes_20261210.txt` (sha256 `826f11c16ee87f7daf822bc8790c8d8d6f911ba69c16bf0aa792bdb0f963c109`, 13 files).
+
+This is a recorded deviation from the interactive-only benchmark rule above, as the PXR-004 timing job was from its rule. It is not a precedent for production jobs. It authorizes no training and no Slurm submission other than this one timing job. All other terms of D037, including the Not authorized list, are unchanged.
+
+**Amendment 2 (2026-12-10) — Production design: implementer choices and single-job layout.** Approved as production design only. D037's text and Amendment 1 are unchanged.
+
+1. **Seeds.** 20261210, 20261211 and 20261212.
+2. **Select-stage monitor.** The mean over the two heads of validation MAE divided by that head's training SD.
+3. **Final refit epochs.** The rounded median of (best_epoch + 1) over the three select seeds, run on the 100-epoch LR schedule and stopped at that epoch.
+4. **Predictions on the 513 TEST_BLINDED structures.** The mean of the three final models; molar EC50 (nM) = 10**(9 - pEC50), derived from the mean pEC50.
+5. **Layout.** One Slurm job runs select x3, evaluation, final x3 and predict: `pxr/scripts/pxr005_production.slurm` (sha256 `0d023e66c847a1a9cce5904230f17ba3db5b6321e0a7bbd84ac1edead2aa50e4`), 2:00:00 request, requires `AUTHORIZE_PXR005_PRODUCTION=yes`, verifies the staged files against the hash list before running. Production package: `pxr005_stage_20261210_v2.tar.gz` (sha256 `a14782ac869fba0a1302e30c28bb659ceb0245419047c568953f5027034727e5`) with `pxr005_stage_hashes_20261210_v2.txt` (sha256 `4ff8d0805bcba8e10dca311655ac5422062f035994fe604fdfd57dae16d7e9bb`); it supersedes the Amendment 1 package for production.
+6. **Wall-time basis.** Measured L40S timing, job 3560615 (`pxr005_timing_20261210.json`): select 3.39 s/epoch median, final 4.13 s/epoch; worst case 0.242 h per seed and 0.727 h for three seeds at 100 epochs each, 1.454 h with safety factor 2; 120 s overhead assumed per job.
+
+**Not authorized by this amendment:** any Slurm submission other than the single-job layout in item 5; scoring against the unblinded TEST_BLINDED labels; use of the consumed D014 holdout; a single-task control; any change to D014, D018, D020 or D036. Evidence and execution record: `notes/Tripwire_PXR_005.md`.
+
+**Amendment 3 (2026-12-10) — Production layout: prediction split from the train phase.** Approved as a production layout for any future run only. D037's text, Amendment 1 and Amendment 2 are unchanged except as stated in item 1.
+
+1. **Layout.** Predictions for the 513 TEST_BLINDED structures are separated from the train phase, so that no test-structure prediction exists before the validation results have been reviewed. This replaces the single-job layout of Amendment 2 item 5 for any future run. The reason is that the single-job layout had no review gate between validation and prediction.
+2. **Wrapper.** `pxr/scripts/pxr005_production.slurm` (sha256 `c034aea66024ad36358e7f2331a9ff5e88b695324736278263869039ce6a15c1`; replaces `0d023e66c847a1a9cce5904230f17ba3db5b6321e0a7bbd84ac1edead2aa50e4`) has two phases. `PXR005_PHASE=train` runs select x3, evaluation, final x3 and SHA256SUMS, requires `AUTHORIZE_PXR005_PRODUCTION=yes`, and reads no TEST_BLINDED structure. `PXR005_PHASE=predict` requires `AUTHORIZE_PXR005_PREDICT=yes`, verifies the train-phase outputs against SHA256SUMS first, and writes the predictions and `predict_SHA256SUMS`. The predict phase is submitted only after the validation results have been reviewed, with a short wall-time request.
+3. **Status of the wrapper.** The guard exits were checked locally (five cases exit 2 with no files created; syntax check passed). No run of either phase has been done. The staged package v2 is unchanged; the wrapper is not part of it.
+4. **Earlier run.** Production job 3562168 ran under the earlier single-job wrapper; this amendment does not change that run. Its final state, outputs and whether its predict step ran are UNKNOWN as of this entry.
+
+**Not authorized by this amendment:** any Slurm submission beyond what D037 and Amendments 1-2 already state; scoring against the unblinded TEST_BLINDED labels; use of the consumed D014 holdout; a single-task control; any change to D014, D018, D020 or D036. Evidence and execution record: `notes/Tripwire_PXR_005.md`.
+
