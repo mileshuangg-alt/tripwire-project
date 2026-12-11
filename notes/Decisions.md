@@ -7103,6 +7103,7 @@ Context: D038, D039 and `notes/Tripwire_CYP_013.md`.
 1. **Threshold.** The GUI working `TDI_THRESHOLD` for the CYP3A4 TDI route-out is frozen at 0.40 on the 150-member ensemble mean CYP3A4 TDI probability from the persisted D038 v3 heads. The comparison is inclusive: a drug with probability at or above 0.40 routes to the TDI card. It replaces the earlier working threshold of 0.8.
 2. **Form.** The value is held as the named constant `TDI_THRESHOLD` in `gui_backend/config.py`.
 3. **Unchanged.** The tier boundaries of the non-TDI exposure-multiple badge remain unfrozen and proposed.
+   Status annotation (2026-12-11): the exposure-multiple tier boundaries were frozen as working values by D050.
 
 ## Evidence
 
@@ -7423,4 +7424,37 @@ Context: D042, D045, D047 and `notes/Tripwire_CYP_013.md`.
 ## Governing principle
 
 A known limitation of the inhibition flags is stated wherever the demo states its scope.
+
+---
+
+# D050 — GUI Exposure-Multiple Tier Boundaries Frozen as Working Values (GUI backend and results screen only)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved and frozen as working values for the GUI backend and results screen only. The boundaries are not calibrated against clinical data.
+
+## Decision and scope
+
+Context: D040, D047, D049 and `notes/Tripwire_CYP_013.md`.
+
+1. **Tier boundaries.** The exposure-multiple tiers of the non-TDI card are frozen as currently coded in `gui_backend/verdict.py`:
+   - HIGH at an exposure multiple of 5.0 or more, or 0.2 or less;
+   - MODERATE at 2.0 or more, or 0.5 or less;
+   - LOW between the MODERATE boundaries and the no-effect band;
+   - NO MEANINGFUL DDI from 0.8 to 1.25 inclusive.
+2. **Basis.** The 1.25, 2 and 5 edges and their reciprocals follow the fold-change convention used by FDA to classify CYP inhibitors: weak at least 1.25-fold and under 2-fold, moderate at least 2-fold and under 5-fold, strong at least 5-fold. The values are frozen as written.
+3. **No output change.** The freeze fixes values already in use; no card output changes.
+4. **Implementation.** The constants are renamed from proposed to frozen in the `gui_backend/verdict.py` comments and in the verdicts meta key (`tiers_proposed_not_frozen` renamed `tiers_frozen`), in the `gui_backend/config.py` comment, in the detail-tab note in `gui/index.html`, and in `README.md`. gui_backend suite: 83 passed.
+5. **Known consequence.** As recorded in D047, with these tiers, the fixed 1 uM inhibition concentration and fm = 1, itraconazole (2.18x) and ritonavir (2.03x) read MODERATE against FDA strong, and four FDA-listed inhibitors read no meaningful DDI. The cause has not been isolated.
+
+## Not authorized
+
+- changing these tiers to fix label disagreements outside the planned label-anchored freeze cycle, which is not yet designed or approved;
+- changing the fm table or the fixed 1 uM inhibition concentration;
+- any claim of clinical validation;
+- any change to PXR-005 models, checkpoints or outputs.
+
+## Governing principle
+
+The tier boundaries are held as named frozen constants and are changed only by a new decision record.
 

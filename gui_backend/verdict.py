@@ -20,7 +20,7 @@ strong (score at or above the lowest FDA strong index inducer's score). It compu
 (route 1: induction leg scaled by an empirical factor d fit on clinical inducers outside the panel) is wired but disabled until
 D_FACTOR is frozen; selecting it without a frozen D_FACTOR raises.
 
-Every number here is a proposal or a freeze held in a named constant; none is tuned in code.
+Every number here is a freeze held in a named constant; none is tuned in code.
 """
 import math
 
@@ -34,7 +34,7 @@ REFERENCE_CONC_UM = 1.0                           # [I] for every drug, declared
 REFERENCE_INDUCER = "rifampin"                    # induction is reported relative to this panel drug
 REFERENCE_FM = 1.0                                # single-drug card: exposure multiple for a substrate fully cleared by CYP3A4
 
-# ---- PROPOSED, NOT FROZEN: exposure-multiple tiers (proposal from the project owner)
+# ---- FROZEN 2026-12-11 (D050): exposure-multiple tiers; working values, not calibrated against clinical data
 TIER_HIGH_AT_OR_ABOVE, TIER_HIGH_AT_OR_BELOW = 5.0, 0.2
 TIER_MODERATE_AT_OR_ABOVE, TIER_MODERATE_AT_OR_BELOW = 2.0, 0.5
 NO_MEANINGFUL_DDI_LOW, NO_MEANINGFUL_DDI_HIGH = 0.8, 1.25    # 0.8 to 1.25 inclusive reads "no meaningful DDI"
@@ -212,7 +212,7 @@ def build_all(report: dict, heads: dict, pk: dict) -> dict:
         "inhibition_limitation": INHIBITION_LIMITATION,
         "induction_edge_rule": "lowest score among " + ", ".join(config.FDA_STRONG_CYP3A_INDEX_INDUCERS),
         "induction_ranking": sorted(((n, ind[n]["score"]) for n in ind), key=lambda t: -t[1]),
-        "tiers_proposed_not_frozen": {
+        "tiers_frozen": {
             "exposure_multiple": {"high_at_or_above": TIER_HIGH_AT_OR_ABOVE, "high_at_or_below": TIER_HIGH_AT_OR_BELOW,
                                   "moderate_at_or_above": TIER_MODERATE_AT_OR_ABOVE, "moderate_at_or_below": TIER_MODERATE_AT_OR_BELOW,
                                   "no_meaningful_ddi": [NO_MEANINGFUL_DDI_LOW, NO_MEANINGFUL_DDI_HIGH]}},

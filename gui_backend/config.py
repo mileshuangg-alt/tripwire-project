@@ -85,7 +85,7 @@ PANEL_HEADS = {
 
 # ---- verdict cutoffs for the results card (named constants; the values are frozen by the project owner, not chosen in code)
 # 150-member mean 3A4 TDI probability at or above this value routes the drug to the TDI card (frozen 2026-12-10 at 0.40;
-# evidence: analysis/cyp3a4_tdi_reference_check_20261210/). The tier boundaries for the exposure-multiple badge are still proposals.
+# evidence: analysis/cyp3a4_tdi_reference_check_20261210/). The tier boundaries for the exposure-multiple badge were frozen as working values in D050.
 TDI_THRESHOLD = 0.40
 
 # ---- CYP3A4 fraction metabolized (fm) of each panel drug, used only when the drug is the victim in a pair.

@@ -572,7 +572,7 @@ function headDetail(v, rep) {                    // all head tables, collapsed b
   row("Induction response", sig(d.induction_response, 3), "(2^Emax - 1) [I] / (EC50 + [I]) at the unbound Cmax");
   row("Induction score", sig(d.induction_relative_to_reference * 100, 3) + "%", "of " + d.reference_inducer + " (anchor 100%); strong edge " + sig(d.induction_strong_edge * 100, 3) + "% = lowest FDA strong inducer; no AUC ratio");
   det.appendChild(t);
-  const ul = el("ul"); ["Exposure tiers are proposals, not frozen.", "Induction: strong tier only; moderate and weak tiers are unset."].forEach((n) => ul.appendChild(el("li", "", n)));
+  const ul = el("ul"); ["Exposure tiers are frozen working values, not calibrated against clinical data.", "Induction: strong tier only; moderate and weak tiers are unset."].forEach((n) => ul.appendChild(el("li", "", n)));
   det.appendChild(ul);
   return det;
 }
