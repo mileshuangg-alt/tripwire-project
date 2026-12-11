@@ -130,6 +130,30 @@ Alternatives tested against updated T121 on the O150 matrix, none adopted. The c
 
 The penalty arms and ActFound-CYP were run against the first screening seed only, so they are compared with that seed's score, not the three-seed mean.
 
+### qHTS pretraining (exploratory, not adopted)
+
+Pretraining the Chemprop encoder on the public NCGC qHTS CYP inhibition panel (PubChem AIDs 410, 883, 884, 891) before fine-tuning was tested on the same O150 matrix, paired cell by cell with the frozen baselines. Results are descriptive; no interval was computed and the internal test and challenge sets were not scored.
+
+| Arm | Macro ST-RAE | Paired difference from its frozen baseline |
+|---|---|---|
+| Updated T121 + qHTS, three screening replicates | 0.67003, 0.67452, 0.67131 | -0.00692, +0.00602, +0.00168 (mean +0.00026; the sign is not stable) |
+| Stock Chemprop (C0) + qHTS | 0.70627 | -0.01183 against C0 at 0.718103 (113 of 150 cells improved; single run) |
+| C0 + qHTS with a censored (Tobit) loss | 0.70293 | -0.01518 against C0; -0.00334 against the standard qHTS arm, within run-to-run variation |
+| Updated T121 + qHTS with the Tobit loss, three replicates | 0.67556 (mean) | +0.00361 against the standard qHTS arm on updated T121; not better |
+
+Pretraining helps the stock model a little and does not clearly help updated T121, so updated T121 without qHTS pretraining stays the selected model.
+
+### Time-dependent inhibition (TDI) head
+
+An additive classification head on the frozen updated-T121 encoder predicts time-dependent inhibition for CYP3A4 and CYP2D6; the direct-inhibition output is untouched. Labels are the paired single 30-minute preincubation endpoints in the OpenADMET TDI training file (CYP3A4: 2,334 paired rows, 764 positive; CYP2D6: 1,493 paired rows, 324 positive). The 513 PXR challenge structures were removed from head training (CYP3A4 falls to 1,822 rows, 608 positive). The CYP3A4 head is LightGBM on the frozen embeddings and the CYP2D6 head is a logistic regression (L2 = 100); each is a 150-member ensemble mean. The test file was scored once:
+
+| Isoform | Test compounds | Positives | Ensemble AUPRC | Ensemble AUROC |
+|---|---|---|---|---|
+| CYP3A4 | 747 | 232 (31.1%) | 0.6673 | 0.8306 |
+| CYP2D6 | 741 | 44 (5.9%) | 0.0856 | 0.5695 |
+
+CYP3A4 is usable. CYP2D6 is close to chance (AUPRC about 1.4 times the test prevalence), so the GUI does not route on it and shows it only as an annotation that confidence is not high. The CYP3A4 head supplies the GUI's time-dependent-inhibition route-out.
+
 ## PXR induction
 
 pEC50 regression on OpenADMET PXR dose-response data (4,139 training molecules), with a predeclared Bemis-Murcko scaffold holdout: 2,897 train, 621 validation and 621 holdout molecules, seed 20261115. The evidence is internal and retrospective; the official PXR test set has not been used.
@@ -145,21 +169,26 @@ The neural model is a multitask Chemprop with one pEC50 head and three auxiliary
 
 A constant training-mean predictor has holdout MAE 0.92372. The comparison is descriptive: no numerical bar or statistical test was defined. The auxiliary heads are not distinguishable from the auxiliary-off ablation. A sequential-pretraining pilot was evaluated on validation only and supports no conclusion beyond its numbers.
 
-## Open items
+### Two-head pEC50 and Emax arm (PXR-005)
 
-- The ActFound comparison is not final, and the located `C0_COMPARISON.json` has not been accepted as satisfying D013 Amendment 4 item 6.
-- The frozen blind predictions have not been scored, because the labels are unreleased.
-- PXR official-test evaluation and retraining on train plus validation are unauthorized.
-- Holdout MAE is below validation MAE for every PXR system; the cause is uninvestigated.
+A second PXR arm predicts both pEC50 and Emax (log2 fold change versus baseline) as two heads on the CheMeleon direct arm, trained on all 4,139 labelled challenge training molecules for the final models. Model selection used only the predeclared scaffold split's train (2,897) and validation (621) molecules; the holdout and the 513 blinded test labels were not used. Validation of the three-seed select models:
+
+| Target | Seed-mean ensemble MAE | RMSE | Spearman | Constant-predictor MAE |
+|---|---|---|---|---|
+| pEC50 | 0.5173 | 0.7153 | 0.7422 | 0.9218 |
+| Emax (log2 fold change) | 0.4220 | 0.5663 | 0.4898 | 0.5246 |
+
+These are descriptive and internal. The final refits (three seeds, 21 epochs each, the rounded median of the selected best epochs) have no held-out score. Predictions for the 513 blinded test structures exist and are not scored. The GUI takes its PXR pEC50 and Emax from these final checkpoints, and Emax is converted to a fold change as 2^Emax.
 
 ## Evaluation
 
 - **CYP:** MA-ST-RAE (official challenge metric), reported per isoform and macro-averaged across the four endpoints. The baseline report also lists MAE, R², Spearman ρ and Kendall τ.
-- **PXR:** MAE as the primary metric, with Spearman ρ; RMSE for the classical baselines.
+- **PXR:** MAE as the primary metric, with Spearman ρ; RMSE for the classical baselines. The two-head arm reports MAE, RMSE and Spearman ρ per target.
+- **TDI:** AUPRC (primary) and AUROC per isoform.
 
 ## Provenance
 
-Scientific decisions are recorded in `notes/Decisions.md` (D001 to D035). Run logs and the project log are in `notes/`.
+Scientific decisions are recorded in `notes/Decisions.md` (D001 to D050). Run logs and the project log are in `notes/`.
 
 Frozen configurations, search trial tables, split assignments and evaluation artifacts are committed, so the Git history is part of the audit trail. Upstream challenge reference code is in `references/cyp_upstream/`. Dataset revisions and hashes are recorded in the run logs.
 
