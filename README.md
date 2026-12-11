@@ -4,8 +4,6 @@ Two-arm drug-drug interaction (DDI) prediction system covering CYP inhibition an
 
 A compound that induces PXR can increase clearance of co-administered drugs; one that inhibits CYPs can decrease it. Both can contribute to DDI liability. Tripwire characterizes both arms so a candidate's DDI profile can be assessed before it becomes a clinical surprise.
 
-Where this README and a decision record disagree, `notes/Decisions.md` governs.
-
 ## Run the GUI
 
 The GUI is a local demo: a 15-drug medicine cabinet that shows, for a chosen pair of drugs, the interaction flag each drug raises against the other. It is a research demo, not a clinical risk rating.
