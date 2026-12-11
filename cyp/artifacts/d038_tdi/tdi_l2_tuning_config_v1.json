@@ -1,0 +1,18 @@
+{
+  "config_version": "tdi_l2_tuning_config_v1",
+  "decision": "D038, amendment of 2026-12-10",
+  "base_head_config_sha256": "118cb0a633619eebbaf2c2e46343bf18daa39275054a51d72251cd52d2c99f7e",
+  "tuned_parameter": "head.l2 only; head class, embeddings, pinned folds, purge and every other setting are unchanged",
+  "l2_grid": [0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0],
+  "selection": {
+    "metric": "AUPRC",
+    "aggregation": "mean over the 150 members of per-member validation AUPRC on the pinned development-matrix folds",
+    "per_isoform": true,
+    "tie_break": "larger_l2",
+    "grid_edge": "a winner at either grid edge is reported and the grid is not extended without a new decision"
+  },
+  "data": "development matrix only; the tune mode never loads the released TDI test file",
+  "reference_check": "l2 = 1.0 must reproduce tdi_member_metrics.csv of the earlier development run within 1e-9, or the run stops",
+  "bias_note": "the winner's development AUPRC is the best of six and is selection-biased; the released-test-file score is the unbiased figure",
+  "after_tuning": "winners are frozen in a new head config; test scoring on the released TDI test file is run once with that config"
+}

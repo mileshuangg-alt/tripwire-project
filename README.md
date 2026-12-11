@@ -8,7 +8,7 @@ Where this README and a decision record disagree, `notes/Decisions.md` governs.
 
 ## Run the GUI
 
-The GUI is a local demo: a 15-drug medicine cabinet that shows each drug's predicted interaction profile. It is a research demo, not a clinical risk rating.
+The GUI is a local demo: a 15-drug medicine cabinet that shows, for a chosen pair of drugs, the interaction flag each drug raises against the other. It is a research demo, not a clinical risk rating.
 
 Requirements: macOS on Apple Silicon or Linux on x86_64. uv installs Python 3.12 itself.
 
@@ -61,13 +61,28 @@ Useful checks and options:
 
 ## What the GUI shows
 
-Each drug gets a **predicted interaction profile** at a fixed 8.25 µM scenario concentration:
+Choosing two drugs opens a panel for each. The card data comes from saved, hash-pinned files (the panel report, the panel heads table and the route-2 unbound Cmax table); live model inference only gates the animation. A missing or changed input fails closed with an error, never a fallback.
 
-- **CYP inhibition**, for CYP3A4, CYP2C9, CYP2D6 and CYP1A2: IC50 (µM) = 10^(6 − pIC50). An isoform passes when 1 + 8.25 / IC50 is at least 1.25.
-- **PXR induction:** passes when the three-seed mean predicted PXR screen log2 fold change at 8.25 µM is at least 1 (the 2-fold line).
-- **Profile state:** INHIBITOR, INDUCER, MIXED or SILENT, with a short text naming the passing isoforms and the most strongly inhibited one.
+**One flag per drug panel, perpetrator direction only.** Each panel states what that drug does to the other drug, naming both drugs. The wording follows frozen sentence structures:
 
-Models behind the profile: the 150-member updated-T121 ensemble mean for CYP potency, the five-seed PXR multitask Chemprop ensemble for PXR potency, and the screen-head checkpoints for the PXR screen values. The page's model load has not been run end to end.
+- Inhibition: "{Strongly/Moderately} raises {victim}'s exposure by inhibiting CYP3A4-mediated metabolism. The effect scales with {perpetrator} concentration and reverses as {perpetrator} clears."
+- Time-dependent inhibition: the same structure with "irreversibly inactivating CYP3A4".
+- Induction: "{Strongly} lowers {victim}'s exposure by activating PXR and upregulating CYP3A4 expression. The effect develops over several days after {perpetrator} is started and outlasts {perpetrator} for one to two weeks after it is stopped."
+- Rifampin as the victim of any perpetrator reads "No meaningful effect on rifampin expected: rifampin is cleared by deacetylation, not CYP3A4." and shows no number.
+
+There is no composite verdict line and no center verdict box; the center shows only the pair title. Flags and the detail tab use the heads and the static equations directly, not the older INHIBITOR / INDUCER / MIXED / SILENT labels.
+
+**Routing and inhibition.** A drug whose 3A4 time-dependent inhibition (TDI) probability is at least 0.40 (D040) gets the TDI card (HIGH RISK) and that card is its flag. Other drugs get an exposure-multiple tier from the static equation at a fixed 1 µM: reversible leg 1/(1 + [I]/Ki), Ki = IC50/2, and 1/(fm·pathway + (1 − fm)). fm values are unfrozen except rifampin (not cleared by CYP3A4), so a pair with an unfrozen victim fm is shown as an upper bound, labelled "Model bound (not expected exposure)" in the detail tab. The exposure-multiple tier boundaries are proposals, not frozen.
+
+**Induction (route 2, D044, D045).** Induction is scored as a relative induction score (RIS) at each drug's frozen unbound Cmax: response = (2^Emax − 1)·[I]/(EC50 + [I]) from the PXR-005 heads (D041, D042), with [I] the frozen unbound Cmax in µM (parent molecular weight, never salt), expressed as a percentage of rifampin's response (rifampin = 100%). The strong tier is anchored to the FDA-classified strong index inducers: the edge is the lowest score among rifampin, carbamazepine and phenytoin (currently phenytoin, about 11.8%), computed and never set from the panel. At or above the edge is a strong flag; below it there is no induction flag. There are no moderate or weak tiers until route 1 calibration, which is wired but disabled.
+
+**Detail tab.** Each panel has a clickable "Concentration-dependent detail" tab holding the five potency predictions, 3A4 TDI probability, PXR pEC50 and Emax, the 2D6 TDI annotation (confidence is not high), unbound Cmax, induction response, the induction score for every drug with the strong edge, and the head table and notes.
+
+**FDA label reference and standing test.** The FDA CYP3A inhibitor and inducer classes for the 15 panel drugs are frozen as a hash-pinned reference table (D046, `analysis/gui_fda_cyp3a_classes_20261211/`; FDA examples page current as of 05/29/2026 and index tables as of 06/05/2023; the fluvoxamine weak-versus-moderate conflict is recorded unresolved). A standing test, `gui_backend/tests/test_fda_label_comparison.py` (D047), pins the card-versus-label outcomes: four inhibitor misses (clarithromycin, erythromycin, fluconazole, fluvoxamine), two under-tiers (itraconazole and ritonavir, FDA strong, cards MODERATE), one over-tier (verapamil), and two HIGH RISK flags for drugs FDA lists only for CYP2D6 (paroxetine, mirabegron). The three strong inducers are flagged and the other twelve are not, which is circular for the three drugs that define the edge. The comparison is descriptive, not validation.
+
+Known limitation: inhibition flags run at a fixed concentration with fm=1 and uncalibrated tiers, so they under-call and miss several FDA-listed CYP3A inhibitors; a label-anchored freeze cycle is planned.
+
+Models behind the heads: the 150-member updated-T121 ensemble mean for CYP potency, the five-seed PXR multitask Chemprop ensemble for PXR potency, and the PXR-005 two-head pEC50 and Emax arm. The page's model load has not been run end to end.
 
 ## CYP inhibition (lead arm)
 

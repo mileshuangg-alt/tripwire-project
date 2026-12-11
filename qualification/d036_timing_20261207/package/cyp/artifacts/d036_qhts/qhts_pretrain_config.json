@@ -1,0 +1,26 @@
+{
+  "decision": "D036",
+  "status": "proposed_not_frozen_until_GO",
+  "dataset": {
+    "path": "cyp/data/qhts_pretrain/prepared_v1/qhts_pretrain_v1.csv",
+    "sha256": "50a77331684c6b9675b7ddbcf715749dfaf523366232f51350b64baeb14324ce",
+    "report_path": "cyp/data/qhts_pretrain/prepared_v1/dedup_report_v1.json",
+    "report_sha256": "25ddd30e6bcc0c6c07afd19ef5d6d14f5238c1fe7c8755384fa140637d5a0894"
+  },
+  "tasks": ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"],
+  "task_assays": {"CYP1A2": 410, "CYP2C9": 883, "CYP2D6": 891, "CYP3A4": 884},
+  "label": "Active=1 / Inactive=0; Inconclusive ignored; Active+Inactive conflict = no label",
+  "loss": "masked binary cross-entropy, one output per assay",
+  "epochs": 50,
+  "epoch_selection": "lowest macro (mean over the four assays) validation BCE; exact tie keeps the earlier epoch",
+  "validation": "whole-Butina-cluster (Morgan r2 2048 bits, distance cutoff 0.30) split to the nearest ~10%, the screening-stage method and split seed 20261001",
+  "schedule_and_batch": "the consuming arm's own: updated-T121 trial_121 sampled_config, or C0 (c0_for_d007)",
+  "encoder_transfer": "message-passing encoder only; pretraining head, aggregation, batch norm, optimizer and scheduler discarded",
+  "fine_tune": "all weights trainable; fresh heads; optimizer and scheduler restart at each stage; existing recipe unchanged",
+  "seeds": [20261101, 20261102, 20261103],
+  "encoders": "one independent stage-1 encoder per seed id per arm; never shared across seeds or arms",
+  "baseline_pairing": {
+    "arm2_vs_arm1": "screening seed s and cell seeds 20261101-03; 450 cells paired cell-for-cell with updated-T121 runs r_s1..r_s3",
+    "arm4_vs_arm3": "encoder s feeds the 50 cells with cell seed s; 150 cells paired 1:1 with the c0_full_matrix_v1 records"
+  }
+}

@@ -1,0 +1,31 @@
+[project]
+name = "tripwire"
+version = "0.1.0"
+description = "PXR induction and CYP inhibition liability characterization"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# Versions follow the conda env tripwire_cyp002, which the GUI and its model load checks ran on.
+dependencies = [
+    "chemprop==2.3.1",
+    "descriptastorus==2.8.0",
+    "lightgbm==4.7.0",      # from tripwire_pxr003; macOS also needs the libomp system library
+    "lightning==2.6.6",
+    "matplotlib==3.11.2",   # cyp/scripts/t121_penalty_prediction_plots.py
+    "numpy==2.5.3",
+    "pandas==3.0.6",
+    "pillow==12.3.0",       # gui/tools/anatomy_px.py
+    "rdkit==2026.3.6",
+    "scikit-learn==1.9.1",
+    "scipy==1.18.1",
+    "torch==2.14.1",
+]
+
+[dependency-groups]
+dev = ["pytest==9.1.1"]
+
+[tool.uv]
+package = false
+environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]

@@ -1,0 +1,17 @@
+{
+  "csv": "panel_heads.csv",
+  "csv_sha256": "54b3e6791fb3d396e014392900f20aa861b3c873538b791ddd077ba68bc6c6d9",
+  "inference_only": true,
+  "n_drugs": 15,
+  "pxr005_checkpoints": {
+    "pxr/artifacts/pxr005_run_20261210/final_seed20261210/final.ckpt": "eceda5b6069281d7ec97592a5f520db486025ae5595546afd06db448cec1aa11",
+    "pxr/artifacts/pxr005_run_20261210/final_seed20261211/final.ckpt": "bc69338f84c0571c0bb0c60e21fada9bd625068ab480ce0eb91de5ce009d5372",
+    "pxr/artifacts/pxr005_run_20261210/final_seed20261212/final.ckpt": "a069f1061b9a5a874ba052eaa5b456786e0fb86d7080f913945000937912ad37"
+  },
+  "pxr005_note": "mean over 3 final models per structure; EC50 uM = 10**(6 - mean pEC50); Emax = log2 fold change",
+  "script_sha256": "dc2f913d2c614d8be0c2b43f9f378785281f6070bb44437383a0550f7aa6c2f3",
+  "tdi_input": {
+    "path": "analysis/gui_panel_tdi_20261210/panel_tdi_ensemble.csv",
+    "sha256": "66031191ec8209a8853393b8a54be84b56c83edc9bf23caf61b9428c88e03a09"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "config_version": "tdi_head_config_v1",
+  "decision": "D038",
+  "status": "proposed implementation values; head hyperparameters are not tuned and are subject to Miles's review before any production run",
+  "base_model": "updated T121, 150 members (5 repetitions x 10 folds x 3 seeds), trial 121, frozen",
+  "embedding": "Chemprop MPNN.fingerprint: message passing, aggregation and batch norm output; descriptor-free (no X_d); encoder weights never modified",
+  "isoforms": ["CYP2D6", "CYP3A4"],
+  "label_rule": "paired compounds only (is_TDI True/False and both TDI-condition and direct-inhibition pIC50 present); single 30-minute preincubation endpoint",
+  "head": {"type": "logistic_regression_l2", "l2": 1.0, "max_iter": 100, "tol": 1e-8, "standardize": "training mean and SD", "class_weights": "none", "intercept_penalized": false},
+  "purge": {"applies_to": "TDI head training rows only", "match": "exact SMILES, plus full Standard InChIKey as an additional match reported separately"},
+  "metrics": {"primary": "AUPRC", "secondary": "AUROC", "per": "isoform"},
+  "test_scoring": "released TDI test file, separate explicit step, ensemble mean probability over the 150 members, per isoform; 2D6 test file has only 44 positives so 2D6 test metrics are noisy"
+}

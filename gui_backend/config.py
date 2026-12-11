@@ -3,12 +3,17 @@
 Every value here was checked in this project: hashes against the recorded run manifests, paths against
 the local copies. Nothing here is a scientific setting; the model selections come from the existing
 decisions (D028 CYP potency, D018 Amendment 6 PXR potency, D025 screen heads) and the frozen scripts.
+
+Machine-dependent locations: the repository root follows this file, the model folder is
+$TRIPWIRE_MODELS (default ~/tripwire_models), and workers run under the interpreter running the server.
 """
+import os
+import sys
 from pathlib import Path
 
-REPO = Path("/Users/mileshuang/Desktop/tripwire-project")
-MODELS = Path("/Users/mileshuang/tripwire_models")
-PYTHON = "/opt/homebrew/Caskroom/miniforge/base/envs/tripwire_cyp002/bin/python"
+REPO = Path(__file__).resolve().parents[1]
+MODELS = Path(os.environ.get("TRIPWIRE_MODELS") or Path.home() / "tripwire_models").expanduser().resolve()
+PYTHON = sys.executable
 WORKER = REPO / "gui_backend" / "worker.py"
 LOG_DIR = REPO / "gui_backend" / "logs"
 
@@ -28,7 +33,7 @@ CYP_POTENCY = {
     "original_split": REPO / "cyp/artifacts/cyp_baseline/molecule_split_assignments.csv",
     "original_split_sha256": "4cea719334a0836e4b9c0d50dd093872d472142b33337eb98362f95aa10c1902",
     "split_manifest_root": REPO / "cyp/artifacts/cyp_007/split_manifests",
-    "executor_source_dir": REPO / "t121_d029_build_20261126/t121_d029_package_20261126/executor_source",
+    "executor_source_dir": REPO / "qualification/t121_executor_source_20261117",
     "executor_source_sha256": "625a64fae191573b5a860cdba9a6ae9456d17bc6cd5b0337cc0b7cff1df1a00b",
     "package_root": REPO,
     "reference_dir": REPO / "t121_valinf_full_20261118/full_cells_000_149",
@@ -68,4 +73,54 @@ PANEL_REPORT = {
     "scenario_uM": 8.25,                  # fixed scenario concentration for the inhibition ratio and the PXR screen
     "inhibition_ratio_cutoff": 1.25,      # FDA in vitro criterion: 1 + scenario/IC50 >= 1.25 (IC50 used as Ki)
     "induction_log2fc_cutoff": 1.0,       # 2-fold: three-seed mean screen log2fc >= 1 (supersedes D027 strict > 1)
+}
+
+# ---- panel head outputs (saved run only): 3A4/2D6 TDI probability (D038 v3 heads, persisted) and PXR-005 pEC50/Emax
+PANEL_HEADS = {
+    "predictions": REPO / "analysis/gui_panel_heads_20261210/panel_heads.csv",
+    "predictions_sha256": "54b3e6791fb3d396e014392900f20aa861b3c873538b791ddd077ba68bc6c6d9",
+    "manifest": REPO / "analysis/gui_panel_heads_20261210/panel_heads_manifest.json",
+    "run_date": "2026-12-10",
+}
+
+# ---- verdict cutoffs for the results card (named constants; the values are frozen by the project owner, not chosen in code)
+# 150-member mean 3A4 TDI probability at or above this value routes the drug to the TDI card (frozen 2026-12-10 at 0.40;
+# evidence: analysis/cyp3a4_tdi_reference_check_20261210/). The tier boundaries for the exposure-multiple badge are still proposals.
+TDI_THRESHOLD = 0.40
+
+# ---- CYP3A4 fraction metabolized (fm) of each panel drug, used only when the drug is the victim in a pair.
+# SEEDED UNFROZEN: no value has been chosen. Each entry is for the project owner to freeze against literature
+# (set "fm" to a number in [0, 1] and fill "source"); until then the victim exposure multiple reads "unavailable".
+FM_CYP3A4 = {
+    name: {"fm": None, "source": None, "status": "unfrozen: literature freeze needed"}
+    for name in ("fluvoxamine", "fluoxetine", "paroxetine", "mirabegron", "clarithromycin", "itraconazole",
+                 "erythromycin", "verapamil", "fluconazole", "rifampin", "carbamazepine", "phenytoin",
+                 "ritonavir", "levetiracetam", "pregabalin")
+}
+# Stated by the project owner on 2026-12-10: rifampin is cleared by deacetylation (AADAC), not CYP3A4, so its CYP3A4 fm is
+# approximately zero and no CYP3A4-mediated effect on its exposure is expected. No literature source is recorded yet.
+FM_CYP3A4["rifampin"] = {"fm": 0.0, "cyp3a4_cleared": False, "cleared_by": "deacetylation",
+                         "source": "stated by the project owner 2026-12-10 (AADAC deacetylation); literature source not yet recorded",
+                         "status": "stated by the project owner; fm approximately zero taken as 0; literature freeze needed"}
+
+# ---- route 2 (D044): frozen drug-specific unbound Cmax and parent molecular weights for the induction score.
+# unbound_cmax.csv is a transcription of the frozen input file (source_sha256) and is itself hash-pinned; the molecular weights are
+# parent-only (never salt), computed from the panel parent structures.
+PANEL_PK = {
+    "path": REPO / "analysis/gui_route2_pk_inputs_20261211/unbound_cmax.csv",
+    "sha256": "7b254faa0fdc4c2ec1b0226a890b318fb4f821ab8079856c61f334294f0a335b",
+    "source": REPO / "analysis/gui_route2_pk_inputs_20261211/tripwire-route-2-pk-and-fda-tables.md",
+    "source_sha256": "f924084f0031ed7931000439a9da54953cae21dec71d05ea185d71189af25bc7",
+}
+# FDA-classified strong CYP3A index inducers (frozen input file, FDA reference table). The strong-induction edge is the lowest
+# induction score among these drugs (rule frozen 2026-12-11); it is computed, never set as a number.
+FDA_STRONG_CYP3A_INDEX_INDUCERS = ("rifampin", "carbamazepine", "phenytoin")
+
+# ---- FDA CYP3A clinical inhibitor and inducer classes for the panel (frozen reference 2026-12-11, D046): label reference for the
+# standing label-vs-card test, not an input to any score. Hash-pinned; "not_listed" is not a confirmed non-inhibitor or non-inducer.
+FDA_CYP3A_CLASSES = {
+    "path": REPO / "analysis/gui_fda_cyp3a_classes_20261211/fda_cyp3a_classes.csv",
+    "sha256": "fe3b7fb8bdf6b131091c1c6384abcbd861cc5514fa50c57327a710d8670242b8",
+    "source": REPO / "analysis/gui_fda_cyp3a_classes_20261211/fda-cyp3a-inhibitor-inducer-classes.md",
+    "source_sha256": "cd8dcea7a635077fc18bfe55a9dbc8a0dd188bb142b7e2d67e451fb4e666d73f",
 }

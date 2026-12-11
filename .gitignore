@@ -23,6 +23,71 @@ __pycache__/
 **/__pycache__/
 *.pyc
 
+# Session handoff files and folders
+/notes/Handoffs/
+/handoff_*.md
+
+# Environments and tool caches
+venv/
+env/
+.conda/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Logs and SLURM job outputs (names follow the #SBATCH --output/--error lines in */scripts)
+*.log
+logs/
+lightning_logs/
+slurm-*.out
+slurm-*.err
+actfound_*_[0-9]*.out
+actfound_*_[0-9]*.err
+pxr00[0-9]_*_[0-9]*.out
+pxr00[0-9]_*_[0-9]*.err
+t121_*_[0-9]*.out
+t121_*_[0-9]*.err
+
+# Secrets and local settings
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+
+# Model weights (described in configs/model_artifacts.json, shipped outside git)
+*.pt
+*.pth
+*.ckpt
+
+# Root-level transfer archives, hash lists, result copies and editor backups
+/*.tar.gz
+/*SHA256SUMS*.txt
+/*stage_hashes_*.txt
+/*stage_files_*.txt
+/cyp_adaptation_predictions.json
+/actfound_continue_20261118b_cyp_o150_result.json
+*.bak
+
+# Local package builds, validation outputs and large unreviewed analysis outputs.
+# Tracked files inside these folders stay tracked.
+/t121_*_build_*/
+/t121_valinf_*/
+/analysis/cyp_009_error_diagnostic_20261124/
+/analysis/cyp_009_screening_error_20261124/
+/analysis/cyp_010_penalty_preview_20261124/q3/
+/analysis/cyp_010_penalty_preview_20261124/rank/
+/analysis/cyp_011_penalty_diagnostics_20261126/concentration.csv
+/analysis/cyp_011_penalty_diagnostics_20261126/molecule_level.csv
+/analysis/cyp_011_penalty_diagnostics_20261126/plots/
+/analysis/cyp_011_penalty_diagnostics_inputs_20261126/
+/analysis/cyp_011_penalty_preview_20261126/huber/
+/analysis/cyp_011_penalty_preview_20261126/twosided/
+/analysis/cyp_011_penalty_preview_20261126_d029/huber/
+/analysis/cyp_011_penalty_preview_20261126_d029/twosided/
+/analysis/cyp_011_penalty_preview_20261126_d030/mirrored/
+/analysis/cyp_011_screening_error_20261126/molecule_screening_error.csv
+/analysis/cyp_011_screening_error_20261126/prediction_rows_with_screening.csv
+
 # Vendored upstream ActFound source and bulk datasets. Pinned by upstream commit
 # c96f0559ea7a2504e797b9d65b9f1af1aa899ddd; artifact hashes are recorded under
 # qualification/actfound/. Too large for git (datas.zip alone is 260 MB).

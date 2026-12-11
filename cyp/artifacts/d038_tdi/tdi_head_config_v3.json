@@ -1,0 +1,94 @@
+{
+  "config_version": "tdi_head_config_v3",
+  "decision": "D038",
+  "status": "frozen after the D038 head race; per-isoform head_specs name the heads used for test scoring; v1 and v2 are unchanged records. head.l2, head.max_iter and head.tol are used only by logistic heads (CYP2D6 here); the CYP3A4 head is the LightGBM spec in head_specs",
+  "base_model": "updated T121, 150 members (5 repetitions x 10 folds x 3 seeds), trial 121, frozen",
+  "embedding": "Chemprop MPNN.fingerprint: message passing, aggregation and batch norm output; descriptor-free (no X_d); encoder weights never modified",
+  "isoforms": [
+    "CYP2D6",
+    "CYP3A4"
+  ],
+  "label_rule": "paired compounds only (is_TDI True/False and both TDI-condition and direct-inhibition pIC50 present); single 30-minute preincubation endpoint",
+  "head": {
+    "type": "logistic_regression_l2",
+    "l2": {
+      "CYP2D6": 100.0,
+      "CYP3A4": 100.0
+    },
+    "max_iter": 100,
+    "tol": 1e-08,
+    "standardize": "training mean and SD",
+    "class_weights": "none",
+    "intercept_penalized": false,
+    "note": "superseded for CYP3A4 by head_specs; head.l2 for CYP3A4 is retained from v2 and not used"
+  },
+  "purge": {
+    "applies_to": "TDI head training rows only",
+    "match": "exact SMILES, plus full Standard InChIKey as an additional match reported separately"
+  },
+  "metrics": {
+    "primary": "AUPRC",
+    "secondary": "AUROC",
+    "per": "isoform"
+  },
+  "test_scoring": "released TDI test file, separate explicit step, ensemble mean probability over the 150 members, per isoform; 2D6 test file has only 44 positives so 2D6 test metrics are noisy",
+  "tuning": {
+    "tuning_config_sha256": "e5ba25766a0e6e4b981d697705cd23885c4bef79e63ba9d08c12b712635f24cd",
+    "base_head_config_sha256": "118cb0a633619eebbaf2c2e46343bf18daa39275054a51d72251cd52d2c99f7e",
+    "tune_summary": "analysis/cyp_013_tdi_tune_20261210/tdi_tune_summary.json",
+    "tune_summary_sha256": "d51639a645435546ea98c421f662fe8da5a0e10cea343d6bc7ac0e93cf10a6ea",
+    "tune_member_metrics_sha256": "d298cd96105c7f007d45f35e71a67e719e38293c858c4cee0a93b64c38fc6fbc",
+    "rule": "per isoform, highest mean over 150 members of validation AUPRC; tie to larger l2",
+    "selected": {
+      "CYP2D6": {
+        "l2": 100.0,
+        "at_grid_edge": false
+      },
+      "CYP3A4": {
+        "l2": 100.0,
+        "at_grid_edge": false
+      }
+    },
+    "selection_bias_note": "development AUPRC of the selected l2 is the best of six and is selection-biased; the released-test-file score is the unbiased figure"
+  },
+  "head_specs": {
+    "CYP2D6": {
+      "kind": "logistic",
+      "l2": 100.0,
+      "class_weight": null
+    },
+    "CYP3A4": {
+      "kind": "lgbm_embedding",
+      "params": {
+        "objective": "binary",
+        "n_estimators": 300,
+        "learning_rate": 0.03,
+        "num_leaves": 15,
+        "max_depth": 4,
+        "min_child_samples": 20,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.3,
+        "reg_lambda": 5.0,
+        "deterministic": true,
+        "force_row_wise": true
+      }
+    }
+  },
+  "race": {
+    "decision": "D038 head race amendment, 2026-12-10",
+    "race_config": "cyp/artifacts/d038_tdi/tdi_race_config_v1.json",
+    "race_config_sha256": "f0a81cdf755de2f8a16701985d638efd8ac9a3720e4f183d559e62b59c8fc1b3",
+    "race_summary": "analysis/cyp_013_tdi_race_20261210/tdi_race_summary.json",
+    "race_summary_sha256": "03b576eebc0f82011797bef2ef1f8fbe067df4d3987caecd01cb0ec070d55ead",
+    "base_config": "cyp/artifacts/d038_tdi/tdi_head_config_v2.json",
+    "base_config_sha256": "1c02a2263f980a3afd98a47723d0f64540d33e77b49a4f3140dfd30a0bedebe0",
+    "selection": "per isoform, highest mean validation AUPRC over 150 members among incumbent and arms 1-3; tie to earlier candidate",
+    "winners": {
+      "CYP2D6": "incumbent_logistic_l2_100",
+      "CYP3A4": "arm2_lgbm_embedding"
+    },
+    "selection_biased": true,
+    "lgbm_threads_note": "LightGBM thread count is a run setting; the race used 1 and test scoring must use the same value"
+  }
+}

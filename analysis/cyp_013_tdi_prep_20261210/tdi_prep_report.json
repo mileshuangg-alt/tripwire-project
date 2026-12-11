@@ -1,0 +1,165 @@
+{
+  "config_version": "tdi_head_config_v1",
+  "decision": "D038",
+  "fold_size_summary": {
+    "CYP2D6": {
+      "train_after_purge": {
+        "max": 1157,
+        "mean": 1142.1,
+        "min": 1123
+      },
+      "train_after_purge_pos": {
+        "max": 253,
+        "mean": 243.9,
+        "min": 236
+      },
+      "train_paired": {
+        "max": 1157,
+        "mean": 1142.1,
+        "min": 1123
+      },
+      "train_paired_pos": {
+        "max": 253,
+        "mean": 243.9,
+        "min": 236
+      },
+      "unrouted_paired": {
+        "max": 224,
+        "mean": 224.0,
+        "min": 224
+      },
+      "validation": {
+        "max": 146,
+        "mean": 126.9,
+        "min": 112
+      },
+      "validation_pos": {
+        "max": 35,
+        "mean": 27.1,
+        "min": 18
+      }
+    },
+    "CYP3A4": {
+      "train_after_purge": {
+        "max": 1444,
+        "mean": 1420.2,
+        "min": 1400
+      },
+      "train_after_purge_pos": {
+        "max": 485,
+        "mean": 473.4,
+        "min": 458
+      },
+      "train_paired": {
+        "max": 1814,
+        "mean": 1786.5,
+        "min": 1765
+      },
+      "train_paired_pos": {
+        "max": 601,
+        "mean": 585.9,
+        "min": 569
+      },
+      "unrouted_paired": {
+        "max": 349,
+        "mean": 349.0,
+        "min": 349
+      },
+      "validation": {
+        "max": 220,
+        "mean": 198.5,
+        "min": 171
+      },
+      "validation_pos": {
+        "max": 82,
+        "mean": 65.1,
+        "min": 50
+      }
+    }
+  },
+  "hostname": "Miless-MacBook-Pro-10.local",
+  "input_sha256": {
+    "config": "118cb0a633619eebbaf2c2e46343bf18daa39275054a51d72251cd52d2c99f7e",
+    "pxr_test": "e8a8eed3e81e4fb6c443cba2200a89f855f769541ce786508f7efc2b4edb517c",
+    "tdi_train": "b458f599a792412292664386e8f18adc5d4a4129d6bd212ae80a60fb9b96bb60"
+  },
+  "isoforms": {
+    "CYP2D6": {
+      "drops": {
+        "no_label": {
+          "n": 4648,
+          "positives": 0
+        },
+        "one_arm_missing_direct_pic50": {
+          "n": 4,
+          "positives": 0
+        }
+      },
+      "n_input_rows": 6145,
+      "purge": {
+        "after": {
+          "n": 1493,
+          "positives": 324
+        },
+        "before": {
+          "n": 1493,
+          "positives": 324
+        },
+        "purged_exact": {
+          "n": 0,
+          "positives": 0
+        },
+        "purged_inchikey_additional": {
+          "n": 0,
+          "positives": 0
+        }
+      }
+    },
+    "CYP3A4": {
+      "drops": {
+        "no_label": {
+          "n": 2561,
+          "positives": 0
+        },
+        "one_arm_missing_direct_pic50": {
+          "n": 1249,
+          "positives": 0
+        },
+        "one_arm_missing_tdi_pic50": {
+          "n": 1,
+          "positives": 0
+        }
+      },
+      "n_input_rows": 6145,
+      "purge": {
+        "after": {
+          "n": 1822,
+          "positives": 608
+        },
+        "before": {
+          "n": 2334,
+          "positives": 764
+        },
+        "purged_exact": {
+          "n": 512,
+          "positives": 156
+        },
+        "purged_inchikey_additional": {
+          "n": 0,
+          "positives": 0
+        }
+      }
+    }
+  },
+  "mode": "prep",
+  "paired_outside_pinned_pool": {
+    "CYP2D6": 224,
+    "CYP3A4": 349
+  },
+  "purge_note": "The PXR purge was applied to TDI head training rows only. Validation and test rows are not purged; each validation prediction row carries a purged flag so metrics can be recomputed without PXR-matched compounds.",
+  "pxr_structures": 513,
+  "pxr_structures_without_key": 0,
+  "script_sha256": "7e7a991cfdb1c9133c0b123ab8dddb1a47778c6e8fdb84bc5ed78680cd7a12ed",
+  "test_note": "The released CYP2D6 TDI test file has only 44 positive compounds, so CYP2D6 test metrics are noisy. CYP2D6 positive prevalence differs between train (21.7%) and test (5.9%).",
+  "train_tdi_rows": 6145
+}

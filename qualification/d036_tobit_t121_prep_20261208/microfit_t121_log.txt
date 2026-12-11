@@ -1,0 +1,76 @@
+compounds 12246 observed 10021 censored 23218 masked 15745
+split seconds 24.7 {'train': 11021, 'validation': 1225}
+Seed set to 20261101
+GPU available: True (mps), used: False
+TPU available: False, using: 0 TPU cores
+/Users/mileshuang/Desktop/tripwire-project/.venv/lib/python3.12/site-packages/lightning/pytorch/trainer/setup.py:175: GPU available but not used. You can set it by doing `Trainer(accelerator='gpu')`.
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+/Users/mileshuang/Desktop/tripwire-project/.venv/lib/python3.12/site-packages/lightning/pytorch/utilities/_pytree.py:21: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+/Users/mileshuang/Desktop/tripwire-project/.venv/lib/python3.12/site-packages/lightning/pytorch/trainer/connectors/data_connector.py:434: The 'train_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=7` in the `DataLoader` to improve performance.
+Trainable params: 2.0 M                                                         
+Non-trainable params: 0                                                         
+Total params: 2.0 M                                                             
+Total estimated model params size (MB): 8.102                                   
+Modules in train mode: 24                                                       
+Modules in eval mode: 0                                                         
+Total FLOPs: 0                                                                  
+/Users/mileshuang/Desktop/tripwire-project/.venv/lib/python3.12/site-packages/lightning/pytorch/trainer/connectors/data_connector.py:434: The 'val_dataloader' does not have many workers which may be a bottleneck. Consider increasing the value of the `num_workers` argument` to `num_workers=7` in the `DataLoader` to improve performance.
+`Trainer.fit` stopped: `max_epochs=3` reached.
+Seed set to 20261101
+standardization {"CYP1A2": {"mean": 5.446724042198778, "std": 0.6867845767674199}, "CYP2C9": {"mean": 5.432983170664206, "std": 0.6278854211106265}, "CYP2D6": {"mean": 5.560339819610778, "std": 0.77343983482477}, "CYP3A4": {"mean": 5.320691609764089, "std": 0.4972790197719228}}
+cells per task {"CYP1A2": {"train": {"observed": 3602, "censored": 3168}, "validation": {"observed": 410, "censored": 351}}, "CYP2C9": {"train": {"observed": 1084, "censored": 6039}, "validation": {"observed": 110, "censored": 686}}, "CYP2D6": {"train": {"observed": 1336, "censored": 5527}, "validation": {"observed": 139, "censored": 640}}, "CYP3A4": {"train": {"observed": 3052, "censored": 6081}, "validation": {"observed": 288, "censored": 726}}}
+GPU available: True (mps), used: False
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+Loading `train_dataloader` to estimate number of stepping batches.
+Trainable params: 2.0 M                                                         
+Non-trainable params: 0                                                         
+Total params: 2.0 M                                                             
+Total estimated model params size (MB): 8.102                                   
+Modules in train mode: 24                                                       
+Modules in eval mode: 0                                                         
+Total FLOPs: 0                                                                  
+`Trainer.fit` stopped: `max_epochs=3` reached.
+{
+ "bce_seconds": 77.84818315505981,
+ "bce_val_bce": [
+  0.5147888843324289,
+  0.4593319872832885,
+  0.4296030348358293
+ ],
+ "tobit_seconds": 77.96389770507812,
+ "tobit_nll": [
+  1.2599,
+  0.992,
+  0.8767
+ ],
+ "tobit_sigma": [
+  [
+   1.018,
+   1.02,
+   1.02,
+   1.028
+  ],
+  [
+   1.052,
+   1.061,
+   1.063,
+   1.08
+  ],
+  [
+   1.097,
+   1.12,
+   1.127,
+   1.146
+  ]
+ ],
+ "tobit_per_task_nll_last": [
+  1.0666,
+  0.6678,
+  0.8086,
+  0.9639
+ ],
+ "selected_epoch": 2,
+ "ratio_tobit_over_bce": 1.0014864129813772
+}

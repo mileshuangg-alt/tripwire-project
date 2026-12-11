@@ -1,0 +1,36 @@
+{
+  "config_version": "tdi_race_config_v1",
+  "decision": "D038, head race amendment of 2026-12-10",
+  "base_head_config_sha256": "118cb0a633619eebbaf2c2e46343bf18daa39275054a51d72251cd52d2c99f7e",
+  "base_head_config_use": "max_iter and tol of the logistic arm only",
+  "incumbent": {
+    "name": "incumbent_logistic_l2_100",
+    "l2": 100.0,
+    "member_metrics": "analysis/cyp_013_tdi_tune_20261210/tdi_tune_member_metrics.csv",
+    "member_metrics_sha256": "d298cd96105c7f007d45f35e71a67e719e38293c858c4cee0a93b64c38fc6fbc",
+    "note": "read from the earlier tuning run and not rerun"
+  },
+  "arms": {
+    "arm1_logistic_balanced": {"kind": "logistic", "l2": 100.0, "class_weight": "balanced"},
+    "arm2_lgbm_embedding": {
+      "kind": "lgbm_embedding",
+      "params": {"objective": "binary", "n_estimators": 300, "learning_rate": 0.03, "num_leaves": 15, "max_depth": 4, "min_child_samples": 20, "subsample": 0.8, "subsample_freq": 1, "colsample_bytree": 0.3, "reg_lambda": 5.0, "deterministic": true, "force_row_wise": true}
+    },
+    "arm3_lgbm_morgan": {
+      "kind": "lgbm_morgan",
+      "params": {"objective": "binary", "n_estimators": 300, "learning_rate": 0.03, "num_leaves": 15, "max_depth": 4, "min_child_samples": 20, "subsample": 0.8, "subsample_freq": 1, "colsample_bytree": 0.3, "reg_lambda": 5.0, "deterministic": true, "force_row_wise": true},
+      "fingerprint": "Morgan/ECFP4 radius 2, 2048 bits, binary, cyp/scripts/ecfp4.py (CYP-001 representation)"
+    }
+  },
+  "lightgbm_notes": "no early stopping and no validation data; random_state is the member's training seed; thread count is a recorded command-line setting, not a scientific constant; class weights none",
+  "candidate_order": ["incumbent_logistic_l2_100", "arm1_logistic_balanced", "arm2_lgbm_embedding", "arm3_lgbm_morgan"],
+  "selection": {
+    "metric": "AUPRC",
+    "aggregation": "mean over the 150 members of per-member validation AUPRC on the pinned development-matrix folds",
+    "per_isoform": true,
+    "tie_break": "earlier_in_candidate_order"
+  },
+  "data": "development matrix only; the race mode never loads the released TDI test file; PXR purge applies to training rows only",
+  "bias_note": "all race numbers are selection-biased (best of four per isoform, on top of the best-of-six l2 choice); the released-test-file score is the only unbiased figure",
+  "after_race": "the per-isoform winners are frozen in a new post-race head config; test scoring on the released TDI test file is run once with it"
+}

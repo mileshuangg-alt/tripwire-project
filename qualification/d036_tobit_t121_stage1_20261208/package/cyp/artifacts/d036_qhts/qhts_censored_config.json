@@ -1,0 +1,70 @@
+{
+  "decision": "D036",
+  "arm_family": "deferred censored-regression (Tobit) stage 1; design choices decided 2026-12-08",
+  "status": "frozen_at_GO_20261208",
+  "derived_from": {
+    "path": "cyp/artifacts/d036_qhts/qhts_pretrain_config.json",
+    "sha256": "e876718e4180e066d92832e44efc29688f36e5d013159b10d12713c94d0b1e40",
+    "note": "frozen BCE config, unchanged; every field not listed below is inherited from it"
+  },
+  "dataset": {
+    "path": "cyp/data/qhts_pretrain/prepared_v2/qhts_pretrain_v2.csv",
+    "sha256": "54d63e62765d302f64364358c21c44964984804d8b765f2b158dc5256d6a5caf",
+    "report_path": "cyp/data/qhts_pretrain/prepared_v2/dedup_report_v2.json",
+    "report_sha256": "310141fa0f07281d715c4662c49fb73cd6cd4f95fa93345b6e6e3084d3f4ee14",
+    "v1_columns_identical_to": {
+      "path": "cyp/data/qhts_pretrain/prepared_v1/qhts_pretrain_v1.csv",
+      "sha256": "50a77331684c6b9675b7ddbcf715749dfaf523366232f51350b64baeb14324ce"
+    },
+    "floor_columns": "{isoform}_floor_pAC50: for an Inactive label, 6 - log10(highest concentration (uM) with a reported 'Activity at' value), lowest over the compound's Inactive records in that assay; empty if the compound has no concentration values (censored term masked)"
+  },
+  "tasks": [
+    "CYP1A2",
+    "CYP2C9",
+    "CYP2D6",
+    "CYP3A4"
+  ],
+  "task_assays": {
+    "CYP1A2": 410,
+    "CYP2C9": 883,
+    "CYP2D6": 891,
+    "CYP3A4": 884
+  },
+  "label": "Active: observed pAC50 (median over the compound's Active records); Inactive: left-censored at the per-compound floor; Inconclusive ignored; Active+Inactive conflict = no label; untested = masked",
+  "loss": "Tobit censored regression on standardized pAC50: Gaussian NLL for actives, -log Phi((floor - mean)/sigma) for inactives; pooled masked mean over cells (same reduction as the BCE arm)",
+  "sigma": "learned, one log-sigma per isoform (4 parameters), initial value 0 (sigma = 1 in standardized units), part of the head and discarded with it",
+  "target_standardization": "per isoform, mean and standard deviation of the TRAIN-partition actives; floors use the same transform; recorded in each stage record",
+  "potency_noise_in_actives": "none: all actives equal weight, no curve-class weighting, no dropping near the 4.4 threshold",
+  "epochs": 50,
+  "epoch_selection": "lowest macro (mean over the four assays) validation Tobit NLL; exact tie keeps the earlier epoch",
+  "validation": "whole-Butina-cluster (Morgan r2 2048 bits, distance cutoff 0.30) split to the nearest ~10%, the screening-stage method and split seed 20261001",
+  "schedule_and_batch": "the consuming arm's own: updated-T121 trial_121 sampled_config, or C0 (c0_for_d007)",
+  "encoder_transfer": "message-passing encoder only; pretraining head, aggregation, batch norm, optimizer and scheduler discarded",
+  "fine_tune": "all weights trainable; fresh heads; optimizer and scheduler restart at each stage; existing recipe unchanged",
+  "seeds": [
+    20261101,
+    20261102,
+    20261103
+  ],
+  "encoders": "one independent stage-1 encoder per seed id per arm; never shared across seeds or arms",
+  "bases": {
+    "order": [
+      "c0 (first pass, one stage-1 encoder per seed, 150 cells)",
+      "updated-T121 (3 screening replicates, 450 cells; launch needs its own decision)"
+    ]
+  },
+  "comparison": {
+    "primary": "paired cell by cell, identical cells and seeds, with the matching BCE arm (arm 4 for C0, arm 2 for updated-T121)",
+    "reference": "paired with the frozen baseline (c0_full_matrix_v1 for C0; r_s1-r_s3 for updated-T121)"
+  },
+  "wall_time_caps": {
+    "stage_1_c0": "15 min per encoder job (as for the BCE arm)",
+    "cell_task": "30 min (as for the BCE arm)"
+  },
+  "not_authorized_by_this_file": [
+    "any GPU run or Slurm submission (separate explicit GO after phase A evidence)",
+    "the updated-T121 stage",
+    "replication of the C0 run",
+    "scoring or tuning on the 736 internal test or the 750 challenge set"
+  ]
+}

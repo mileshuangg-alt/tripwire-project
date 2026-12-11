@@ -286,10 +286,11 @@ INDEX = (REPO / "gui" / "index.html").read_text()
 
 
 def test_cards_show_potencies_profile_and_collapsed_detail():
-    for text in ('"PXR EC50"', '"CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"', "Predicted interaction profile:", "rep.profile.text",
+    for text in ('"PXR EC50"', '"CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"', "box.appendChild(flagBlock(",
                  "Concentration-dependent detail", 'el("details", "detail")'):
         assert text in INDEX, text
-    assert INDEX.index('"PXR EC50"') < INDEX.index("Predicted interaction profile:") < INDEX.index("box.appendChild(detailBlock(rep))")
+    assert INDEX.index("box.appendChild(flagBlock(") < INDEX.index("box.appendChild(headDetail(v, rep))")
+    assert INDEX.index("function headDetail") < INDEX.index('"PXR EC50"') < INDEX.index("function drugPanel")   # potencies live inside the drop-down
     assert " open" not in INDEX[INDEX.index('el("details", "detail")'):][:60]        # collapsed by default
 
 

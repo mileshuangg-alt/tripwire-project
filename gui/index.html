@@ -140,7 +140,7 @@
   .dock { position: absolute; top: 2.5%; bottom: 2.5%; width: 28%; font-size: calc(var(--u) * 1.5); overflow: auto; pointer-events: auto; background: rgba(255, 250, 240, 0.95);
     color: var(--ink); border: 3px solid var(--ink); box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5); animation: dockin 0.35s ease-out; }
   .dock.a { left: 1.5%; } .dock.b { right: 1.5%; }
-  .dock { display: flex; flex-direction: column; font-size: max(12px, calc(var(--u) * 1.6)); overflow: hidden; }
+  .dock { display: flex; flex-direction: column; font-size: max(12px, calc(var(--u) * 1.6)); overflow-x: hidden; overflow-y: auto; }
   .dock .drug { flex: 1; min-width: 0; display: flex; flex-direction: column; border: 0; border-top: 9px solid var(--amber); background: transparent; padding: 8px 8px 8px; margin: 0; }
   .dock .drug.b { border-top-color: var(--teal); }
   .dock .drug h3 { font-size: 1.3em; line-height: 1.1; overflow-wrap: anywhere; margin-bottom: 8px; white-space: nowrap; }
@@ -161,6 +161,25 @@
   details.detail table { border-collapse: collapse; width: 100%; margin: 4px 0; font-variant-numeric: tabular-nums; }
   details.detail td, details.detail th { text-align: left; padding: 1px 4px 1px 0; }
   details.detail ul { margin: 4px 0 0 16px; padding: 0; }
+  .vbadge { display: inline-block; font-weight: bold; padding: 2px 8px; border: 2px solid var(--ink); background: #eee; letter-spacing: 0.5px; }
+  .vbadge[data-tier="HIGH RISK"], .vbadge[data-tier="HIGH"] { background: #f2b3a0; }
+  .vbadge[data-tier="MODERATE"] { background: #ffe0a3; }
+  .vbadge[data-tier="LOW"] { background: #e9efc4; }
+  .vbadge[data-tier="NO MEANINGFUL DDI"] { background: #d9efe9; }
+  .verdict { border-top: 2px solid var(--ink); border-left: 4px solid #b9a77f; background: #f1e6c8; padding: 6px 6px; margin-top: 6px; }
+  .verdict .vd { line-height: 1.3; margin-top: 5px; }
+  .verdict .vn { font-size: 1.5em; line-height: 1.15; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .verdict .vnl { font-size: 0.5em; color: var(--muted); }
+  .victim { border-top: 2px dashed var(--ink); margin-top: 6px; padding-top: 4px; }
+  .victim .ml { font-size: 0.85em; font-weight: bold; color: var(--muted); }
+  .victim .vnote { font-size: 0.85em; color: #7a4b00; font-style: italic; margin-top: 3px; }
+  .extra { border-top: 2px solid var(--ink); padding: 4px 0; }
+  .extra .metric { border-top: 0; min-height: 0; padding: 2px 0; }
+  .extra .metric .mv { font-size: 1.3em; }
+  .extra .annot { font-size: 0.85em; color: #7a4b00; font-style: italic; }
+  details.detail > summary { cursor: pointer; font-weight: bold; color: var(--ink); padding: 5px 8px; border: 2px solid var(--ink); background: #e8dcb8; list-style: none; }
+  details.detail > summary::before { content: "\25B8  "; } details.detail[open] > summary::before { content: "\25BE  "; }
+  details.detail > .potency, details.detail > .metric, details.detail > .annot { margin-top: 6px; }
   @keyframes dockin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   #liverTop { position: absolute; left: 31%; right: 31%; top: 2.5%; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
   #liverTop .btn { pointer-events: auto; padding: 5px 12px; font-size: 14px; background: var(--cream); color: var(--ink); border-color: var(--ink); }
@@ -409,6 +428,13 @@ async function loadPanel() {
       if (r.ok) { S.report = j; S.reportError = null; } else S.reportError = j.reason || j.error || "error " + r.status;
     } catch (e) { S.reportError = "backend not reachable"; }
   } else S.reportError = "mock mode";
+  S.verdicts = null; S.verdictsError = "not loaded";
+  if (!MOCK) {
+    try {
+      const r = await fetch(API + "/api/panel_verdicts"); const j = await r.json();
+      if (r.ok) { S.verdicts = j; S.verdictsError = null; } else S.verdictsError = j.reason || j.error || "error " + r.status;
+    } catch (e) { S.verdictsError = "backend not reachable"; }
+  } else S.verdictsError = "mock mode";
 }
 function enterSelect() { setPhase("select"); S.selected = []; renderSelection(); fit(); }
 
@@ -509,20 +535,45 @@ function metric(label, text) {
   m.appendChild(v); return m;
 }
 function sig(v, n) { return v === null || v === undefined || !isFinite(v) ? "unavailable" : Number(v.toPrecision(n)).toString(); }
-function detailBlock(rep) {
-  const det = el("details", "detail"); det.appendChild(el("summary", "", "Concentration-dependent detail"));
-  det.appendChild(el("div", "", rep.detail.scenario));
-  const t = el("table"); const hr = el("tr"); ["Isoform", "IC50 (" + UM + ")", "Ratio", "Result"].forEach((x) => hr.appendChild(el("th", "", x))); t.appendChild(hr);
-  ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"].forEach((e) => {
-    const c = rep.cyp[e], tr = el("tr");
-    [e, sig(c.ic50_uM, 4), sig(c.ratio, 4), c.passes === null ? "unavailable" : (c.passes ? "pass" : "fail")].forEach((x) => tr.appendChild(el("td", "", x)));
-    t.appendChild(tr);
-  });
+function metricPlain(label, text, unit) {
+  const m = el("div", "metric"); m.appendChild(el("div", "ml", label));
+  const v = el("div", "mv"); v.appendChild(document.createTextNode(text)); if (unit) v.appendChild(el("span", "mu", unit));
+  m.appendChild(v); return m;
+}
+function flagBlock(eff) {                         // one flag per panel: this drug acting on the other (perpetrator direction only)
+  const box = el("div", "verdict");
+  if (!eff) { box.appendChild(el("div", "vd", "Reading the pair...")); return box; }
+  const badge = el("span", "vbadge", eff.badge); badge.dataset.tier = eff.badge; box.appendChild(badge);
+  box.appendChild(el("div", "vd", eff.body));
+  return box;
+}
+function headDetail(v, rep) {                    // all head tables, collapsed by default
+  const d = v.details, det = el("details", "detail"); det.appendChild(el("summary", "", "Concentration-dependent detail"));
+  const pot = el("div", "potency");                                  // the five potency predictions, unchanged
+  pot.appendChild(metric("PXR EC50", fmtUM(rep.pxr.ec50_uM)));
+  ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"].forEach((e) => pot.appendChild(metric(e + " IC50", fmtUM(rep.cyp[e].ic50_uM))));
+  det.appendChild(pot);
+  det.appendChild(metricPlain("CYP3A4 TDI probability", sig(v.rows.tdi_3a4_probability, 2), ""));
+  det.appendChild(metricPlain("PXR pEC50", sig(v.rows.pxr_pec50, 3), ""));
+  det.appendChild(metricPlain("PXR Emax", sig(v.rows.pxr_emax_log2fc, 3), "log2 fold"));
+  det.appendChild(el("div", "annot", v.rows.tdi_2d6.label + " " + sig(v.rows.tdi_2d6.probability, 2) + ": " + v.rows.tdi_2d6.note));
+  if (v.verdict === "TDI") det.appendChild(el("div", "", v.detail_line + ". Magnitude not quantified: it requires kinact, which isn't predictable with the current data available."));
+  det.appendChild(el("div", "", "Declared concentration " + sig(d.conc_uM, 3) + " " + UM + " for every drug."));
+  const t = el("table"); const hr = el("tr"); ["Head", "Value", "Note"].forEach((x) => hr.appendChild(el("th", "", x))); t.appendChild(hr);
+  const row = (a, b, c) => { const tr = el("tr"); [a, b, c || ""].forEach((x) => tr.appendChild(el("td", "", x))); t.appendChild(tr); };
+  row("CYP3A4 Ki", sig(d.cyp3a4_ki_uM, 4) + " " + UM, "IC50 / 2 (Cheng-Prusoff)");
+  row("Reversible leg", sig(d.reversible_leg, 4), "1 / (1 + [I] / Ki)");
+  row("Model bound (not expected exposure)", sig(d.exposure_multiple_reference_substrate, 4) + "x", "static-equation bound under an assumed fm = " + sig(d.reference_fm, 2) + " (a substrate cleared only by CYP3A4); false for most drugs");
+  row("CYP3A4 TDI probability", sig(v.rows.tdi_3a4_probability, 3), "150-member mean, SD " + sig(d.tdi_3a4_member_sd, 2) + "; route-out at or above " + sig(d.tdi_threshold, 2));
+  row("CYP2D6 TDI probability", sig(v.rows.tdi_2d6.probability, 3), "SD " + sig(d.tdi_2d6_member_sd, 2) + ". " + v.rows.tdi_2d6.note);
+  row("PXR pEC50", sig(v.rows.pxr_pec50, 3), "EC50 " + sig(d.pxr_ec50_uM, 3) + " " + UM + "; model SD " + sig(d.pxr_pec50_model_sd, 2));
+  row("PXR Emax (log2 fold)", sig(v.rows.pxr_emax_log2fc, 3), "fold " + sig(v.rows.pxr_emax_fold, 3) + "; model SD " + sig(d.pxr_emax_model_sd, 2));
+  row("Unbound Cmax", sig(d.unbound_cmax_uM, 3) + " " + UM, "frozen route 2 input, parent molecular weight");
+  row("Induction response", sig(d.induction_response, 3), "(2^Emax - 1) [I] / (EC50 + [I]) at the unbound Cmax");
+  row("Induction score", sig(d.induction_relative_to_reference * 100, 3) + "%", "of " + d.reference_inducer + " (anchor 100%); strong edge " + sig(d.induction_strong_edge * 100, 3) + "% = lowest FDA strong inducer; no AUC ratio");
   det.appendChild(t);
-  const sc = rep.pxr.screen;
-  det.appendChild(el("div", "", "PXR screen log2fc " + sig(sc.mean_log2fc, 4) + "; 2^log2fc = " + sig(sc.fold, 4) + " against the " + sig(rep.detail.induction_fold_cutoff, 3) + "-fold line: " + (sc.passes === null ? "unavailable" : (sc.passes ? "pass" : "fail")) + "."));
-  det.appendChild(el("div", "", "State: " + rep.detail.state));
-  const ul = el("ul"); rep.detail.notes.forEach((n) => ul.appendChild(el("li", "", n))); det.appendChild(ul);
+  const ul = el("ul"); ["Exposure tiers are proposals, not frozen.", "Induction: strong tier only; moderate and weak tiers are unset."].forEach((n) => ul.appendChild(el("li", "", n)));
+  det.appendChild(ul);
   return det;
 }
 function drugPanel(d, idx) {
@@ -530,20 +581,22 @@ function drugPanel(d, idx) {
   const h = el("h3", "", d.display_name); if (S.lastData && S.lastData.mode === "mock") h.appendChild(el("span", "mocktag", "MOCK"));
   box.appendChild(h);
   const rep = S.report && S.report.drugs && S.report.drugs[d.name];
-  if (!rep) { box.appendChild(el("div", "profile", "The saved panel report is unavailable" + (S.reportError ? " (" + S.reportError + ")" : "") + ".")); return box; }
-  const pot = el("div", "potency");
-  pot.appendChild(metric("PXR EC50", fmtUM(rep.pxr.ec50_uM)));
-  ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"].forEach((e) => pot.appendChild(metric(e + " IC50", fmtUM(rep.cyp[e].ic50_uM))));
-  box.appendChild(pot);
-  const pr = el("div", "profile"); pr.appendChild(el("div", "ml", "Predicted interaction profile:"));
-  pr.appendChild(el("div", "pt", rep.profile.text)); box.appendChild(pr);
-  box.appendChild(detailBlock(rep));
+  const v = S.verdicts && S.verdicts.drugs && S.verdicts.drugs[d.name];
+  if (!rep || !v) { box.appendChild(el("div", "profile", "The saved panel report is unavailable" + (S.reportError ? " (" + S.reportError + ")" : "") + (S.verdictsError ? " (" + S.verdictsError + ")" : "") + ".")); return box; }
+  box.appendChild(flagBlock(S.pair && S.pair.flags ? S.pair.flags[d.name] : null));   // flag and explanation first
+  box.appendChild(headDetail(v, rep));                               // clickable drop-down: potencies, TDI and induction numbers, equations
   return box;
+}
+function renderDocks() {
+  const [a, b] = S.lastData.drugs;
+  [["dockA", a, 0], ["dockB", b, 1]].forEach(([id, d, i]) => { const dock = $(id), top = dock.scrollTop; dock.replaceChildren(drugPanel(d, i)); dock.scrollTop = top; });
 }
 function enterLiver() {
   if (S.phase !== "ready" || !S.lastData) return;
   const data = S.lastData, [a, b] = data.drugs;
-  [["dockA", a, 0], ["dockB", b, 1]].forEach(([id, d, i]) => { const dock = $(id); dock.replaceChildren(drugPanel(d, i)); dock.scrollTop = 0; });
+  S.pair = null; renderDocks();
+  fetch(API + "/api/pair_verdict?drug_a=" + encodeURIComponent(a.name) + "&drug_b=" + encodeURIComponent(b.name))
+    .then((r) => r.ok ? r.json() : null).then((j) => { if (j && S.lastData === data) { S.pair = j; renderDocks(); } }).catch(() => {});
   $("liverTitle").textContent = a.display_name + " and " + b.display_name + ": model predictions";
   setPhase(REDUCED ? "liver" : "zoomin");
   say("Viewing the model predictions. Press Esc or Back to body to return.");

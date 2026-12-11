@@ -6895,8 +6895,6 @@ Each phase is launched only after the output of the previous phase has been repo
 
 **Still undecided.** The unit of the cluster-bootstrap confidence interval is to be taken from the project's existing cluster-bootstrap definition once located; an explicit decision entry is required before the analysis is run. The global working-rule wording on benchmarking through Slurm remains pending; an explicit decision entry is required.
 
----
-
 # D037 — PXR Induction Arm: Two-Head pEC50 and Emax Model on the OpenADMET PXR Challenge Data (Tripwire-PXR-005)
 
 **Decision date:** 2026-12-10
@@ -6958,4 +6956,471 @@ This is a recorded deviation from the interactive-only benchmark rule above, as 
 4. **Earlier run.** Production job 3562168 ran under the earlier single-job wrapper; this amendment does not change that run. Its final state, outputs and whether its predict step ran are UNKNOWN as of this entry.
 
 **Not authorized by this amendment:** any Slurm submission beyond what D037 and Amendments 1-2 already state; scoring against the unblinded TEST_BLINDED labels; use of the consumed D014 holdout; a single-task control; any change to D014, D018, D020 or D036. Evidence and execution record: `notes/Tripwire_PXR_005.md`.
+
+---
+
+# D038 — Time-Dependent Inhibition (TDI) Head for the CYP Arm on a Frozen Updated-T121 Encoder (CYP, additive; reconsiders the deferred TDI scope)
+
+**Decision date:** 2026-12-10
+
+**Status:** Approved. The TDI head is implemented. The development-matrix work (fit, L2 tuning, three-arm head race) and the once-only test scoring are complete: scoring was run once on 2026-12-10 with the frozen post-race head config (`cyp/artifacts/d038_tdi/tdi_head_config_v3.json`, SHA-256 `0c78ac90e3e614cddfa8df8abbf942e8cbfd99ca497fca6960c4f834920b71b3`). Results are in `notes/Tripwire_CYP_013.md` sections 14 and 15 and `analysis/cyp_013_tdi_report_20261210/tdi_final_report.md`. No production submission is authorized.
+
+## Decision and scope
+
+Context: D007, D015, D021, D022, D036, the section "Submission track and TDI scope" and `notes/Tripwire_CYP_013.md`.
+
+1. **Scope.** CYP arm only. The PXR arm and the composite flag logic are not touched. This is the separate approval that the section "Submission track and TDI scope" required to reconsider the deferred TDI track as stretch scope. The TDI track must not jeopardize the direct-inhibition submission. The text of that section is not edited.
+2. **Model.** A TDI classification head trained on the frozen updated-T121 encoder; updated T121 is the base. The direct-inhibition output stays untouched and is checked by hash. A joint shared-encoder head is rejected because it would change the frozen output. A separate model is not chosen.
+3. **Labels.** Only compounds with paired TDI and pIC50 data are labeled, from `cyp-challenge-TRAIN_TDI.csv` (preserved at `cyp/data/openadmet_tdi_train_release_2026-12-10/`; Hugging Face `openadmet/cyp-challenge-train-test`, revision `5ab9dd9daee4dd98840ad585455a2b5aa386f5d0`; SHA-256 `b458f599a792412292664386e8f18adc5d4a4129d6bd212ae80a60fb9b96bb60`). Paired rows: CYP3A4 2,334 with 764 positives; CYP2D6 1,493 with 324 positives. One-arm rows (CYP3A4 1,250 observed against 1,249 stated in the scope, unresolved by one; CYP2D6 4) are never labels and are excluded from all supervision and metrics. Labels are single 30-minute preincubation endpoints on fluorescent Supersomes and are not kinetics.
+4. **PXR purge.** The 513 held-out structures of the OpenADMET PXR challenge (`pxr/data/openadmet_pxr_release_2026-11-15/pxr-challenge_TEST_BLINDED.csv`) are removed from TDI head training only, not from the frozen inhibition output. An exact-SMILES match finds 512 paired CYP3A4 rows (156 positive), leaving 1,822 with 608 positive. CYP2D6 is unaffected (1,493, 324 positive). A full-InChIKey match is to be run during implementation and its additional removals reported.
+5. **Splits.** The pinned splits (`cyp/artifacts/cyp_baseline/molecule_split_assignments.csv` and the D007 split manifests) are kept. All paired rows lie inside the pinned pool.
+6. **Metrics.** AUPRC primary, AUROC secondary, per isoform. The report notes that the CYP2D6 test file has only 44 positives, so CYP2D6 test metrics are noisy (positive prevalence 5.9% in the test file against 21.7% in train).
+7. **Test scoring.** Scoring on the released TDI test file (`cyp/data/openadmet_unblinded_release_2026-11-06/cyp-challenge-TEST-UNBLINDED_TDI.csv`; 747 paired CYP3A4 with 232 positive, 741 paired CYP2D6 with 44 positive) is approved as a separate step after training, reported per isoform. Any production Slurm submission still requires prior per-unit benchmarking with extrapolation against requested wall time, in the form in force under the D036 benchmarking part.
+8. **Branch.** Work is on the existing side branch `cyp-012-qhts-pretrain` (HEAD `d9352ef` at opening). A branch `cyp-013-tdi-head` was created briefly at the same commit with no commits of its own and was not used.
+
+## Not authorized
+
+- any change to D007, D015, D021, D022, D036 or the frozen inhibition output;
+- any run beyond this entry;
+- any Slurm submission;
+- use of one-arm rows as labels or in metrics.
+
+## Governing principle
+
+The TDI head is additive: it is trained on paired labels only, on a frozen encoder, and leaves the frozen direct-inhibition output unchanged and hash-verified.
+
+## TDI head setting (approved 2026-12-10)
+
+**Status of this part:** Approved, 2026-12-10. The text above this part is unchanged. It authorizes no run, no submission and no scoring.
+
+**Decision and scope.** The TDI head is L2-regularised logistic regression on standardized frozen-encoder embeddings, with l2 = 1.0, max_iter 100, tol 1e-8, an unpenalized intercept and no class weights. The setting is untuned. The values are those in `cyp/artifacts/d038_tdi/tdi_head_config_v1.json` (SHA-256 `118cb0a633619eebbaf2c2e46343bf18daa39275054a51d72251cd52d2c99f7e`). The `status` text inside that file still reads proposed and is left unchanged so that its hash stays fixed; the approval is recorded here.
+
+**Not authorized by this part.**
+
+- any run, Slurm submission or scoring;
+- any tuning of the head setting or any change to its values without a further explicit decision;
+- any change to the items or not-authorized list of D038 above.
+
+## Local interactive timing benchmark (decided 2026-12-10)
+
+**Status of this part:** Decided, 2026-12-10. It amends item 7 of D038 for D038 only; the text of item 7 above is left unchanged and its benchmarking wording is superseded by this part. It authorizes no production run and no submission.
+
+**Decision and scope.** The D038 per-unit timing benchmark for the TDI head is run locally and interactively, on CPU, on the machine that holds the 150 updated-T121 checkpoints, and not through Slurm batch. This applies to D038 TDI head timing only. The extrapolation rule is unchanged: per-member seconds times 150 is compared against the requested wall time before any production training submission. D036 and its benchmarking part are untouched, and the pending question on the global rule wording on benchmarking through Slurm is not resolved by this part.
+
+**Not authorized by this part.**
+
+- any production run on CoreHPC or Slurm, each of which needs its own explicit decision entry;
+- any submission;
+- any change to D036, its benchmarking part or the global working-rule wording;
+- any change to the other items or not-authorized list of D038.
+
+## L2 strength tuning on the development matrix before test scoring (decided 2026-12-10)
+
+**Status of this part:** Decided, 2026-12-10. It amends the part "TDI head setting (approved 2026-12-10)" for the L2 strength only: that part's untuned l2 = 1.0 and its restriction on tuning are superseded by this part, and the earlier text is left unchanged. It authorizes no CoreHPC or Slurm run.
+
+**Decision and scope.**
+
+1. **Tuning.** Before test scoring, the L2 strength of the approved logistic head is tuned on the pinned development matrix only (150 members, validation folds). The released TDI test file is never loaded during tuning. The head class is unchanged: L2 logistic regression on the frozen updated-T121 embeddings; only l2 varies.
+2. **Frozen grid.** l2 in {0.1, 1, 10, 100, 1000, 10000}.
+3. **Frozen selection rule.** Per isoform, the l2 with the highest mean over the 150 members of per-member validation AUPRC. An exact tie goes to the larger l2. If a winner is at either grid edge it is reported, and the grid is not extended without a new decision.
+4. **Reference check.** l2 = 1.0 must reproduce the earlier development-matrix metrics (`analysis/cyp_013_tdi_dev_20261210/tdi_member_metrics.csv`), or the run stops.
+5. **Selection bias.** The winner's development AUPRC is selection-biased (best of six values). The test-file score is the unbiased figure.
+6. **Test scoring.** After the tuned winners are frozen in a new configuration, scoring on the released TDI test file is run once, with the existing explicit authorization switches, as an ensemble of the 150 members, reported per isoform. The CYP2D6 numbers are descriptive because the test file has only 44 positives. The frozen tuning configuration is `cyp/artifacts/d038_tdi/tdi_l2_tuning_config_v1.json` (SHA-256 `e5ba25766a0e6e4b981d697705cd23885c4bef79e63ba9d08c12b712635f24cd`, added 2026-12-10 when frozen; it records `base_head_config_sha256` `118cb0a6...`, the grid above and the per-isoform AUPRC rule with the larger-l2 tie break). The v1 head configuration (`cyp/artifacts/d038_tdi/tdi_head_config_v1.json`, SHA-256 `118cb0a633619eebbaf2c2e46343bf18daa39275054a51d72251cd52d2c99f7e`) is not edited. Added 2026-12-10: the winners were frozen in `cyp/artifacts/d038_tdi/tdi_head_config_v2.json` (SHA-256 `1c02a2263f980a3afd98a47723d0f64540d33e77b49a4f3140dfd30a0bedebe0`).
+7. **Pre-tuning head.** The approved l2 = 1.0 setting stays on record as the pre-tuning head.
+
+**Not authorized by this part.**
+
+- any grid extension;
+- any change to the head class, features, folds or other settings;
+- repeating test scoring;
+- any CoreHPC or Slurm run.
+
+## Three-arm head race on the development matrix before test scoring (decided 2026-12-10)
+
+**Status of this part:** Decided, 2026-12-10. It supersedes the plan, in the part "L2 strength tuning on the development matrix before test scoring", to score the test file with the frozen v2 head configuration (`cyp/artifacts/d038_tdi/tdi_head_config_v2.json`, SHA-256 `1c02a2263f980a3afd98a47723d0f64540d33e77b49a4f3140dfd30a0bedebe0`). The v1 and v2 configurations stay unchanged as records, and the earlier text is left unchanged. The test file stays sealed. It authorizes no CoreHPC or Slurm run.
+
+**Decision and scope.**
+
+1. **Reason.** The development-matrix validation results of the tuned logistic head (mean AUPRC 0.561 for CYP3A4 and 0.342 for CYP2D6 at l2 = 100) were not judged satisfactory.
+2. **Common basis.** A head race on the development matrix only, before any test scoring. All arms use the same 150 members, pinned folds, label rule and PXR purge (training only). Selection is per isoform by the mean over the 150 members of per-member validation AUPRC.
+3. **Incumbent reference.** The l2 = 100 logistic result, read from `analysis/cyp_013_tdi_tune_20261210/tdi_tune_member_metrics.csv` (SHA-256 `d298cd96105c7f007d45f35e71a67e719e38293c858c4cee0a93b64c38fc6fbc`) and not rerun.
+4. **Arms.** Arm 1: the same logistic head at l2 = 100 with balanced class weights. Arm 2: LightGBM on the 600-dimensional frozen-encoder embeddings. Arm 3: LightGBM on Morgan/ECFP4 radius 2, 2048 bits (the CYP-001 representation, `cyp/scripts/ecfp4.py`).
+5. **LightGBM configuration.** One frozen configuration for arms 2 and 3, untuned and without early stopping: objective binary, n_estimators 300, learning_rate 0.03, num_leaves 15, max_depth 4, min_child_samples 20, subsample 0.8 with subsample_freq 1, colsample_bytree 0.3, reg_lambda 5.0, no class weights, random_state equal to the member's training seed, deterministic and force_row_wise on. The thread count is a recorded command-line setting. The configuration file is `cyp/artifacts/d038_tdi/tdi_race_config_v1.json` (SHA-256 `f0a81cdf755de2f8a16701985d638efd8ac9a3720e4f183d559e62b59c8fc1b3`, added 2026-12-10 when frozen).
+6. **Winner rule.** Per isoform, the highest mean validation AUPRC among four candidates: the incumbent and arms 1 to 3. An exact tie goes to the earlier in the order incumbent, arm 1, arm 2, arm 3. The two isoforms may have different winners.
+7. **Selection bias.** All race numbers are selection-biased (best of four per isoform, on top of the earlier best-of-six l2 choice). The test-file score is the only unbiased figure, and the CYP2D6 test numbers are descriptive (44 positives).
+8. **Test scoring and timing.** The per-isoform winner then receives the once-only test scoring, using a new frozen post-race configuration. The test file is not loaded during the race. Timing is benchmarked locally and interactively, per the part "Local interactive timing benchmark", before the full race.
+
+**Not authorized by this part.**
+
+- any change to the LightGBM settings, grid or arms after freezing;
+- any early stopping;
+- any test scoring before the post-race configuration is frozen;
+- repeating test scoring;
+- any CoreHPC or Slurm run.
+
+---
+
+# D039 — TDI Test Labels Kept Sealed Until the Single TDI Test-Scoring Run (all Tripwire, standing constraint)
+
+**Decision date:** 2026-12-10
+
+**Status:** Approved, standing, in effect from the decision date and applying throughout all Tripwire. It authorizes no run and no scoring.
+
+## Decision and scope
+
+Context: D038 and `notes/Tripwire_CYP_013.md`.
+
+**Fact.** OpenADMET unblinded the CYP challenge test set on 2026-11-04, including the TDI test labels (Hugging Face commit "Unblind activity data", `53cf6cc6b2c593359d2802a4710046663d7a43e7`, stamped 2026-11-05T01:55:55Z). The unblinded release is already in the repository at `cyp/data/openadmet_unblinded_release_2026-11-06/`. Its inhibition and PXR labels were used in earlier one-shot scoring, as recorded.
+
+**Constraint.** The TDI test labels are kept sealed by self-discipline. No TDI label file (the released TDI test file, or any file containing TDI ground-truth labels for the 750 test compounds) is read, opened or parsed by the assistant, and no code run reads one, until the single TDI test-scoring run is explicitly called for. No re-pin and no re-download of the dataset repository is ordered.
+
+**Purpose.** The record shows that the TDI test scoring is a single run of heads frozen from development-matrix data alone, run after the labels became public.
+
+**Prior exposure, stated as fact.** Before this constraint, the label counts of the TDI test file (paired rows and positives per isoform: CYP3A4 747 paired with 232 positive, CYP2D6 741 paired with 44 positive) were read in the CYP-013 data audit, and the CYP2D6 positive count appears in the approved D038 plan wording. No head setting, tuning choice, race arm or selection used the test file: every fit, tune and race run is recorded with the test file not loaded.
+
+## Not authorized
+
+- reading, opening or parsing any TDI test label file, by the assistant or by any code run, before the single TDI test-scoring run is explicitly called for;
+- using the TDI test file for any head setting, tuning choice, race arm or selection;
+- any change to D038 or to the frozen head configurations.
+
+## Governing principle
+
+The TDI test labels stay sealed until the one explicitly called-for scoring run of heads frozen from development-matrix data alone.
+
+---
+
+# D040 — GUI CYP3A4 TDI Route-Out Threshold Frozen at 0.40 (GUI backend and results screen only)
+
+**Decision date:** 2026-12-10
+
+**Status:** Approved and frozen for the GUI backend and results screen only. It authorizes no head change, training, refit, or change to any other cutoff.
+
+## Decision and scope
+
+Context: D038, D039 and `notes/Tripwire_CYP_013.md`.
+
+1. **Threshold.** The GUI working `TDI_THRESHOLD` for the CYP3A4 TDI route-out is frozen at 0.40 on the 150-member ensemble mean CYP3A4 TDI probability from the persisted D038 v3 heads. The comparison is inclusive: a drug with probability at or above 0.40 routes to the TDI card. It replaces the earlier working threshold of 0.8.
+2. **Form.** The value is held as the named constant `TDI_THRESHOLD` in `gui_backend/config.py`.
+3. **Unchanged.** The tier boundaries of the non-TDI exposure-multiple badge remain unfrozen and proposed.
+
+## Evidence
+
+Reference-set check: `analysis/cyp3a4_tdi_reference_check_20261210/` (`overlap_by_row.csv`, `surviving_core.csv`, `scored/scored.csv`). The reference file has 63 rows (47 core). After SMILES-only overlap removal against TRAIN_TDI, TRAIN_inhibition and the qHTS pretraining files, 38 core rows are clear of the TDI and inhibition training files (22 TDI, 16 clean) and 22 of those are also clear of qHTS (11 TDI, 11 clean).
+
+| Cutoff | Literature TDI firing (22) | Literature clean firing (16) |
+|---|---|---|
+| 0.80 | 0 (maximum score 0.698, verapamil) | 0 |
+| 0.45 | 10 | 0 |
+| 0.40 | 14 | 0 |
+| 0.30 | 17 | 3 (iptacopan 0.398, paclitaxel 0.358, vandetanib 0.349) |
+
+At 0.40 on the 22 qHTS-clear rows, 8 of 11 TDI and 0 of 11 clean fire. AUROC is 0.878 on all 38 rows and 0.926 on the qHTS-clear rows.
+
+## Limitations
+
+- The highest literature-clean score is 0.398 (iptacopan); 0.40 lies 0.002 above it.
+- The threshold was chosen on this reference set; the set is not an independent validation.
+- Missed literature TDIs at 0.40 include clarithromycin, erythromycin, troleandomycin, isoniazid and dihydralazine. On the 15-drug GUI panel, paroxetine (0.651), mirabegron (0.612) and verapamil (0.698) are at or above 0.40; ritonavir (0.314), itraconazole (0.317), clarithromycin (0.182) and erythromycin (0.138) are below it.
+- Reference labels come from mixed HLM and recombinant literature systems; the head was trained on a single 30-minute preincubation endpoint.
+
+## Not authorized
+
+- any change to the D038 heads, the frozen head configurations, training or refit under this record;
+- use of the 0.40 value as a cutoff, flag or clinical risk category outside the GUI route-out;
+- freezing the exposure-multiple badge tiers;
+- any claim that the threshold is independently validated.
+
+## Governing principle
+
+The GUI TDI route-out uses one named, frozen cutoff on the 150-member ensemble mean CYP3A4 TDI probability, chosen with its limits stated and confined to the GUI.
+
+---
+
+# D041 — GUI Pair Logic: PXR-005 Emax Enters the Induction Leg as a Fold Change 2**Emax (GUI backend only)
+
+**Decision date:** 2026-12-10
+
+**Status:** Approved for the GUI backend static pair equation only. It authorizes no change to PXR-005 models or outputs.
+
+**Status annotation (2026-12-10):** Partly superseded by D042. Item 2 (the induction leg entering the AUCR equation as 1 + ...) is superseded by D042. The 2**Emax scale (item 1) and the EC50 conversion (EC50 in uM = 10**(6 - pEC50)) remain in force. No other D041 text is altered.
+
+## Decision and scope
+
+Context: D037, D040 and `notes/Tripwire_CYP_013.md`.
+
+1. **Conversion.** PXR-005 Emax (`Emax_log2FC_pred`) is a log2 fold change. In the GUI pair logic it enters the induction leg as the fold change 2**Emax. The raw log2 value is not used.
+2. **Induction leg.** Induction leg = 1 + (2**Emax - 1) * [I] / (EC50 + [I]), with EC50 in uM = 10**(6 - pEC50) and [I] = 1 uM declared.
+3. **Interpretation.** Emax is a reporter-assay value used as a stand-in for hepatocyte induction in the GUI demonstration translation layer.
+4. **Unchanged.** The tier boundaries and the fm table remain unfrozen and proposed.
+
+## Evidence
+
+Source: `analysis/gui_panel_heads_20261210/panel_heads.csv` (SHA-256 `54b3e6791fb3d396e014392900f20aa861b3c873538b791ddd077ba68bc6c6d9`). Panel Emax (log2) spans 1.72 (ritonavir) to 2.75 (carbamazepine); 2**Emax spans 3.3 to 6.7. At [I] = 1 uM the induction leg is 2.39 for rifampin (EC50 0.71 uM), 1.61 for ritonavir, 1.18 for verapamil, 1.12 for paroxetine, and at most 1.07 for the other 11 drugs. Upper-bound AUCR at fm = 1 with induction alone: rifampin 0.42, ritonavir 0.62.
+
+## Limitations
+
+- Emax is a reporter-assay quantity, not a hepatocyte induction measurement.
+- With the proposed, unfrozen tier boundaries, rifampin as an induction-only perpetrator falls in the 0.2-0.5 tier, below its expected clinical magnitude.
+
+## Not authorized
+
+- any change to PXR-005 models, checkpoints or outputs;
+- freezing the tier boundaries or the fm table;
+- use of the equation outside the GUI demonstration translation layer, or as a clinical prediction.
+
+## Governing principle
+
+The GUI converts the log2 Emax to a fold change before it enters the induction leg, and presents the result as a demonstration with its limits stated.
+
+---
+
+# D042 — GUI Induction Verdict: Relative Induction Score Versus Rifampin First, Calibrated Static Model Deferred (GUI backend and results screen only)
+
+**Decision date:** 2026-12-10
+
+**Status:** Approved for the GUI backend and results screen only. Route 1 is deferred, not adopted. Induction tier boundaries, exposure-multiple tier boundaries and the CYP3A4 fm table remain unfrozen and proposed.
+
+**Status annotation (2026-12-11):** Partly superseded by D044. Item 2 (induction reported as a tier on the response at the fixed reference concentration of [I] = 1 uM relative to rifampin) is superseded by D044 (induction score at each drug's frozen unbound Cmax). The rest of D042 remains in force: induction reported as a tier with no AUC ratio computed from induction (item 3), the victim exposure multiple using the inhibition leg only (item 3), and the route 1 switch staying disabled until a scaling factor is frozen (item 4). No other D042 text is altered.
+
+## Decision and scope
+
+Context: D037, D041 and `notes/Tripwire_CYP_013.md`.
+
+1. **Route.** The GUI induction verdict uses route 3, a relative induction score. Route 1 (calibrated static model with an empirical scaling factor d fit on clinical inducers outside the 15-drug panel) is deferred and may be added later.
+2. **Score.** Induction is reported as a tier on the induction response relative to rifampin at the declared [I] = 1 uM. Response = (2**Emax - 1) * [I] / (EC50 + [I]), with Emax from PXR-005 (D041 conversion) and EC50 in uM = 10**(6 - pEC50).
+3. **No induction AUC ratio.** No AUC ratio is computed from induction. The victim exposure multiple uses the inhibition leg only.
+4. **Switch.** The code keeps a switch so the calibrated path (route 1) can be added later. The switch stays disabled until a scaling factor is frozen.
+5. **Unfrozen.** Induction tier boundaries relative to rifampin and the exposure-multiple tier boundaries remain proposals. The CYP3A4 fm table for the 15 panel drugs is seeded unfrozen, with no values chosen, pending literature freeze.
+
+## Basis
+
+Literature write-up of 2026-12-10 (Fahmi 2008 static model with calibration factor d; Ripp 2006 and Fahmi relative induction score). Panel PXR-005 Emax spans only 1.72-2.75 (log2), so the induction ranking comes from potency and occupancy (`analysis/gui_panel_heads_20261210/panel_heads.csv`). With a reporter-scale Emax of about 3.4-fold, rifampin cannot reach an AUCR below about 0.3 whatever [I] is.
+
+## Not authorized
+
+- any claim of clinical validation;
+- any tuning of cutoffs to make a named drug reach a tier;
+- enabling route 1 before a scaling factor is frozen;
+- freezing the induction tier boundaries, the exposure-multiple tier boundaries or the fm table;
+- any change to PXR-005 models, checkpoints or outputs.
+
+## Governing principle
+
+The GUI reports induction as a relative score against rifampin with its limits stated, and defers any calibrated absolute prediction until a scaling factor is frozen.
+
+---
+
+# D043 — GUI Pair Verdict: Rifampin as a Victim Is Not Cleared by CYP3A4 (GUI backend and results screen only)
+
+**Decision date:** 2026-12-10
+
+**Status:** Approved for the GUI backend and results screen only. The rifampin fm entry is approved as stated, with a literature source still to be recorded. The fm values of the other fourteen panel drugs remain unfrozen.
+
+## Decision and scope
+
+Context: D041, D042 and `notes/Tripwire_CYP_013.md`.
+
+1. **Rifampin as a victim.** Rifampin is treated as not cleared by CYP3A4. It is cleared by deacetylation (AADAC), so its CYP3A4 fm is approximately zero. The `FM_CYP3A4` rifampin entry in `gui_backend/config.py` is fm 0.0 with `cyp3a4_cleared` False. The source is recorded as stated by the project owner; a literature source is not yet recorded.
+2. **Flag text.** For any perpetrator acting on rifampin through CYP3A4 (reversible inhibition, time-dependent inhibition or induction), the flag reads "No meaningful effect on rifampin expected: rifampin is cleared by deacetylation, not CYP3A4." No exposure number is shown for that direction.
+3. **Unchanged direction.** The rifampin-to-itraconazole direction (PXR induction of CYP3A4, reported as a relative induction response with no AUC ratio, per D042) is unchanged and remains the known interaction.
+4. **Exposure-multiple label.** Wherever the static-equation exposure multiple is shown (the drop-down detail), it is labelled as a model bound under an assumed fm = 1, not an expected exposure.
+5. **Implementation scope.** `gui_backend/config.py` (FM_CYP3A4 rifampin entry), `gui_backend/verdict.py` and `gui/index.html`.
+
+## Not authorized
+
+- treating the fm values of any other panel drug as decided or frozen;
+- freezing the induction tier boundaries, the exposure-multiple tier boundaries or the fm table;
+- presenting the rifampin fm entry as literature-sourced before a source is recorded;
+- any change to PXR-005 models, checkpoints or outputs;
+- any claim of clinical validation.
+
+## Governing principle
+
+The GUI does not show an exposure number for a victim whose clearance does not run through the perpetrated enzyme, and labels any static-equation exposure multiple as a model bound rather than an expected exposure.
+
+---
+
+# D044 — GUI Induction Score: Drug-Specific Unbound Cmax Inputs Frozen (Route 2; GUI backend and results screen only)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved and frozen for the unbound Cmax input table. The new induction tier cutoffs are not set and remain to be sourced and frozen separately after the ranking has been reviewed.
+
+## Decision and scope
+
+Context: D042, D043 and `notes/Tripwire_CYP_013.md`.
+
+1. **Route.** Route 2, a drug-specific unbound Cmax as the exposure for the induction score, is adopted for the GUI induction verdict in place of the declared [I] = 1 uM of D042 item 2. The relative induction score is recomputed at each drug's frozen unbound Cmax, with rifampin anchored at 100 percent. The response form (2**Emax - 1) * [I] / (EC50 + [I]), the D041 Emax conversion and the EC50 conversion are unchanged.
+2. **Frozen input.** The file `tripwire-route-2-pk-and-fda-tables.md` (SHA-256 `f924084f0031ed7931000439a9da54953cae21dec71d05ea185d71189af25bc7`) is the frozen input: per-drug representative labeled regimen, total parent-drug plasma Cmax, fraction unbound (fu) and derived unbound Cmax, with per-cell provenance. The file is held outside the repository; it is to be copied into the repository by a later approved step. Status (2026-12-11): the file was copied into the repository at `analysis/gui_route2_pk_inputs_20261211/tripwire-route-2-pk-and-fda-tables.md`, and the SHA-256 of the repository copy was verified identical to the pinned hash `f924084f0031ed7931000439a9da54953cae21dec71d05ea185d71189af25bc7`. Every value is frozen as recorded, with no re-derivation, substitution, dose scaling or different rounding.
+3. **Freeze choices.**
+   - Fluoxetine fu = 0.055 (standard-binding proxy).
+   - Levetiracetam fu = 0.966 (serum-study value).
+   - The three drugs with a ranged Cmax resolve to a scalar unbound Cmax by geometric mean: ritonavir 0.01259, clarithromycin 0.40588 and fluconazole 2.38946 ug/mL.
+   - Ritonavir displays a dual signal: an inhibition exposure multiple plus an induction annotation.
+4. **Unit conversion.** uM = ug/mL x 1000 / parent molecular weight (g/mol), parent compound only, never the salt.
+5. **FDA inducer classes.** The reference file lists the FDA clinical CYP3A inducer classes: rifampin, carbamazepine and phenytoin are strong index inducers; the other twelve panel drugs are unlisted. Unlisted does not mean non-inducer.
+6. **Superseded proposal.** The earlier induction tier boundaries (50, 20 and 5 percent of the rifampin response at 1 uM) were proposed without a source and were never frozen. They are superseded once new cutoffs are frozen.
+
+## Not authorized
+
+- setting the new induction tier cutoffs;
+- any display change before the ranking has been reviewed;
+- re-deriving, substituting, dose-scaling or re-rounding any frozen value;
+- treating an unlisted drug as a non-inducer;
+- freezing the exposure-multiple tier boundaries or the fm table;
+- any change to PXR-005 models, checkpoints or outputs;
+- any claim of clinical validation.
+
+## Governing principle
+
+The induction score is computed at each drug's own frozen unbound plasma exposure against rifampin, with every input traceable to a recorded source, and tier cutoffs are fixed only from a sourced basis after the ranking is reviewed.
+
+---
+
+# D045 — GUI Induction Tier Rule: Strong-Induction Edge Set by the Weakest FDA Strong Index Inducer (GUI backend and results screen only)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved and frozen as a rule, not as a number. Moderate and weak induction tiers remain unset.
+
+## Decision and scope
+
+Context: D042, D044 and `notes/Tripwire_CYP_013.md`.
+
+1. **Rule.** The strong-induction tier edge is the lowest relative induction score (the D044 score: induction response at each drug's frozen unbound Cmax, rifampin anchored at 100 percent) among the three FDA-classified strong CYP3A index inducers: rifampin, carbamazepine and phenytoin.
+2. **Current value.** In the current ranking the edge is phenytoin at 11.8 percent. The value is computed from the anchor and the scores and moves with them if the scores change. It is not a frozen constant.
+3. **Tiers.** At or above the edge, a drug receives a strong-tier induction flag. Below the edge, a drug receives no induction flag and no moderate or weak tier. Moderate and weak tiers remain unset until route 1 calibration maps scores to the FDA AUC-decrease definitions.
+4. **Display.** The induction scores remain visible in the detail tab for all drugs.
+5. **Superseded proposal.** The earlier induction cutoffs of 50, 20 and 5 percent, which were never frozen, are replaced by this rule. This completes the cutoff step left open in D044 for the strong tier only.
+6. **Consequence.** Ritonavir (0.94 percent) receives no induction flag; its card shows inhibition only, with the induction score visible in the detail tab. Carbamazepine and phenytoin receive strong-tier induction flags.
+7. **Unchanged.** The victim exposure multiple, the inhibition concentration (fixed 1 uM) and the exposure-multiple tiers are unchanged.
+
+## Not authorized
+
+- any other induction cutoff;
+- moderate or weak induction tiers;
+- setting or tuning the edge from the gap between panel drugs or to fit the panel;
+- changing the exposure-multiple tiers, the fm table or the fixed 1 uM inhibition concentration;
+- any change to PXR-005 models, checkpoints or outputs;
+- any claim of clinical validation.
+
+## Governing principle
+
+The strong-induction edge is defined by the weakest drug that FDA classifies as a strong index inducer, never by the panel being displayed.
+
+---
+
+# D046 — GUI FDA CYP3A Inhibitor and Inducer Classes Frozen as a Hash-Pinned Label Reference (GUI backend and results screen only)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved and frozen as a label reference table. The table is not an input to any score.
+
+## Decision and scope
+
+Context: D044, D045 and `notes/Tripwire_CYP_013.md`.
+
+1. **Reference table.** The FDA CYP3A inhibitor and inducer classes for the 15 panel drugs are frozen as a hash-pinned reference with the same provenance standard as the route-2 file: verbatim cells, table, page title and page date. Files: `analysis/gui_fda_cyp3a_classes_20261211/fda-cyp3a-inhibitor-inducer-classes.md` (SHA-256 `cd8dcea7a635077fc18bfe55a9dbc8a0dd188bb142b7e2d67e451fb4e666d73f`) and `analysis/gui_fda_cyp3a_classes_20261211/fda_cyp3a_classes.csv` (SHA-256 `fe3b7fb8bdf6b131091c1c6384abcbd861cc5514fa50c57327a710d8670242b8`). The pin is `FDA_CYP3A_CLASSES` in `gui_backend/config.py`.
+2. **Sources.** The FDA examples page, Table 1 (content current as of 05/29/2026), and FDA index tables 2-2 and 2-3 (content current as of 06/05/2023).
+3. **Classes.** Strong inhibitors: clarithromycin, itraconazole, ritonavir. Moderate inhibitors: erythromycin, verapamil, fluconazole. Weak inhibitor: fluvoxamine. Strong inducers: rifampin, carbamazepine, phenytoin. Not listed for CYP3A: fluoxetine, paroxetine, mirabegron (CYP2D6 listings only), levetiracetam, pregabalin. Not listed does not mean a confirmed non-inhibitor or non-inducer.
+4. **Recorded conflict, unresolved.** Fluvoxamine is weak for CYP3A in the examples table (the newer page), while the index-table footnote (a) calls it a moderate CYP3A inhibitor and examples-page footnote 8 reports a more than 2-fold AUC increase of sensitive CYP3A substrates. It is recorded as weak per the newer table, with the conflict flagged.
+5. **Read method.** The cells were read through an automated page reader and were not independently re-checked against the rendered pages.
+
+## Not authorized
+
+- use of the table as an input to any score, tier or flag;
+- treating a not-listed drug as a confirmed non-inhibitor or non-inducer;
+- resolving the fluvoxamine conflict by choice of either class;
+- any change to PXR-005 models, checkpoints or outputs, or to any training, model code or weights;
+- any claim of clinical validation.
+
+## Governing principle
+
+The FDA class table is a frozen, source-traceable label reference used for comparison only, and never feeds a score.
+
+---
+
+# D047 — GUI Label-Versus-Card Comparison Kept as a Standing Test That Pins All Outcomes (GUI backend and results screen only)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved. The comparison is descriptive and is not validation.
+
+## Decision and scope
+
+Context: D045, D046 and `notes/Tripwire_CYP_013.md`.
+
+1. **Standing test.** The comparison of the one-drug cards against the D046 FDA CYP3A labels is kept as `gui_backend/tests/test_fda_label_comparison.py`. It pins the full set of outcomes openly, in both directions, so the test fails on any change until the record is updated on purpose.
+2. **Recorded inhibition outcomes.**
+   - Four misses (cards show no CYP3A inhibition): clarithromycin (FDA strong), erythromycin (moderate), fluconazole (moderate), fluvoxamine (weak).
+   - Two under-tiers: itraconazole and ritonavir (FDA strong; cards MODERATE at 2.18x and 2.03x).
+   - One over-tier: verapamil (FDA moderate; card HIGH RISK via the TDI route-out).
+   - Two flagged drugs FDA does not list for CYP3A: paroxetine and mirabegron (HIGH RISK via TDI; FDA lists them for CYP2D6).
+   - Six matches.
+3. **Recorded induction outcomes.** Rifampin, carbamazepine and phenytoin are flagged strong; the twelve other drugs are unflagged. The match is circular for the three defining drugs, because the D045 edge is defined from them. The independent part is that none of the twelve reaches the edge.
+4. **Test status.** gui_backend suite 83 passed; pxr suite 151 passed.
+
+## Not authorized
+
+- relaxing the pinned outcomes to make the test pass without updating the record on purpose;
+- changing any tier, cutoff, fm value or the fixed inhibition concentration to alter an outcome;
+- describing the comparison as validation of any score;
+- any change to PXR-005 models, checkpoints or outputs.
+
+## Governing principle
+
+Agreement and disagreement with FDA labels are reported openly and held in a test, so no change to either side occurs silently.
+
+---
+
+# D048 — GUI Strong-Induction Edge Confirmed Wired as Frozen (GUI backend and results screen only)
+
+**Decision date:** 2026-12-11
+
+**Status:** Confirmation only. D045 remains the governing decision; no new cutoff is introduced.
+
+## Decision and scope
+
+Context: D045 and `notes/Tripwire_CYP_013.md`.
+
+1. **Confirmation.** The D045 rule is wired as frozen: strong tier at or above the lowest score among rifampin, carbamazepine and phenytoin (currently phenytoin, 0.1181, about 11.8 percent; rifampin 100 percent); no moderate or weak tiers; no flag below the edge; scores for all drugs visible in the detail tab.
+2. **Check.** On 2026-12-11, against the built verdicts, the drugs flagged strong are rifampin, carbamazepine and phenytoin only. The next highest score is levetiracetam at 8.67 percent, below the edge.
+
+## Not authorized
+
+- any new or changed induction cutoff;
+- moderate or weak induction tiers;
+- any change to PXR-005 models, checkpoints or outputs.
+
+## Governing principle
+
+The strong-induction edge is the rule of D045 applied unchanged to the current scores.
+
+---
+
+# D049 — GUI Inhibition Limitation Documented Wherever the Demo States Its Scope (GUI backend and results screen only)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved for the documentation note only. The label-anchored freeze cycle is planned and is not designed or approved.
+
+## Decision and scope
+
+Context: D042, D045, D047 and `notes/Tripwire_CYP_013.md`.
+
+1. **Limitation stated.** Inhibition flags run at a fixed concentration (1 uM) with fm = 1 and uncalibrated exposure-multiple tiers. A label-anchored freeze cycle is planned.
+2. **Placement.** The statement appears in `README.md` (GUI section), in the `gui_backend/verdict.py` module docstring, and in the verdicts meta field `inhibition_limitation` (`verdict.INHIBITION_LIMITATION`).
+3. **Test.** `test_inhibition_limitation_is_stated_where_scope_is_stated` checks the statement.
+
+## Not authorized
+
+- any change to the exposure-multiple tiers, the fm table or the fixed inhibition concentration;
+- design or execution of the label-anchored freeze cycle;
+- any change to PXR-005 models, checkpoints or outputs;
+- any claim of clinical validation.
+
+## Governing principle
+
+A known limitation of the inhibition flags is stated wherever the demo states its scope.
 

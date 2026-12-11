@@ -1,0 +1,53 @@
+{
+  "config_version": "tdi_head_config_v2",
+  "decision": "D038",
+  "status": "frozen after the D038 L2 tuning amendment; the only change from v1 is head.l2 (per isoform); v1 is unchanged and remains the pre-tuning record",
+  "base_model": "updated T121, 150 members (5 repetitions x 10 folds x 3 seeds), trial 121, frozen",
+  "embedding": "Chemprop MPNN.fingerprint: message passing, aggregation and batch norm output; descriptor-free (no X_d); encoder weights never modified",
+  "isoforms": [
+    "CYP2D6",
+    "CYP3A4"
+  ],
+  "label_rule": "paired compounds only (is_TDI True/False and both TDI-condition and direct-inhibition pIC50 present); single 30-minute preincubation endpoint",
+  "head": {
+    "type": "logistic_regression_l2",
+    "l2": {
+      "CYP2D6": 100.0,
+      "CYP3A4": 100.0
+    },
+    "max_iter": 100,
+    "tol": 1e-08,
+    "standardize": "training mean and SD",
+    "class_weights": "none",
+    "intercept_penalized": false
+  },
+  "purge": {
+    "applies_to": "TDI head training rows only",
+    "match": "exact SMILES, plus full Standard InChIKey as an additional match reported separately"
+  },
+  "metrics": {
+    "primary": "AUPRC",
+    "secondary": "AUROC",
+    "per": "isoform"
+  },
+  "test_scoring": "released TDI test file, separate explicit step, ensemble mean probability over the 150 members, per isoform; 2D6 test file has only 44 positives so 2D6 test metrics are noisy",
+  "tuning": {
+    "tuning_config_sha256": "e5ba25766a0e6e4b981d697705cd23885c4bef79e63ba9d08c12b712635f24cd",
+    "base_head_config_sha256": "118cb0a633619eebbaf2c2e46343bf18daa39275054a51d72251cd52d2c99f7e",
+    "tune_summary": "analysis/cyp_013_tdi_tune_20261210/tdi_tune_summary.json",
+    "tune_summary_sha256": "d51639a645435546ea98c421f662fe8da5a0e10cea343d6bc7ac0e93cf10a6ea",
+    "tune_member_metrics_sha256": "d298cd96105c7f007d45f35e71a67e719e38293c858c4cee0a93b64c38fc6fbc",
+    "rule": "per isoform, highest mean over 150 members of validation AUPRC; tie to larger l2",
+    "selected": {
+      "CYP2D6": {
+        "l2": 100.0,
+        "at_grid_edge": false
+      },
+      "CYP3A4": {
+        "l2": 100.0,
+        "at_grid_edge": false
+      }
+    },
+    "selection_bias_note": "development AUPRC of the selected l2 is the best of six and is selection-biased; the released-test-file score is the unbiased figure"
+  }
+}
