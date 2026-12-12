@@ -1,0 +1,29 @@
+{
+  "arm_label": "C",
+  "data_script_sha256": "b81c10db9b93be72e6b60ce0a97ae9ff8088f2519f3415001f994397f91ce02b",
+  "decision": "D056",
+  "holdouts_per_structure": 15,
+  "input_sha256": {
+    "config": "62f9b04936af879b47f93e1a1b435041d2689d85c11903b8c79c8c746f6e10e1",
+    "val_predictions": "431d5dd588cfbfea40b193922485b5be6f8dd1c37eee29ac86cc8a0ea6c100c1"
+  },
+  "mode": "threshold",
+  "note": "Development out-of-fold scores average 15 members; the sealed test uses a 75-member mean, which is smoother, so test precision and recall at this threshold are measured, not assumed.",
+  "result": {
+    "n": 968,
+    "n_flagged": 527,
+    "n_pos": 522,
+    "precision": 0.8500948766603416,
+    "prevalence": 0.5392561983471075,
+    "recall": 0.8582375478927203,
+    "recall_floor": 0.2,
+    "rule": "lowest observed score threshold with pooled precision >= target; flag when score >= threshold",
+    "status": "ok",
+    "target_precision": 0.85,
+    "threshold": 0.4012973786666666,
+    "tp": 448
+  },
+  "score": "mean over the members that held the structure out",
+  "script_sha256": "894459f59d11946484cce1a3a2ee5417eba87a98ae7abb4fa158bb8ee026a0a2",
+  "test_file_loaded": false
+}

@@ -200,10 +200,13 @@ def induction_blocks(heads: dict, pk: dict) -> dict:
     return {n: {"unbound_uM": pk[n]["unbound_uM"], "response": resp[n], "score": score[n], "edge": edge} for n in heads}
 
 
-def build_all(report: dict, heads: dict, pk: dict) -> dict:
-    """{"drugs": {name: drug_verdict}, "meta": {...}} for the whole panel."""
+def build_all(report: dict, heads: dict, pk: dict, pgp: dict = None) -> dict:
+    """{"drugs": {name: drug_verdict}, "meta": {...}} for the whole panel. pgp = saved P-gp scores (panel_pgp.load), or None."""
     ind = induction_blocks(heads, pk)
     drugs = {n: drug_verdict(n, report["drugs"][n], heads[n], ind[n]) for n in report["drugs"]}
+    for n in drugs:
+        drugs[n]["pgp"] = None if pgp is None else {"flag": pgp[n]["flag"], "p_mean": pgp[n]["p_mean"],
+                                                    "threshold": pgp[n]["threshold"]}
     edge = ind[REFERENCE_INDUCER]["edge"]
     meta = {
         "conc_uM": REFERENCE_CONC_UM, "tdi_threshold": TDI_THRESHOLD, "induction_mode": INDUCTION_MODE,
@@ -217,6 +220,8 @@ def build_all(report: dict, heads: dict, pk: dict) -> dict:
                                   "moderate_at_or_above": TIER_MODERATE_AT_OR_ABOVE, "moderate_at_or_below": TIER_MODERATE_AT_OR_BELOW,
                                   "no_meaningful_ddi": [NO_MEANINGFUL_DDI_LOW, NO_MEANINGFUL_DDI_HIGH]}},
         "fm_frozen": {n: v["fm"] is not None for n, v in config.FM_CYP3A4.items()},
+        "pgp": None if pgp is None else {"threshold": next(iter(pgp.values()))["threshold"],
+                                         "flagged": sorted(n for n, v in pgp.items() if v["flag"]), "limitation": PGP_LIMITATION},
     }
     return {"drugs": drugs, "meta": meta}
 
@@ -250,6 +255,23 @@ def _trail_tdi(P):
 
 def _trail_induction(P):
     return f"The effect develops over several days after {P} is started and outlasts {P} for one to two weeks after it is stopped."
+
+
+# ---- P-gp inhibition flag line (D056): one fixed-qualifier line, perpetrator direction only, outside the direction logic, the badge,
+# the exposure multiple and the composite line. It carries no number; the victim's P-gp substrate status is not known here.
+PGP_LINE = "Possibly raises {Vp} exposure if it is a P-gp substrate, by inhibiting P-glycoprotein."
+PGP_LIMITATION = ("P-gp flag: a frozen LightGBM head (arm C, mean of 75 members) on the 600-dimensional encoder embedding, trained on "
+                  "Broccatelli P-gp inhibitor labels; it does not separate inhibitors from substrates, so a flagged drug may be a "
+                  "P-gp substrate that does not inhibit it.")
+
+
+def _pgp_flag(perp: dict, victim: str):
+    g = perp.get("pgp")
+    if not g or not g["flag"]:
+        return None
+    P, Vp = _name(perp["name"]), _poss(victim)
+    line = PGP_LINE.format(Vp=Vp)
+    return {"line": line, "trail": _trail_inhibition(P), "text": f"{line} {_trail_inhibition(P)}", "threshold": g["threshold"]}
 
 
 def _trail_mixed(P):
@@ -368,6 +390,7 @@ def pair_verdict(verdicts: dict, a: str, b: str, fm_table: dict = None, conc_uM=
     for perp, victim in ((a, b), (b, a)):
         entry = fm_table.get(victim) or {}
         flags[perp] = _perpetrator_effect(drugs[perp], victim, entry.get("fm"), conc, entry)
+        flags[perp]["pgp"] = _pgp_flag(drugs[perp], victim)
     directional = [e for e in flags.values() if e["direction"] != "none"]
     if not directional:
         return {"drugs": [a, b], "state": "none", "directional": [], "flags": flags, "text": NO_INTERACTION_TEXT,

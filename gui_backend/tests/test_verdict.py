@@ -426,3 +426,61 @@ def test_exposure_bound_is_only_in_the_flag_sentence_not_a_separate_line_or_the_
     assert "exposure_bound" not in fb
     hd = INDEX[INDEX.index("function headDetail"):INDEX.index("function drugPanel")]
     assert "exposure_bound" not in hd
+
+
+# ------------------------------------------------------------------------------ P-gp inhibition flag line (D056)
+from gui_backend import panel_pgp as pgp_mod  # noqa: E402
+
+PGP_LINE_PREGABALIN = "Possibly raises Pregabalin's exposure if it is a P-gp substrate, by inhibiting P-glycoprotein."
+
+
+def _fake_pgp(flagged):
+    return {n: {"p_mean": 0.9 if n in flagged else 0.1, "p_member_sd": 0.01, "flag": n in flagged, "threshold": 0.4012973786666666}
+            for n in PANEL}
+
+
+def test_pgp_scores_load_is_hash_pinned_covers_the_panel_and_follows_the_frozen_threshold():
+    saved = pgp_mod.load(PANEL)
+    assert set(saved) == set(PANEL) and len(saved) == 15
+    assert all(v["flag"] == (v["p_mean"] >= 0.4012973786666666) for v in saved.values())
+    with pytest.raises(pr.ReportInputError):
+        pgp_mod.load(PANEL, dict(config.PANEL_PGP, predictions_sha256="0" * 64))
+    with pytest.raises(pr.ReportInputError):
+        pgp_mod.load(PANEL, dict(config.PANEL_PGP, winners_sha256="0" * 64))
+
+
+def test_pgp_line_uses_the_approved_wording_only_for_flagged_perpetrators():
+    built = V.build_all(REPORT, HEADS, PK, _fake_pgp({"fluvoxamine"}))
+    p = V.pair_verdict(built, "fluvoxamine", "pregabalin")
+    g = p["flags"]["fluvoxamine"]["pgp"]
+    assert g["line"] == PGP_LINE_PREGABALIN
+    assert g["text"] == g["line"] + " The effect scales with Fluvoxamine concentration and reverses as Fluvoxamine clears."
+    assert p["flags"]["pregabalin"]["pgp"] is None
+    assert V.pair_verdict(V.build_all(REPORT, HEADS, PK, _fake_pgp(set())), "fluvoxamine", "pregabalin")["flags"]["fluvoxamine"]["pgp"] is None
+    assert V.pair_verdict(ALL, "fluvoxamine", "pregabalin")["flags"]["fluvoxamine"].get("pgp") is None      # no P-gp scores supplied
+
+
+def test_pgp_line_is_outside_the_direction_logic_badge_number_and_composite():
+    plain = V.pair_verdict(ALL, "itraconazole", "ritonavir")
+    with_pgp = V.pair_verdict(V.build_all(REPORT, HEADS, PK, _fake_pgp(set(PANEL))), "itraconazole", "ritonavir")
+    for key in ("state", "text", "composite"):
+        assert with_pgp[key] == plain[key]
+    for perp in ("itraconazole", "ritonavir"):
+        a, b = plain["flags"][perp], dict(with_pgp["flags"][perp])
+        assert b.pop("pgp") is not None
+        assert {k: v for k, v in a.items() if k != "pgp"} == b
+    quiet = V.pair_verdict(V.build_all(REPORT, HEADS, PK, _fake_pgp({"levetiracetam"})), "levetiracetam", "pregabalin")
+    assert quiet["state"] == "none" and quiet["text"] == "NO INTERACTION PREDICTED" and quiet["directional"] == []
+
+
+def test_pgp_line_carries_no_number_and_no_victim_side_phrasing():
+    built = V.build_all(REPORT, HEADS, PK, _fake_pgp(set(PANEL)))
+    for a, b in (("itraconazole", "ritonavir"), ("fluvoxamine", "pregabalin"), ("itraconazole", "rifampin")):
+        for e in V.pair_verdict(built, a, b)["flags"].values():
+            assert e["pgp"] is not None and not any(ch.isdigit() for ch in e["pgp"]["line"])
+            assert "victim" not in e["pgp"]["text"].lower() and "exposure raised by" not in e["pgp"]["text"]
+
+
+def test_card_renders_the_pgp_line_under_the_flag_without_touching_the_badge():
+    flag = INDEX[INDEX.index("function flagBlock"):INDEX.index("function headDetail")]
+    assert "eff.pgp.text" in flag and flag.index("eff.body") < flag.index("eff.pgp.text") and "vbadge" in flag

@@ -1,0 +1,53 @@
+{
+  "data_script_sha256": "b81c10db9b93be72e6b60ce0a97ae9ff8088f2519f3415001f994397f91ce02b",
+  "decision": "D056",
+  "hostname": "Miless-MacBook-Pro-10.local",
+  "input_sha256": {
+    "config": "62f9b04936af879b47f93e1a1b435041d2689d85c11903b8c79c8c746f6e10e1",
+    "pool": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+    "source_pgp": "4fddc785a4f7109a92c60781fad9070a3917309cac5a78ac8e37bba17c54c9c0"
+  },
+  "mode": "split",
+  "n_compounds": 1173,
+  "n_dev_compounds": 938,
+  "n_groups": 700,
+  "n_structures": 1212,
+  "n_test_compounds": 235,
+  "no_label_balancing": true,
+  "pgp": {
+    "by_part": {
+      "dev": {
+        "n": 968,
+        "positives": 522
+      },
+      "test": {
+        "n": 244,
+        "positives": 125
+      }
+    },
+    "drops": {
+      "duplicate_same_label_collapsed": {
+        "n": 7,
+        "positives": 4
+      }
+    },
+    "fold_support": {
+      "n_max": 233,
+      "n_min": 181,
+      "pos_max": 140,
+      "pos_median": 105.0,
+      "pos_min": 58
+    },
+    "kept": {
+      "n": 1212,
+      "positives": 647
+    },
+    "source_rows": 1219
+  },
+  "pool_overlap": {
+    "dev": 67,
+    "test": 12
+  },
+  "script_sha256": "894459f59d11946484cce1a3a2ee5417eba87a98ae7abb4fa158bb8ee026a0a2",
+  "sub_data_script_sha256": "f0af6408e42d389ff8eb7e54f68e87d31ec4d30e94fa89cbde6ec9c3c4481318"
+}

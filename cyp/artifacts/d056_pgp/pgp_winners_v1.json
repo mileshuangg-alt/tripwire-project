@@ -1,0 +1,72 @@
+{
+  "config_version": "pgp_winners_v1",
+  "decision": "D056",
+  "status": "winner and development threshold frozen from the 75-member development matrix alone; this file authorizes no run and no test scoring",
+  "winner": "C",
+  "arm_to_model": {
+    "A": "Logistic regression (L2, balanced class weights, selected l2 = 100) on the 600-dimensional frozen updated-T121 encoder embedding",
+    "B": "LightGBM classifier on Morgan ECFP4 fingerprints, radius 2, 2048 bits (TDI arm 3 parameters, 300 trees)",
+    "C": "LightGBM classifier on the 600-dimensional frozen updated-T121 encoder embedding (TDI arm 2 parameters, 300 trees)",
+    "D": "Single-output Chemprop-style head (one live output, three masked) on the frozen updated-T121 encoder embedding"
+  },
+  "winner_model": "Arm C: LightGBM classifier on the 600-dimensional frozen updated-T121 encoder embedding (TDI arm 2 parameters, 300 trees); scored as the mean over the 75 development-matrix members",
+  "lightgbm_params": {
+    "objective": "binary",
+    "n_estimators": 300,
+    "learning_rate": 0.03,
+    "num_leaves": 15,
+    "max_depth": 4,
+    "min_child_samples": 20,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.3,
+    "reg_lambda": 5.0,
+    "deterministic": true,
+    "force_row_wise": true
+  },
+  "threshold": {
+    "value": 0.4012973786666666,
+    "status": "ok",
+    "rule": "lowest observed score threshold with pooled precision >= target; flag when score >= threshold",
+    "target_precision": 0.85,
+    "recall_floor": 0.2,
+    "development_precision": 0.8500948766603416,
+    "development_recall": 0.8582375478927203,
+    "n_flagged": 527,
+    "tp": 448,
+    "n": 968,
+    "n_pos": 522,
+    "score": "mean over the 15 members that held a development structure out, arm C",
+    "report": "analysis/cyp_015_pgp_threshold_20261211/pgp_threshold_report.json",
+    "report_sha256": "7bd05ec8a13090966d5d31a60751fe8ffb18b6253d03a90c49d2f6a6340febdf",
+    "note": "flag an inhibitor when the score is at or above the value; chosen on development data only (D056 section 6)"
+  },
+  "race": {
+    "directory": "analysis/cyp_015_pgp_race_20261211",
+    "summary_file": "pgp_race_summary.json",
+    "summary_sha256": "9a7ddb2f3512c10c6a3b4ba4001d87bb6e9f39157c972504547820b5a4e90a4d",
+    "member_metrics_sha256": "7030af02e2fa6e24fd649987c3aaa3b67f75fc99520476c6fee3ffcbda728172",
+    "val_predictions_sha256": "431d5dd588cfbfea40b193922485b5be6f8dd1c37eee29ac86cc8a0ea6c100c1",
+    "config_sha256": "62f9b04936af879b47f93e1a1b435041d2689d85c11903b8c79c8c746f6e10e1",
+    "script_sha256": "894459f59d11946484cce1a3a2ee5417eba87a98ae7abb4fa158bb8ee026a0a2",
+    "n_members": 75,
+    "rule": "highest mean per-member validation AUPRC; an exact tie goes to the earlier (simpler) arm in the order A, B, C, D",
+    "mean_auprc_selection_biased": {
+      "A": 0.9130126465158874,
+      "B": 0.9135847517826301,
+      "C": 0.935744608267893,
+      "D": 0.9022674165057429
+    },
+    "arm_a_l2_selected_not_a_winner": 100.0,
+    "fine_tune_trigger": {
+      "arm_B_mean_auprc": 0.9135847517826301,
+      "encoder_arm_means": {
+        "A": 0.9130126465158874,
+        "C": 0.935744608267893,
+        "D": 0.9022674165057429
+      },
+      "triggered": false
+    },
+    "note": "development-matrix numbers are selection-biased; the sealed test score is the unbiased figure; the test partition was never loaded"
+  }
+}

@@ -7705,3 +7705,211 @@ Writing the code, config, tests and split artifacts, and preparing the commands 
 
 Each isoform's winner is chosen on its own development evidence from a single shared partition, with ties to the simpler arm, and the sealed test partition is scored once per winner.
 
+---
+
+# D056 — P-glycoprotein Inhibition Head for the CYP Arm on a Frozen Updated-T121 Encoder (CYP arm, additive, exploratory branch)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved. Authorized scope is the data pull and pin, the structure-only cross-check, writing the code, config and tests, the split run, local timing and the development race. The winners freeze and exactly one sealed test scoring, and the one flag-line addition after the sealed test, are authorized as later steps, each taken separately and explicitly. No Slurm submission is authorized. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D014, D015, D038, D039, D051, D052, D055 and `notes/Tripwire_CYP_015.md`. This decision adds a perpetrator-side P-glycoprotein (P-gp) inhibition head to the CYP arm on the frozen updated-T121 encoder, following the D055 contract.
+
+### 1. Data
+
+- Source: TDC Pgp_Broccatelli (1,212 compounds, binary P-gp inhibition), pulled by the CYP-014 procedure (PyTDC/Dataverse). The version identifier is pinned and the file SHA-256 is hashed (PROVENANCE.txt, SHA256SUMS).
+- Hygiene as D055: unparseable rows are dropped; same-label duplicate InChIKeys are collapsed; conflicting-label pairs are dropped and counted. The unit of identity is the InChIKey connectivity block.
+- Structure-only cross-check (exact, canonical, full InChIKey, connectivity block) against: the 4,905-compound inhibition pool; the 750 challenge structures; the PXR training and blinded structure files; the four substrate sources (D052); the TDI training file (SMILES column only); and the 15-drug panel (`analysis/gui_panel_heads_20261210/panel_heads.csv`). No TDI test label file is read (D039). Panel drugs found in the P-gp data are reported as training overlap, not as validation.
+
+### 2. Split
+
+The split mirrors D055: Bemis-Murcko scaffold groups (no chirality); groups sharing a connectivity block stay together; groups of at least 8 go to development; about 20 percent of small groups form the sealed test holdout; no label-based stratification. Development is 5 repetitions of 5-fold grouped cross-validation times 3 seeds, 75 members. A fold-support check stops the run if any development validation fold lacks a class. The config and fold assignments are hashed before any fit. Seeds are dates, not tuned, and are set in the frozen config.
+
+### 3. Arms and metric
+
+D055 lettering is kept.
+
+- **A.** Logistic regression on the frozen updated-T121 embedding with balanced class weights. The L2 grid and selection are as D055 arm A; the setup is otherwise D038.
+- **B.** LightGBM on Morgan ECFP4, radius 2, 2048 bits (TDI arm3 settings, unweighted).
+- **C.** LightGBM on the 600-dimensional frozen embedding (TDI arm2 settings, unweighted).
+- **D (challenger).** A single-output Chemprop head on the frozen updated-T121 encoder; head recipe as D055 section 3 with one output.
+- **Member-to-checkpoint rule:** as D055 section 4. P-gp member (r, f, s) uses the updated-T121 cell with the same repetition, fold and seed; encoder state hashes are checked before and after; the reference gate applies.
+- **Metric:** mean per-member validation AUPRC is primary, with prevalence reported beside it; AUPRC minus prevalence is also reported. A tie goes to the simpler arm in the order A, B, C, D. Development numbers are selection-biased; the sealed test score is the unbiased figure.
+
+### 4. Encoder and fine-tune branch
+
+The encoder is frozen with no fine-tuning. A fine-tune branch opens only if the frozen-encoder arms (A, C and D) lose to the ECFP4 baseline (arm B) on mean development AUPRC. In that case the result is reported and work stops; opening the branch is a separate decision.
+
+### 5. Winners and test
+
+The winners config is frozen first, with the arm-to-model mapping written inside the file, hashed, and read back. Exactly one sealed test scoring follows, as a 75-member ensemble mean. One member is timed locally and interactively on CPU, extrapolated to 75 members against the requested wall time, before any production run; nothing is benchmarked through Slurm; code and inputs are hash-verified before any production submission.
+
+### 6. Threshold
+
+The threshold is chosen on development only and favors precision on the inhibitor call, so that the demonstration shows fewer flags, each defensible. Each development compound's score is the mean, for the winning arm, over the 15 members that held it out (5 repetitions times 3 seeds). The threshold is the lowest score threshold at which pooled development precision on the inhibitor call is at least 0.85. Recall at that threshold is reported. If recall is below 0.20, the work stops and escalates for a decision instead of relaxing the rule. The threshold is recorded in this decision entry as a dated note before the sealed test. The test reports precision and recall at the frozen threshold once, with no retuning. Alternative considered and not adopted: maximizing F0.5 (no explicit target; less direct guarantee).
+
+### 7. Flag integration (applied only after the sealed test, as its own step)
+
+One new mechanism line, "P-glycoprotein inhibition", is added to the frozen flag template, perpetrator side only, with the wording "Possibly raises [counterpart]'s exposure if it is a P-gp substrate, by inhibiting P-glycoprotein." followed by the timing text used for the CYP inhibition flags. The qualifier "Possibly" is fixed (one threshold, so no graded magnitude tier); no exposure multiple is stated; the line is not part of the direction logic and not part of the composite verdict line. The conditional phrasing is used because no victim-side P-gp substrate labels exist; that dataset search is deferred, not abandoned. This is the one exception, within this decision, to the D051 bar on changing flag sentence structure; D051 is otherwise unchanged.
+
+## Authorized
+
+The data pull and pin; the structure-only cross-check; writing the code, config and tests; the split run; local timing; the development race. Later, in separate explicit steps: the winners freeze, exactly one sealed test scoring, and the flag-line addition after the sealed test.
+
+## Not authorized
+
+- BCRP;
+- any change to the gut term or the declared-concentration conventions;
+- any merge into main before Stanford finishes grading;
+- victim-side P-gp substrate labels;
+- any Slurm submission;
+- reading any TDI test label file;
+- any change to existing encoders, checkpoints or heads;
+- any change to D052, D053, D054 or D055;
+- scoring the test partition before the winners and the threshold are frozen;
+- any fine-tune run.
+
+## Governing principle
+
+The P-gp head is chosen on its own development evidence from a single shared partition, with ties to the simpler arm and a threshold set on development alone, and the sealed test partition is scored once.
+
+## Dated note, 2026-12-11: development threshold recorded (section 6)
+
+The section 6 rule was applied unchanged to the development out-of-fold scores of the race winner, arm C (LightGBM on the 600-dimensional frozen updated-T121 embedding). Each development structure's score is the mean over the 15 members that held it out; 968 development structures (522 positive; prevalence 0.539). Target precision 0.85; recall floor 0.20.
+
+- Result: status ok; no escalation. Threshold 0.4012973786666666; an inhibitor is flagged when the score is at or above it.
+- Pooled development precision 0.8501; recall 0.8582; 527 structures flagged; 448 true positives.
+- Reason (section 6): the threshold favors precision on the inhibitor call so that the demonstration shows fewer flags, each defensible. It is chosen on development data only; the sealed test was not loaded (`test_file_loaded` false).
+- Evidence: `analysis/cyp_015_pgp_threshold_20261211/pgp_threshold_report.json`, SHA-256 `7bd05ec8a13090966d5d31a60751fe8ffb18b6253d03a90c49d2f6a6340febdf`. Inputs: config `62f9b049...`; race validation predictions `431d5dd588cfbfea40b193922485b5be6f8dd1c37eee29ac86cc8a0ea6c100c1`; `pgp_run.py` `894459f5...`; `pgp_data.py` `b81c10db...`.
+- Status of the threshold: not yet written into any winners config. The test is not scored. The winners freeze is a separate explicit step.
+
+Observation, not a decision: the rule returns the lowest qualifying threshold, so the result sits at the boundary of the precision target. On the same development scores, higher thresholds give higher precision at lower recall:
+
+| Threshold | Precision | Recall | Flagged |
+|---|---|---|---|
+| 0.4013 (rule) | 0.8501 | 0.8582 | 527 |
+| 0.5 | 0.881 | 0.807 | 478 |
+| 0.6 | 0.918 | 0.772 | 439 |
+| 0.7 | 0.950 | 0.728 | 400 |
+| 0.8 | 0.966 | 0.661 | 357 |
+
+No change to the target has been made. Any change to the target requires an explicit decision.
+
+## Dated note, 2026-12-11: reference-panel face-validity read recorded (evidence for the record, not a re-pick)
+
+A supplied reference panel of 36 drugs (20 labeled inhibitors, 16 labeled clean; file SHA-256 `7847a5be01538c6bc53940b72b2535502b8f58e7fe9da764670bedb548938b6f`) was read against the frozen head as face-validity evidence. The read selects nothing and changes nothing.
+
+Overlap removal. The panel was cross-checked by InChIKey connectivity block (stereo-insensitive, structure only) against `analysis/cyp_015_pgp_split_20261211/compounds.csv`, which has no label column. 17 of 36 panel drugs overlap the P-gp compounds: 8 inhibitors (verapamil, ketoconazole, quinidine, amiodarone, carvedilol and propafenone in development; diltiazem and saquinavir in the sealed test partition) and 9 clean (loperamide, midazolam, atenolol, furosemide, caffeine, acetaminophen, warfarin and pravastatin in development; fexofenadine in the sealed test partition). The overlaps were removed from the read, not from the training file. 19 drugs survived (12 inhibitors, 7 clean). Of the three contested rows, only ritonavir survived; carvedilol and diltiazem were removed for overlap.
+
+Scoring. The 19 survivors were scored with the frozen winner, arm C (LightGBM on the 600-dimensional frozen updated-T121 embedding; `cyp/artifacts/d056_pgp/pgp_winners_v1.json`, SHA-256 `5e5dabad119119dcae172c2df15f833587c4b83f371191dcc564264b8872aa78`), as a 75-member ensemble mean, flagged at or above the frozen threshold 0.4012973786666666. The scoring input has only name and smiles columns; panel labels were joined afterwards. The sealed test table was not loaded. Nothing was re-picked. No refit means no change to any setting: arm C is 75 seeded fits on the development training folds, repeated as in the test step, by `cyp/scripts/pgp_panel.py` (SHA-256 `1d5e1895e92804843e589db7a0673fd0a6a9a734817072089a30d31266598a42`); `pgp_run.py` is unchanged (`894459f5...`). Evidence: `analysis/cyp_015_pgp_panel_20261211/` (`pgp_panel_scores.csv` SHA-256 `f83e9137550a2134357f90027a6271cb2f386db28e5abcd06a5fae20d3171eeb`; `pgp_panel_summary.json` SHA-256 `50a269efeac34308cc003f6610cc0b649fa426606cbcc46928830128d4189c54`).
+
+Result. 15 of 19 flagged.
+
+- Inhibitors: 12 of 12 flagged (lapatinib 0.957, dronedarone 0.956, itraconazole 0.943, lopinavir 0.926, ritonavir 0.922 [contested row], cobicistat 0.902, rolapitant 0.808, cyclosporine 0.707, tucatinib 0.682, clarithromycin 0.600, ranolazine 0.586, erythromycin 0.506).
+- Clean: 3 of 7 flagged (dabigatran etexilate 0.916, losartan 0.897, digoxin 0.554); passes: edoxaban 0.399 (0.0021 below the threshold), cimetidine 0.087, ibuprofen 0.017, metformin 0.011.
+- Precision on the surviving panel: 12/15 = 0.80.
+
+Observations, not decisions. The three clean fires include two drugs the panel lists as P-gp substrates (digoxin, dabigatran etexilate) and one P-gp-clean drug (losartan). Member standard deviations are large for erythromycin, ranolazine, tucatinib, digoxin and edoxaban. A descriptive check on the 19 scored drugs found the score tracks Crippen logP (Spearman 0.89) much more than molecular weight (0.37), with ibuprofen the exception (logP 3.1, score 0.017); this is a hypothesis on 19 drugs with an approximate logP, untested, that the head partly tracks lipophilicity. The panel is small and weak as face validity.
+
+The threshold stays frozen at 0.4013 regardless of the panel. This note changes no decision, no setting and no frozen file. The sealed test has not been scored.
+
+## Dated note, 2026-12-11: P-gp inhibition head ships as v1; substrate blur found, D057 supplement tried and not shipped
+
+This note records the arc from the reference-panel read to the shipping model. It does not change the text of D056 or D057.
+
+1. Substrate blur found. The reference-panel read on v1 (preceding dated note) flagged 15 of 19 survivors at 0.4013: 12 of 12 inhibitors and 3 of 7 clean drugs (dabigatran etexilate, losartan, digoxin). The score tracks Crippen logP (Spearman 0.89 on 19 drugs; descriptive, untested). The head does not separate P-gp inhibitors from P-gp substrates.
+
+2. Supplement added (D057). Of 38 substrate-negative drugs, 32 were added to the development side only; 6 were not added (2 in the sealed holdout, 1 label conflict [loperamide], 3 already negative). The v2 race winner is arm C again, with threshold 0.4500 (development precision 0.851, recall 0.810). The v2 sealed test, scored once: precision 0.875, recall 0.896, AUPRC 0.9545, AUROC 0.9437.
+
+3. Supplement failed on its own terms. In the v2 panel re-read (16 drugs; the 3 supplement drugs removed), losartan is still flagged (0.839), and three inhibitors that v1 flags fall below the v2 threshold: cyclosporine 0.376, clarithromycin 0.347, erythromycin 0.287, against 0.4500 (v1: 0.707, 0.600, 0.506). 9 of 12 inhibitors are flagged and 1 of 4 clean drugs is flagged.
+
+4. Decision. The v1 model ships: `cyp/artifacts/d056_pgp/pgp_winners_v1.json`, SHA-256 `5e5dabad119119dcae172c2df15f833587c4b83f371191dcc564264b8872aa78`; arm C; frozen threshold 0.4012973786666666. The decision rests on the panel evidence, not on sealed numbers, and was made before any v1 sealed number was seen. The substrate blur stays as a documented caveat. The macrolide and cyclosporine blind spot (v2 losing cyclosporine, clarithromycin and erythromycin) is closed by the revert. The substrate-as-perpetrator edge (a P-gp substrate flagged as an inhibitor) is the accepted residual. The D057 v2 files stay as superseded artifacts; the supplement file stays in the repository out of the training path (`cyp/data/pgp_substrate_negatives_supplement_2026-12-11/`); the development data pin is the original Broccatelli pin (`cyp/data/tdc_pgp_broccatelli_2026-12-11`; tab SHA-256 `4fddc785a4f7109a92c60781fad9070a3917309cac5a78ac8e37bba17c54c9c0`), verified by `shasum` against its `SHA256SUMS`, with the v1 split directory files, the v1 winners file and the v1 config unchanged.
+
+5. Second sealed scoring. The sealed partition (`structures_test.csv`, SHA-256 `76e00acc46b3302db632cf5a18bcd6a48a0951f97440bf92741d3b6e1f5d5c2b`) was scored twice, both scorings authorized: first with the v2 winner at 0.4500 (`analysis/cyp_015_pgp_v2_test_20261211`), then once with the v1 winner at 0.4013 as the shipping read (`analysis/cyp_015_pgp_v1_test_20261211`): n 244, 125 positives; precision 0.8333, recall 0.920 (138 flagged, 115 true positives), AUPRC 0.9570, AUROC 0.9458; excluding the 12 pool-overlap structures, precision 0.8409, recall 0.9174, AUPRC 0.9572, AUROC 0.9442. The v2 sealed numbers were seen before the v1 scoring. The v1 choice was made before the v1 numbers and is not changed by them. There is no third scoring. Observation, not a decision: test precision 0.833 is below the 0.85 development target.
+
+6. Flag line. The flag line is written from the v1 model with the approved wording, a fixed qualifier and no exposure multiple, outside the direction logic and the composite verdict, with the same timing sentence as the CYP inhibition flags: "Possibly raises [counterpart]'s exposure if it is a P-gp substrate, by inhibiting P-glycoprotein." Saved panel scores: `analysis/gui_panel_pgp_20261211/panel_pgp.csv`, SHA-256 `ec8f29e6e84aaff2f7bf44b6c00480ce748924b4db8fa7ff2b93274b269951f3` (15 drugs; itraconazole is the equal-weight mean of its four cis isomers). Flagged 9 of 15 at 0.4013: verapamil 0.881, itraconazole 0.940, ritonavir 0.912, rifampin 0.837, paroxetine 0.765, mirabegron 0.761, fluoxetine 0.735, clarithromycin 0.557, erythromycin 0.465. Not flagged: fluvoxamine 0.132, fluconazole 0.099, carbamazepine 0.067, phenytoin 0.041, levetiracetam 0.038, pregabalin 0.015. Caveat: panel scores for drugs with a structure match in the Broccatelli training data are in-sample; fluoxetine and verapamil were found to match in the earlier six-drug cross-check, and the other panel drugs were not cross-checked. Rifampin is flagged, consistent with the substrate blur. The GUI shows the line in the flag, and the GUI meta carries a limitation sentence about substrates.
+
+This note records the shipping model and the evidence for it. It changes no setting and no frozen file. The D057 statement that no second sealed test scoring is authorized is unchanged in text; the second scoring in item 5 was separately authorized.
+
+---
+
+# D057 — P-gp Substrate-Negative Supplement on the Development Side, Re-Run of the Race, Threshold and Winner (CYP arm, additive; builds on D056, exploratory branch)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved. Authorized: steps 1 to 10 below, in order, with the gates stated. No Slurm submission. No new branch, no extra experiment; nothing trains beyond the seeded member fits the race already uses. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D056 and its dated notes (development threshold 0.4012973786666666; reference-panel face-validity read), D052 to D055 and `notes/Tripwire_CYP_015.md`. The motivating finding is that the v1 winner flags P-gp substrates that the reference panel lists as clean, and that its score tracks lipophilicity (Spearman 0.89 with Crippen logP on the 19 scored panel drugs; descriptive, untested). Step numbers below follow the approved plan.
+
+### 1. Supplement
+
+A supplied list of 38 drugs labeled substrate_negative (explicit negatives for P-gp inhibition; file `~/Downloads/pgp_substrate_negatives.csv`, SHA-256 `c052f4af577ccfd72f2d855701801da844633f780002cae9636a17af0557143c`; its label, basis and note columns are source data and are not copied into the record). Each SMILES is cross-checked against the pinned P-gp compounds by InChIKey connectivity block (stereo-insensitive; structure identity through `compounds.csv`). A label is read only for a match in the development partition; a match in the sealed holdout is excluded without reading its label. A supplement drug that the P-gp data label an inhibitor is a label conflict: excluded and reported by name. A supplement drug in the sealed holdout is excluded and reported. To keep the D055 whole-group rule, a new compound whose scaffold group is a sealed-holdout group would split that group across partitions and is excluded and reported. Same-structure duplicates within the supplement collapse; a supplement drug already present as a negative in the development data adds nothing and is reported.
+
+### 2. Dry-run classification
+
+A read-only dry-run classification of the supplement (2026-12-11) precedes the build; the build itself is not run by it. Its result is recorded in `notes/Tripwire_CYP_015.md` and is not a decision.
+
+### 3. Development side only
+
+Survivors are added as explicit negatives (label 0) to the development table. Existing fold assignments are unchanged. Each survivor joins its scaffold group's fold when the group already has development members; otherwise its new group goes to the currently smallest fold (seeded, per repetition), so groups stay whole. The fold-support check (both classes in every validation fold) must still pass. The sealed holdout table is a byte-identical copy and is not rescored, relabeled or touched until step 8. The combined development data are re-pinned with new hashes, and provenance records the original pin hashes and the supplement file hash.
+
+### 4. Race rerun unchanged
+
+Arms: A (logistic regression, balanced class weights, selected l2 grid, per the frozen config); B (LightGBM on ECFP4, radius 2, 2048 bits); C (LightGBM on the 600-dimensional frozen embedding); D (single-output head on the frozen encoder). AUPRC is primary with prevalence beside it; ties go to the simpler arm in the order A, B, C, D. The frozen config is unchanged (SHA-256 `62f9b04936af879b47f93e1a1b435041d2689d85c11903b8c79c8c746f6e10e1`). The fine-tune trigger is unchanged: it is reported only, and if it fires the work stops and is reported.
+
+### 5. Threshold re-picked
+
+The approved D056 section 6 rule is applied to the new development out-of-fold scores of the new winner (mean over the 15 members that held a structure out): the lowest threshold with pooled development precision of at least 0.85, with recall reported. If recall is below 0.20 the work stops and escalates, with no relaxation.
+
+### 6. Freeze
+
+`cyp/artifacts/d056_pgp/pgp_winners_v2.json` is frozen with the winner label, the arm-to-model mapping, the frozen threshold and the provenance hashes. It is read back before anything else runs. The v1 files are unchanged.
+
+### 7. Panel test file
+
+The panel test file is run before the sealed test, and its pass or fail is taken from the run.
+
+### 8. Sealed test
+
+After the read-back, the sealed test is scored exactly once, at the frozen v2 threshold. Precision and recall are reported. No second scoring.
+
+### 9. Reference-panel re-read
+
+The reference-panel read is rerun with the v2 winner. Panel drugs that entered the supplement are removed from the re-read and named. The remaining clean drugs, including losartan, are the test of whether the substrate boundary was learned. The threshold is not changed by the panel.
+
+### 10. Flag line and D056 note
+
+Only after steps 1 to 9, the flag line is written (D056 section 7 wording unchanged). A D056 dated note records the substrate blur found, the supplement added, the v2 results, the sealed numbers and whether the blur closed. Every report is read back before the pass is called done.
+
+### Gates and stop conditions
+
+The step 6 read-back is a gate. Work stops and is reported if the fine-tune trigger fires, if recall is below 0.20, or if any fold-support, hash or reference-gate check fails.
+
+## Authorized
+
+Steps 1 to 10 above, in order, with the gates stated.
+
+## Not authorized
+
+- BCRP;
+- any change to the gut term or the declared-concentration conventions;
+- any merge into main before Stanford finishes grading;
+- victim-side P-gp substrate labels as a model or flag input beyond the supplement of explicit negatives;
+- any change to the sealed holdout's membership, labels or scoring before step 8;
+- any change to the text of D056, to the frozen v1 files, to the v1 race, threshold or panel outputs, or to D052 to D055;
+- any second sealed test scoring;
+- any fine-tune run;
+- any Slurm submission.
+
+## Limitations
+
+The development prevalence falls from 0.539 to 0.522, and the supplement adds only substrate negatives that were chosen after the panel read. The v2 development numbers and the new threshold are therefore not comparable to v1, and only the sealed test score is unbiased. Whether the supplement closes the blur is judged on the remaining panel clean drugs, about four (losartan, ibuprofen, metformin, cimetidine), which is a weak test.
+
+## Governing principle
+
+The supplement adds explicit negatives to the development side only, the sealed holdout stays untouched until its one scoring, and the winner and threshold are re-derived from development evidence by the rules already approved.
+

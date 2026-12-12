@@ -1,0 +1,135 @@
+{
+  "config_version": "pgp_config_v1",
+  "decision": "D056 (builds on D055, D052 Amendment 1, D054 Amendment 1)",
+  "status": "frozen contract values for the P-glycoprotein inhibition head; no run authorized by this file",
+  "endpoint": "PGP",
+  "sources": {
+    "pgp": {
+      "kind": "tdc",
+      "dataset": "TDC Pgp_Broccatelli",
+      "dataverse_file_id": 4259597,
+      "dataverse_dataset_version_id": 501722,
+      "file": "pgp_broccatelli.tab",
+      "sha256": "4fddc785a4f7109a92c60781fad9070a3917309cac5a78ac8e37bba17c54c9c0"
+    }
+  },
+  "pool_overlap_reference": {
+    "file": "cyp-challenge-TRAIN_inhibition.csv",
+    "sha256": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+    "use": "flag compounds whose InChIKey connectivity block is in the inhibition pool, for the with/without-overlap AUPRC diagnostic only"
+  },
+  "label_rules": "drop unparseable SMILES; collapse same full InChIKey with the same label; drop same full InChIKey with conflicting labels (counted); identity for grouping is the InChIKey connectivity block",
+  "split": {
+    "grouping": "Bemis-Murcko scaffold, no chirality; acyclic structures are singleton groups; compounds sharing a connectivity block share a group",
+    "test_fraction": 0.2,
+    "large_group_min": 8,
+    "large_group_rule": "groups with at least large_group_min compounds are assigned to development",
+    "test_seed": 20261211,
+    "dev_folds": 5,
+    "dev_repetitions": 5,
+    "dev_fold_seed_base": 20261212,
+    "seed_note": "seeds are dates, not tuned (same values as the D055 split config); the repetition number is added to dev_fold_seed_base",
+    "balancing": "compound count only; no label-based stratification"
+  },
+  "members": {
+    "n_members": 75,
+    "rule": "substrate member (repetition r, fold f in 1..5, seed s) uses the updated-T121 cell with the same repetition, fold index and seed; seed is read from the cell plan",
+    "encoder": "frozen updated-T121 member encoder, Chemprop MPNN.fingerprint, 600 dimensions, never modified",
+    "reference_gate": "saved reference predictions must reproduce within the command-line tolerance, as in D038"
+  },
+  "arms": {
+    "A": {
+      "kind": "logistic_l2_grid",
+      "l2_grid": [
+        0.1,
+        1.0,
+        10.0,
+        100.0,
+        1000.0,
+        10000.0
+      ],
+      "max_iter": 100,
+      "tol": 1e-08,
+      "class_weight": "balanced",
+      "features": "embedding",
+      "note": "D038 setup with balanced class weights (D056); l2 chosen by mean validation AUPRC, exact tie to the larger l2"
+    },
+    "B": {
+      "kind": "lgbm_morgan",
+      "params": {
+        "objective": "binary",
+        "n_estimators": 300,
+        "learning_rate": 0.03,
+        "num_leaves": 15,
+        "max_depth": 4,
+        "min_child_samples": 20,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.3,
+        "reg_lambda": 5.0,
+        "deterministic": true,
+        "force_row_wise": true
+      }
+    },
+    "C": {
+      "kind": "lgbm_embedding",
+      "params": {
+        "objective": "binary",
+        "n_estimators": 300,
+        "learning_rate": 0.03,
+        "num_leaves": 15,
+        "max_depth": 4,
+        "min_child_samples": 20,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.3,
+        "reg_lambda": 5.0,
+        "deterministic": true,
+        "force_row_wise": true
+      }
+    },
+    "D": {
+      "kind": "single_output_head",
+      "note": "pgp_head.fit_pgp_head: the D055 head with one live output and three permanently masked outputs (D056 challenger)"
+    }
+  },
+  "shared_head": {
+    "ffn_hidden_dim": 2000,
+    "ffn_num_layers": 1,
+    "dropout": 0.4,
+    "batch_size": 16,
+    "max_epochs": 50,
+    "patience": 20,
+    "optimizer": "adam",
+    "head_lr": {
+      "init": 1.4283739994469765e-05,
+      "peak": 0.0008245400010426866,
+      "final": 0.00020141638331344468,
+      "warmup_epochs": 10
+    },
+    "inner_validation_fraction": 0.1765,
+    "inner_validation_unit": "whole scaffold groups of the training compounds; seed is the member seed",
+    "stopping_metric": "AUPRC on the one live output (macro over defined outputs equals that output); negative masked loss if undefined",
+    "provenance": "width, depth, dropout, batch size and learning-rate values as carried over from updated T121 in D022 (cyp/artifacts/d022_chemeleon/chemeleon_config.json); epochs and patience as the D022 potency stage rules (50 and 20); the head is 600-input for the T121 encoder"
+  },
+  "selection": {
+    "metric": "AUPRC",
+    "aggregation": "mean over the 75 members of per-member validation AUPRC on the pinned development-matrix folds; prevalence and AUPRC minus prevalence reported beside it",
+    "candidate_order": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "tie_break": "exact tie goes to the earlier (simpler) candidate"
+  },
+  "fine_tune_trigger": "reported only: true when arms A, C and D (frozen-encoder arms) each have lower mean AUPRC than arm B; a true value means report and stop (D056 section 4)",
+  "threshold": {
+    "target_precision": 0.85,
+    "recall_floor": 0.2,
+    "holdouts_per_structure": 15,
+    "rule": "mean over the members that held a development structure out (5 repetitions x 3 seeds) for the winning arm label; the lowest observed score threshold with pooled development precision on the inhibitor call >= target_precision; recall reported; recall below recall_floor stops and escalates without relaxing the rule (D056 section 6)"
+  },
+  "test": "the sealed test partition is never loaded by the race or threshold modes; the frozen winner scores it once as a 75-member ensemble mean in a separate explicitly authorized step",
+  "bias_note": "all development numbers are selection-biased (best l2 of the grid and best of four arms); the sealed test score is the unbiased figure"
+}

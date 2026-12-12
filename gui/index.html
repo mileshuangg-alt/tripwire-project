@@ -548,6 +548,7 @@ function flagBlock(eff) {                         // one flag per panel: this dr
   if (!eff) { box.appendChild(el("div", "vd", "Reading the pair...")); return box; }
   const badge = el("span", "vbadge", eff.badge); badge.dataset.tier = eff.badge; box.appendChild(badge);
   box.appendChild(el("div", "vd", eff.body));
+  if (eff.pgp) box.appendChild(el("div", "vd pgp", eff.pgp.text));   // P-gp inhibition line (D056): fixed qualifier, no number, outside the badge and the direction logic
   return box;
 }
 function headDetail(v, rep) {                    // all head tables, collapsed by default

@@ -1,0 +1,88 @@
+{
+  "arm_to_model": {
+    "A": "Logistic regression (L2, balanced class weights, selected l2 = 10) on the 600-dimensional frozen updated-T121 encoder embedding",
+    "B": "LightGBM classifier on Morgan ECFP4 fingerprints, radius 2, 2048 bits (TDI arm 3 parameters, 300 trees)",
+    "C": "LightGBM classifier on the 600-dimensional frozen updated-T121 encoder embedding (TDI arm 2 parameters, 300 trees)",
+    "D": "Single-output Chemprop-style head (one live output, three masked) on the frozen updated-T121 encoder embedding"
+  },
+  "config_version": "pgp_winners_v2",
+  "decision": "D057",
+  "development_data": {
+    "directory": "analysis/cyp_015_pgp_v2_split_20261211",
+    "sha256": {
+      "compounds.csv": "ac0e3c663929379d3bc46cc11ee3224a5ec97de8fbf7b4c819e1254f880e350f",
+      "dev_fold_assignments.csv": "c5f6ef005f255a501378e98ebc0ebee86b0f5779be7178786e651690539b3ab1",
+      "structures_dev.csv": "28af243331aa13b9a8b15b51e4e066fd3c2cbad0ab68e9cac1781f443d72e3a3",
+      "structures_test.csv": "76e00acc46b3302db632cf5a18bcd6a48a0951f97440bf92741d3b6e1f5d5c2b"
+    }
+  },
+  "lightgbm_params": {
+    "colsample_bytree": 0.3,
+    "deterministic": true,
+    "force_row_wise": true,
+    "learning_rate": 0.03,
+    "max_depth": 4,
+    "min_child_samples": 20,
+    "n_estimators": 300,
+    "num_leaves": 15,
+    "objective": "binary",
+    "reg_lambda": 5.0,
+    "subsample": 0.8,
+    "subsample_freq": 1
+  },
+  "race": {
+    "arm_a_l2_selected_not_a_winner": 10.0,
+    "config_sha256": "62f9b04936af879b47f93e1a1b435041d2689d85c11903b8c79c8c746f6e10e1",
+    "directory": "analysis/cyp_015_pgp_v2_race_20261211",
+    "fine_tune_trigger": {
+      "arm_B_mean_auprc": 0.9090912101330374,
+      "encoder_arm_means": {
+        "A": 0.8854431410621686,
+        "C": 0.9251244437857955,
+        "D": 0.8894166670938828
+      },
+      "triggered": false
+    },
+    "freeze_script_sha256": "cde94ef4dfe28a73ba26a6d0a1b46677ef1365c9a7d47e65df43efb772666b58",
+    "mean_auprc_selection_biased": {
+      "A": 0.8854431410621686,
+      "B": 0.9090912101330374,
+      "C": 0.9251244437857955,
+      "D": 0.8894166670938828
+    },
+    "mean_prevalence": 0.5224399537357326,
+    "member_metrics_sha256": "007d7b48f329968548426c72a924c44fbee44c4a2be4d9a7eea229a400d48674",
+    "n_members": 75,
+    "note": "development-matrix numbers are selection-biased; the sealed test score is the unbiased figure; the test partition was never loaded",
+    "rule": "highest mean per-member validation AUPRC; an exact tie goes to the earlier (simpler) arm in the order A, B, C, D",
+    "script_sha256": "894459f59d11946484cce1a3a2ee5417eba87a98ae7abb4fa158bb8ee026a0a2",
+    "summary_file": "pgp_race_summary.json",
+    "summary_sha256": "7513303adb7c7749f58749671acddea33790de1188683e67f751de98aa636d19",
+    "val_predictions_sha256": "46e45deae93bd0144455b7712f0674aaa3008ef5366a0b03006dc103c1c794c4"
+  },
+  "status": "winner and development threshold frozen from the 75-member development matrix with the substrate-negative supplement; this file authorizes no run and no test scoring",
+  "supplement": {
+    "file_sha256": "c052f4af577ccfd72f2d855701801da844633f780002cae9636a17af0557143c",
+    "report": "analysis/cyp_015_pgp_v2_split_20261211/supplement_report.json",
+    "report_sha256": "3ebf3c9c7c98d81215fc60ae5d475a34c7768a9e3f58147f770e85aa46da447e"
+  },
+  "threshold": {
+    "development_precision": 0.8511066398390342,
+    "development_recall": 0.8103448275862069,
+    "n": 1000,
+    "n_flagged": 497,
+    "n_pos": 522,
+    "note": "flag an inhibitor when the score is at or above the value; chosen on development data only (D056 section 6)",
+    "recall_floor": 0.2,
+    "report": "analysis/cyp_015_pgp_v2_threshold_20261211/pgp_threshold_report.json",
+    "report_sha256": "afeffddcf919068b5e927ee41cfc0336d4c1dd6b33315f223edc5dbce8bbd55f",
+    "rule": "lowest observed score threshold with pooled precision >= target; flag when score >= threshold",
+    "score": "mean over the 15 members that held a development structure out, arm C",
+    "status": "ok",
+    "target_precision": 0.85,
+    "tp": 423,
+    "value": 0.44998781933333326
+  },
+  "winner": "C",
+  "winner_model": "Arm C: LightGBM classifier on the 600-dimensional frozen updated-T121 encoder embedding (TDI arm 2 parameters, 300 trees); scored as the mean over the 75 development-matrix members"
+}

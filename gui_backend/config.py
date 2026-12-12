@@ -83,6 +83,15 @@ PANEL_HEADS = {
     "run_date": "2026-12-10",
 }
 
+# ---- P-gp inhibition scores for the panel (saved run only; D056): frozen v1 winner (arm C, threshold in the winners config) applied to the panel
+PANEL_PGP = {
+    "predictions": REPO / "analysis/gui_panel_pgp_20261211/panel_pgp.csv",
+    "predictions_sha256": "ec8f29e6e84aaff2f7bf44b6c00480ce748924b4db8fa7ff2b93274b269951f3",
+    "winners": REPO / "cyp/artifacts/d056_pgp/pgp_winners_v1.json",
+    "winners_sha256": "5e5dabad119119dcae172c2df15f833587c4b83f371191dcc564264b8872aa78",
+    "run_date": "2026-12-11",
+}
+
 # ---- verdict cutoffs for the results card (named constants; the values are frozen by the project owner, not chosen in code)
 # 150-member mean 3A4 TDI probability at or above this value routes the drug to the TDI card (frozen 2026-12-10 at 0.40;
 # evidence: analysis/cyp3a4_tdi_reference_check_20261210/). The tier boundaries for the exposure-multiple badge were frozen as working values in D050.
