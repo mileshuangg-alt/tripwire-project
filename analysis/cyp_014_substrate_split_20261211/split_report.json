@@ -1,0 +1,160 @@
+{
+  "data_script_sha256": "f0af6408e42d389ff8eb7e54f68e87d31ec4d30e94fa89cbde6ec9c3c4481318",
+  "decision": "D055",
+  "hostname": "Miless-MacBook-Pro-10.local",
+  "input_sha256": {
+    "config": "49da5abdf48ee2d9ac994d13ba17a5afeae620cf6891533d71e4d3d279d7410c",
+    "pool": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+    "source_CYP1A2_CYP1A2_testingset.csv": "bf0a753b445538c33b5c9cb618d117b956d8a8329b73335792cbbb5accefbac8",
+    "source_CYP1A2_CYP1A2_trainingset.csv": "dc6d38a18dbbe1336d97fa8301a02782357db14bca47ca8f788a434e3b3b6b67",
+    "source_CYP2C9": "a4b3d458cbca8cb74850464b15d5ab1f64787ea346cc38eedae29a388412f041",
+    "source_CYP2D6": "6eab25986d9a65595140447940f46d134ffd6c7c3fca3f25b5aaabcc30aa57d5",
+    "source_CYP3A4": "678341b7e40630a70b4e38b20e22dc73fbd8aff13fdd32cd7f6d702b62b5005e"
+  },
+  "isoforms": {
+    "CYP1A2": {
+      "by_part": {
+        "dev": {
+          "n": 1807,
+          "positives": 460
+        },
+        "test": {
+          "n": 457,
+          "positives": 74
+        }
+      },
+      "drops": {
+        "conflicting_label_same_inchikey": {
+          "n": 2,
+          "positives": 1
+        },
+        "duplicate_same_label_collapsed": {
+          "n": 14,
+          "positives": 11
+        },
+        "unparseable_smiles": {
+          "n": 61,
+          "positives": 0
+        }
+      },
+      "fold_support": {
+        "n_max": 445,
+        "n_min": 332,
+        "pos_max": 141,
+        "pos_median": 88.0,
+        "pos_min": 65
+      },
+      "kept": {
+        "n": 2264,
+        "positives": 534
+      },
+      "source_rows": 2341
+    },
+    "CYP2C9": {
+      "by_part": {
+        "dev": {
+          "n": 535,
+          "positives": 115
+        },
+        "test": {
+          "n": 131,
+          "positives": 26
+        }
+      },
+      "drops": {
+        "duplicate_same_label_collapsed": {
+          "n": 3,
+          "positives": 0
+        }
+      },
+      "fold_support": {
+        "n_max": 145,
+        "n_min": 85,
+        "pos_max": 31,
+        "pos_median": 23.0,
+        "pos_min": 15
+      },
+      "kept": {
+        "n": 666,
+        "positives": 141
+      },
+      "source_rows": 669
+    },
+    "CYP2D6": {
+      "by_part": {
+        "dev": {
+          "n": 530,
+          "positives": 154
+        },
+        "test": {
+          "n": 133,
+          "positives": 36
+        }
+      },
+      "drops": {
+        "conflicting_label_same_inchikey": {
+          "n": 2,
+          "positives": 1
+        },
+        "duplicate_same_label_collapsed": {
+          "n": 2,
+          "positives": 0
+        }
+      },
+      "fold_support": {
+        "n_max": 144,
+        "n_min": 85,
+        "pos_max": 48,
+        "pos_median": 31.0,
+        "pos_min": 17
+      },
+      "kept": {
+        "n": 663,
+        "positives": 190
+      },
+      "source_rows": 667
+    },
+    "CYP3A4": {
+      "by_part": {
+        "dev": {
+          "n": 534,
+          "positives": 277
+        },
+        "test": {
+          "n": 133,
+          "positives": 77
+        }
+      },
+      "drops": {
+        "duplicate_same_label_collapsed": {
+          "n": 3,
+          "positives": 1
+        }
+      },
+      "fold_support": {
+        "n_max": 142,
+        "n_min": 85,
+        "pos_max": 76,
+        "pos_median": 54.0,
+        "pos_min": 36
+      },
+      "kept": {
+        "n": 667,
+        "positives": 354
+      },
+      "source_rows": 670
+    }
+  },
+  "mode": "split",
+  "n_compounds": 2521,
+  "n_dev_compounds": 2015,
+  "n_groups": 1622,
+  "n_structures": 2753,
+  "n_test_compounds": 506,
+  "no_label_balancing": true,
+  "pool_overlap": {
+    "dev": 149,
+    "test": 26
+  },
+  "script_sha256": "fb88c54a6f13b3d998cdf20378043d6ec680285b8b85bd6c730fbb8bab701529"
+}

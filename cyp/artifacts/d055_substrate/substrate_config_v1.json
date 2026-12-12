@@ -1,0 +1,64 @@
+{
+  "config_version": "substrate_config_v1",
+  "decision": "D055 (with D052 Amendment 1 and D054 Amendment 1)",
+  "status": "frozen contract values for the CYP substrate classifier benchmark; no run authorized by this file",
+  "isoforms": ["CYP1A2", "CYP2C9", "CYP2D6", "CYP3A4"],
+  "sources": {
+    "CYP2C9": {"kind": "tdc", "file": "cyp2c9_substrate_carbonmangels.tab", "sha256": "a4b3d458cbca8cb74850464b15d5ab1f64787ea346cc38eedae29a388412f041"},
+    "CYP2D6": {"kind": "tdc", "file": "cyp2d6_substrate_carbonmangels.tab", "sha256": "6eab25986d9a65595140447940f46d134ffd6c7c3fca3f25b5aaabcc30aa57d5"},
+    "CYP3A4": {"kind": "tdc", "file": "cyp3a4_substrate_carbonmangels.tab", "sha256": "678341b7e40630a70b4e38b20e22dc73fbd8aff13fdd32cd7f6d702b62b5005e"},
+    "CYP1A2": {"kind": "ni2025", "files": [
+      {"file": "CYP1A2_trainingset.csv", "sha256": "dc6d38a18dbbe1336d97fa8301a02782357db14bca47ca8f788a434e3b3b6b67"},
+      {"file": "CYP1A2_testingset.csv", "sha256": "bf0a753b445538c33b5c9cb618d117b956d8a8329b73335792cbbb5accefbac8"}
+    ]}
+  },
+  "pool_overlap_reference": {"file": "cyp-challenge-TRAIN_inhibition.csv", "sha256": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278", "use": "flag compounds whose InChIKey connectivity block is in the inhibition pool, for the with/without-overlap AUPRC diagnostic only"},
+  "label_rules": "drop unparseable SMILES; collapse same full InChIKey with the same label; drop same full InChIKey with conflicting labels (counted); identity for grouping is the InChIKey connectivity block",
+  "split": {
+    "grouping": "Bemis-Murcko scaffold, no chirality; acyclic structures are singleton groups; compounds sharing a connectivity block share a group",
+    "test_fraction": 0.2,
+    "large_group_min": 8,
+    "large_group_rule": "groups with at least large_group_min compounds are assigned to development",
+    "test_seed": 20261211,
+    "dev_folds": 5,
+    "dev_repetitions": 5,
+    "dev_fold_seed_base": 20261212,
+    "seed_note": "seeds are dates, not tuned; the repetition number is added to dev_fold_seed_base",
+    "balancing": "compound count only; no label-based stratification"
+  },
+  "members": {
+    "n_members": 75,
+    "rule": "substrate member (repetition r, fold f in 1..5, seed s) uses the updated-T121 cell with the same repetition, fold index and seed; seed is read from the cell plan",
+    "encoder": "frozen updated-T121 member encoder, Chemprop MPNN.fingerprint, 600 dimensions, never modified",
+    "reference_gate": "saved reference predictions must reproduce within the command-line tolerance, as in D038"
+  },
+  "arms": {
+    "A": {"kind": "logistic_l2_grid", "l2_grid": [0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0], "max_iter": 100, "tol": 1e-08, "class_weight": null, "features": "embedding", "note": "D038 setup; l2 chosen per isoform by mean validation AUPRC, exact tie to the larger l2"},
+    "B": {"kind": "lgbm_morgan", "params": {"objective": "binary", "n_estimators": 300, "learning_rate": 0.03, "num_leaves": 15, "max_depth": 4, "min_child_samples": 20, "subsample": 0.8, "subsample_freq": 1, "colsample_bytree": 0.3, "reg_lambda": 5.0, "deterministic": true, "force_row_wise": true}},
+    "C": {"kind": "lgbm_embedding", "params": {"objective": "binary", "n_estimators": 300, "learning_rate": 0.03, "num_leaves": 15, "max_depth": 4, "min_child_samples": 20, "subsample": 0.8, "subsample_freq": 1, "colsample_bytree": 0.3, "reg_lambda": 5.0, "deterministic": true, "force_row_wise": true}},
+    "D": {"kind": "shared_head"}
+  },
+  "shared_head": {
+    "ffn_hidden_dim": 2000,
+    "ffn_num_layers": 1,
+    "dropout": 0.4,
+    "batch_size": 16,
+    "max_epochs": 50,
+    "patience": 20,
+    "optimizer": "adam",
+    "head_lr": {"init": 1.4283739994469765e-05, "peak": 0.0008245400010426866, "final": 0.00020141638331344468, "warmup_epochs": 10},
+    "inner_validation_fraction": 0.1765,
+    "inner_validation_unit": "whole scaffold groups of the training compounds; seed is the member seed",
+    "stopping_metric": "macro AUPRC over isoforms with both classes in the inner slice; negative masked loss if none is defined",
+    "provenance": "width, depth, dropout, batch size and learning-rate values as carried over from updated T121 in D022 (cyp/artifacts/d022_chemeleon/chemeleon_config.json); epochs and patience as the D022 potency stage rules (50 and 20); the head is 600-input for the T121 encoder"
+  },
+  "selection": {
+    "metric": "AUPRC",
+    "aggregation": "mean over the 75 members of per-member validation AUPRC on the pinned development-matrix folds, using each isoform's labeled compounds only",
+    "per_isoform": true,
+    "candidate_order": ["A", "B", "C", "D"],
+    "tie_break": "exact tie goes to the earlier (simpler) candidate"
+  },
+  "test": "the sealed test partition is never loaded by the split-consuming race mode; each isoform's winner scores it once as a 75-member ensemble mean, in a separate explicitly authorized step",
+  "bias_note": "all development numbers are selection-biased (best l2 of the grid and best of four arms); the sealed test score is the unbiased figure"
+}

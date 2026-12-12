@@ -7497,3 +7497,211 @@ Victim-direction information is shown once per pair view, as the composite line,
 1. **README wording on CYP blind-set labels.** The `README.md` sentence about the CYP blind-set labels was reworded on 2026-12-11 because it described the labels as unreleased. The records show that OpenADMET released the test labels on 2026-11-04 (D039 fact paragraph) and that the unblinded release is preserved at `cyp/data/openadmet_unblinded_release_2026-11-06/`. The README now states that no challenge score is reported.
 2. **Unresolved conflict between records (not resolved here).** D039 states that the inhibition and PXR labels were used in earlier one-shot scoring, as recorded. The D007 closure text and `notes/Tripwire_CYP_003.md` line 492 state that the frozen 750-compound prediction artifact has not been scored. No scoring result for the 750-compound direct-inhibition predictions was found in the notes. Both statements are preserved and the conflict remains unresolved.
 
+---
+
+# D052 — CYP Substrate Classifier Addition: Isoforms and Canonical Data Sources (CYP arm, additive)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved for the data-source question only; the dataset question is closed. The benchmark contract and the split are pending and not decided.
+
+## Decision and scope
+
+Context: `notes/Tripwire_CYP_014.md`.
+
+1. **Addition.** A CYP substrate classifier is added to the CYP arm as an additive component, one classifier per isoform, for four isoforms: CYP1A2, CYP2C9, CYP2D6 and CYP3A4.
+2. **One canonical source per isoform, no blending of sources.**
+   - CYP2C9, CYP2D6 and CYP3A4: the TDC Carbon-Mangels substrate datasets, pinned. Files are in `cyp/data/tdc_cyp_substrate_carbonmangels_2026-12-11/`. Harvard Dataverse dataset version id 501722. SHA-256: CYP2C9 `a4b3d458cbca8cb74850464b15d5ab1f64787ea346cc38eedae29a388412f041`; CYP2D6 `6eab25986d9a65595140447940f46d134ffd6c7c3fca3f25b5aaabcc30aa57d5`; CYP3A4 `678341b7e40630a70b4e38b20e22dc73fbd8aff13fdd32cd7f6d702b62b5005e`.
+   - CYP1A2: Ni et al. 2025 (Scientific Data), Figshare article 26630515.
+3. **Reason for the split of sources.** TDC provides no CYP1A2 substrate set. The original Carbon-Mangels paper could not be read (publisher access blocked), so whether it holds a CYP1A2 set is unverified.
+4. **Alternative considered and not chosen.** For CYP1A2, the CYPstrate core set (Tian et al. plus Hunt et al.; 296 substrates, 1,428 non-substrates; CC BY 4.0).
+5. **License note.** The Ni et al. article is CC BY-NC-ND 4.0. The license of the Figshare dataset is unconfirmed.
+6. **Closure.** The dataset question is closed by this decision.
+
+## Intended plan (plan only, not a decision)
+
+LightGBM against the existing Chemprop/CheMeleon encoder architecture as challenger; per-isoform AUPRC; comparison on the development matrix only; the winner receives one final test evaluation.
+
+## Not authorized
+
+- the benchmark contract and the split, which require a separate decision before anything trains;
+- any training, run or Slurm submission;
+- blending of sources within an isoform;
+- use of the CYPstrate core set for CYP1A2 without a new decision;
+- any change to the frozen CYP inhibition partition, D039 sealed material, PXR-005 models, checkpoints or outputs.
+
+## Limitations
+
+The Ni et al. CYP1A2 data are not yet pinned or cross-checked; pinning and cross-check are pending and will be reported separately in the session log.
+
+## Governing principle
+
+Each isoform has exactly one canonical, pinned source, and the dataset choice is changed only by a new decision record.
+
+## Amendment 1 (2026-12-11): license accepted and challenger architecture pinned
+
+1. **License.** The Ni et al. 2025 CYP1A2 dataset (Figshare article 26630515 version 4; dataset license unset; article CC BY-NC-ND 4.0) is acceptable for this academic use. This closes the license item stated under Limitations and in D053.
+2. **Challenger architecture.** The challenger is one Chemprop head on the frozen updated-T121 encoder (D054 Amendment 1) with four masked outputs, one per isoform (CYP1A2, CYP2C9, CYP2D6, CYP3A4), not four separate heads. The label sets are too small to support separate heads, and the shared head keeps cross-isoform signal.
+3. **Per-isoform comparison.** Races and the sealed test remain per isoform. Each isoform's challenger score is taken from its own output of the shared head and compared against that isoform's LightGBM baseline. Ties go to LightGBM. The encoder stays frozen and not fine-tuned. Labels per isoform keep one canonical source each, as stated above.
+4. **Logistic and LightGBM setups.** These follow the setups established in the TDI work (D038, `tdi_head_config_v3` and the race config). Their exact role in this benchmark is to be defined in the contract.
+5. **Relation to D054.** The D054 Amendment 1 phrase "a head on fixed embeddings, one per isoform" is superseded by item 2 of this amendment.
+6. **Pending, not decided.** The shared-head hyperparameters and training recipe; the split construction (a shared head implies one partition over the union of compounds, which is not yet approved); the role of the logistic arm; the member-to-checkpoint mapping; the rest of the contract. (Items 7 and 8 below resolve the role of the logistic arm and the tie rule.)
+
+No training, run or Slurm submission is authorized.
+
+7. **Logistic arm (2026-12-11 sub-item).** The logistic arm is a competing arm in the race and is not dropped. Logistic regression on the frozen embedding is a third arm alongside the LightGBM baseline and the shared Chemprop head, following the same setup as the TDI work (D038). This resolves the role of the logistic arm left to the contract in item 4.
+8. **Tie-breaking (2026-12-11 sub-item).** Any tiebreaker in the race goes to the simpler model. This supersedes the wording in item 3 that ties go to LightGBM, for the race.
+9. **Pending after items 7 and 8.** The exact arm list and simplicity order; the shared-head hyperparameters and training recipe; the shared union split construction; the member-to-checkpoint mapping; the rest of the contract. No training, run or Slurm submission is authorized. D055 resolves these pending items (arm list and simplicity order, shared-head recipe, shared union split, member-to-checkpoint mapping, rest of the contract).
+
+---
+
+# D053 — CYP Substrate Classifier Addition: CYP1A2 Re-Split, Per-Isoform Winner Selection and Dropped Unparsed Rows (CYP arm, additive)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved for the three items below only. The remainder of the benchmark contract and split proposal is pending and not decided.
+
+## Decision and scope
+
+Context: D014, D052 and `notes/Tripwire_CYP_014.md`.
+
+1. **CYP1A2 re-pooled and re-split.** The provided train and test files of Ni et al. 2025 (Figshare article 26630515 version 4) are re-pooled and re-split by the project's own split; the provided partition is not used. The split follows the scaffold-grouped approach of D014. Its exact construction is part of the pending split proposal.
+   - Basis (illustrative, scratchpad check `nn.py`; Morgan radius 2, 2048 bits): the provided test rows are structurally close to the provided training rows, with median nearest-neighbor Tanimoto 0.56, 27% with a neighbor at or above 0.7, and 65% sharing a Bemis-Murcko scaffold with training. A scaffold-grouped holdout of the same pooled data gives median 0.39, 10% and 0%.
+   - The provided files also share 4 compounds and differ in prevalence (24.5% positive in train, 16.2% in test).
+2. **Winner selection per isoform.** For each isoform, the winner between LightGBM and the Chemprop/CheMeleon challenger is chosen on that isoform's own development-matrix AUPRC.
+3. **Unparsed CYP1A2 rows dropped.** The 61 CYP1A2 rows that fail RDKit parsing (all Holmer, all non-substrates, acyl-CoA-type phosphorus-hydride SMILES) are dropped, leaving 2,280 parsed rows with 546 positives.
+
+## Pending, not decided
+
+- the remainder of the benchmark contract and split proposal as presented: single-task models per isoform; LightGBM on Morgan ECFP4 2048 with the arm3 settings; Chemprop 2.3.1 with the pinned D022 CheMeleon encoder and recipe plus a classification head, inner validation 17.65%; collapse of same-label duplicate InChIKeys and removal of conflicting-label pairs; scaffold-grouped 20% test holdout; 5x5 grouped cross-validation development matrix times 3 seeds (75 members per isoform); tie resolved to LightGBM; one sealed test scoring for each winner; local timing before any production run;
+- whether the unconfirmed license of the Ni et al. dataset (article CC BY-NC-ND 4.0, Figshare license null) is acceptable.
+
+## Not authorized
+
+- any training, run or Slurm submission;
+- any element of the pending contract and split proposal;
+- any change to D052, the frozen CYP inhibition partition, D039 sealed material, or PXR-005 models, checkpoints or outputs.
+
+## Governing principle
+
+CYP1A2 is evaluated on a project-constructed scaffold-grouped split, not on the provided partition, and each isoform's winner is chosen on its own development evidence.
+
+---
+
+# D054 — CYP Substrate Classifier Addition: Challenger Uses the Frozen Pretrained CheMeleon Encoder (CYP arm, additive)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved for the challenger encoder choice only. The head type and settings and the rest of the contract are pending and not decided.
+
+## Decision and scope
+
+Context: D022, D052, D053 and `notes/Tripwire_CYP_014.md`.
+
+1. **Frozen encoder.** The challenger encoder for the CYP substrate classifier is the pretrained CheMeleon encoder used frozen. The encoder is not fine-tuned. The encoder is pretrained on general chemistry and the substrate datasets are too small to fine-tune it.
+2. **Challenger form.** The challenger is a head trained on fixed pretrained-CheMeleon embeddings, one per isoform.
+3. **Consequences.**
+   - No encoder is fine-tuned for any substrate model.
+   - The D022 fine-tuning recipe (encoder learning rate, Noam schedule, dropout, batch size) does not apply to this arm.
+   - The updated-T121 inhibition-trained encoder and any inhibition-trained weights are not used, so no inhibition labels enter the substrate models.
+   - Existing encoders, checkpoints and heads (inhibition, TDI, PXR) are untouched.
+4. **Relation to the pending contract.** This supersedes the challenger recipe previously proposed in the pending contract (full fine-tune with D022 settings), which was not approved.
+
+## Pending, not decided
+
+- the head type and its settings;
+- the rest of the contract as previously presented: split construction, development matrix, tie rule, one sealed test scoring per isoform winner, local timing before any production run;
+- whether the unconfirmed license of the Ni et al. dataset is acceptable (see D053).
+
+## Not authorized
+
+- any training, run or Slurm submission;
+- fine-tuning of any encoder for this arm;
+- use of inhibition-trained weights in any substrate model;
+- any change to D022, D052, D053, the frozen CYP inhibition partition, D039 sealed material, or PXR-005 models, checkpoints or outputs.
+
+## Governing principle
+
+The substrate models use only the frozen pretrained CheMeleon encoder, so no inhibition labels enter them. (Superseded by Amendment 1 below.)
+
+## Amendment 1 (2026-12-11): challenger encoder is the frozen updated-T121 encoder
+
+This amendment supersedes the wording above that the challenger encoder is the pretrained CheMeleon encoder used frozen, that no inhibition-trained weights are used, and that no inhibition labels enter the substrate models (decision item 1, the first and second consequences of item 3, the Not authorized item on inhibition-trained weights, and the governing principle). The earlier wording misstated the intent. All other text of D054 stands.
+
+1. **Challenger encoder.** The challenger encoder is the frozen updated-T121 encoder (D015; the production inhibition encoder; 150 member checkpoints from the 5 x 10 x 3 matrix; embedding dimension 600), with the encoder TDI head (D038) used frozen.
+2. **No fine-tuning.** The encoder is not fine-tuned on substrate data. The reason is unchanged: the substrate sets are too small to fine-tune an encoder.
+3. **Not used.** The D022 CheMeleon fine-tuned encoder (not preferred per D023) is not used. The D022 fine-tuning recipe does not apply.
+4. **Challenger form.** The challenger remains a head on fixed embeddings, one per isoform. (The phrase "a head on fixed embeddings, one per isoform" is superseded by the D052 Amendment 1 architecture: one shared head with four masked outputs.)
+5. **Untouched.** Existing encoders, checkpoints and heads (inhibition, TDI, PXR) are untouched and hash-verified.
+6. **Noted consequences (not decisions).**
+   - The encoders were trained on inhibition labels for the training pool, which overlaps about 90 to 140 substrate compounds per isoform, including some in the pool's spent internal-test partition. This is representation overlap, not substrate-label leakage. The report will give a with-overlap versus without-overlap AUPRC diagnostic.
+   - The comparison is inhibition-pretrained embeddings versus a Morgan fingerprint, not a pure model-class comparison.
+   - The mapping of the substrate development-matrix members (5 x 5 x 3 = 75) to the 150 checkpoints requires a fixed rule in the pending split proposal.
+7. **Pending, not decided.** Head type and settings (L2 logistic proposed; LightGBM fixed versus matching grid); the rest of the contract; the Ni et al. dataset license question; the member-to-checkpoint mapping.
+
+No training, run or Slurm submission is authorized.
+
+Governing principle as amended: the substrate challenger uses the frozen updated-T121 encoder without fine-tuning on substrate data, and the overlap with the inhibition training pool is reported by diagnostic rather than assumed absent.
+
+---
+
+# D055 — CYP Substrate Classifier Benchmark Contract (CYP arm, additive)
+
+**Decision date:** 2026-12-11
+
+**Status:** Approved as the benchmark contract and split plan. Approved scope is writing the code, config, tests and split artifacts. No run is authorized.
+
+## Decision and scope
+
+Context: D014, D015, D022, D038, D052 (with Amendment 1), D053, D054 (with Amendment 1) and `notes/Tripwire_CYP_014.md`. This decision resolves the items left pending in D052 Amendment 1 item 9: arm list and simplicity order, shared-head recipe, shared union split, member-to-checkpoint mapping and the rest of the contract.
+
+### 1. Arms (per-isoform winners among four)
+
+- **A.** L2 logistic regression on the frozen updated-T121 embedding (D038 setup): standardized inputs, no class weights, max_iter 100, tol 1e-8, unpenalized intercept; l2 grid {0.1, 1, 10, 100, 1000, 10000} chosen per isoform by mean per-member validation AUPRC, tie to the larger l2.
+- **B.** LightGBM on Morgan ECFP4 (radius 2, 2048 bits, `cyp/scripts/ecfp4.py`) with the TDI arm3 settings: objective binary, 300 trees, learning rate 0.03, 15 leaves, max_depth 4, min_child_samples 20, subsample 0.8 with frequency 1, colsample_bytree 0.3, reg_lambda 5.0, deterministic, no early stopping.
+- **C.** LightGBM on the frozen embedding with the TDI arm2 settings.
+- **D.** The shared Chemprop head with four masked outputs on the frozen updated-T121 encoder (D052 Amendment 1).
+- The TDI arm1 balanced-class-weight logistic is not used.
+- **Simplicity order for any tie (simpler wins):** A, then B, then C, then D.
+- **Selection:** per isoform, the mean over members of per-member validation AUPRC on the development matrix, using that isoform's labeled compounds only. AUPRC minus prevalence is also reported. Development numbers are selection-biased (best of grid and best of arms); the sealed test score is the unbiased figure.
+
+### 2. Data and split
+
+- One table over the union of the four canonical sources (D052): CYP2C9, CYP2D6 and CYP3A4 from TDC Carbon-Mangels; CYP1A2 from Ni et al. version 4 with the 61 unparseable rows dropped (D053). The unit of identity is the InChIKey connectivity block. One canonical source per isoform.
+- Same-label duplicate structures collapse to one row. Conflicting-label duplicate pairs are dropped within an isoform and counted.
+- One scaffold-grouped partition over the union (Bemis-Murcko, no chirality; groups sharing a connectivity block stay together; D014 approach; shared-partition precedent: the D007 inhibition arm over the pooled 4,905 compounds). About 20 percent of small scaffold groups form the sealed test holdout. The remainder is the development set, with 5 repetitions of 5-fold grouped cross-validation times 3 seeds, 75 members per isoform. No label-based stratification or balancing.
+- Illustrative feasibility (scratchpad `union.py`, not frozen): 2,521 union compounds in 1,267 scaffold groups. Collapsed isoform sizes (positives): CYP1A2 2,264 (534), CYP2C9 666 (141), CYP2D6 663 (190), CYP3A4 667 (354). Test about 505 compounds. Smallest validation-fold positives over 200 random draws (worst, median): CYP1A2 26 and 55, CYP2C9 4 and 12, CYP2D6 3 and 14, CYP3A4 11 and 32. CYP2C9 and CYP2D6 folds are noisy; the standard deviation across members is descriptive only.
+- Dated note (2026-12-11), within the scope of this decision: the split produced by the 2026-12-11 split run is kept as is, including the 178-compound benzene scaffold group remaining whole in development (one validation fold per repetition holds it). No finer grouping is used. The frozen config and the four split artifacts remain as hashed (`notes/Tripwire_CYP_014_supporting.md`).
+- Alternatives considered and not adopted: independent per-isoform splits (cross-isoform leakage through a shared head); independent splits with a leak purge (loses training data); a label-stratified shared split (violates the no-label-balancing rule); separate heads (rejected earlier, D052 Amendment 1).
+
+### 3. Shared head recipe (arm D)
+
+Head width, depth and dropout are read from the frozen updated-T121 config. Loss is masked binary cross-entropy over the four outputs. Optimizer is Adam with the updated-T121 head schedule. Early stopping uses an inner validation slice of 17.65 percent of training groups, with macro AUPRC over the isoforms labeled in that slice. Exact values are read from the frozen file in implementation and reported.
+
+### 4. Member-to-checkpoint rule
+
+Substrate member (repetition r, fold f in 1 to 5, seed s) uses the original updated-T121 cell with the same repetition, fold index and seed (75 of the 150 checkpoints). Arms A, C and D use that cell's embedding; arm B has no encoder. The rule is written in the frozen config and checked against the cell manifest. Encoder state hashes are checked before and after, with the TDI reference gate carried over.
+
+### 5. Test, diagnostic and timing
+
+- Each isoform's winning arm scores the sealed test partition once, as a 75-member ensemble mean. Arm D trains once and all four outputs come from the same models. The test partition stays unloaded until the winners are frozen.
+- Dated note (2026-12-11), within the scope of this decision: the per-isoform winners of the development race, selected by the rule set before the race, are frozen in `cyp/artifacts/d055_substrate/substrate_winners_v1.json` (SHA-256 `58f037ee59f196656be67af7b671790008b20b7ba6bf9ac7803705157a8bd539`), with each winning model stated by name. CYP1A2, CYP2D6 and CYP3A4: arm C, a LightGBM classifier on the 600-dimensional frozen updated-T121 encoder embedding (TDI arm 2 parameters, 300 trees). CYP2C9: arm B, a LightGBM classifier on Morgan ECFP4 fingerprints (radius 2, 2048 bits; TDI arm 3 parameters, 300 trees). The file does not authorize test scoring.
+- Pool-overlap diagnostic: AUPRC with and without compounds overlapping the inhibition pool.
+- Timing: one member is timed locally and interactively on CPU, never through Slurm, and extrapolated to 75 members against any requested wall time, with hash verification of code and inputs before any production submission. The frozen config and fold assignments receive hashes before any fit.
+
+## Authorized
+
+Writing the code, config, tests and split artifacts, and preparing the commands for local timing.
+
+## Not authorized
+
+- any run, execution or Slurm submission;
+- reading any TDI label file;
+- any change to existing encoders, checkpoints or heads;
+- any change to D052, D053 or D054;
+- scoring the test partition before the winners are frozen.
+
+## Governing principle
+
+Each isoform's winner is chosen on its own development evidence from a single shared partition, with ties to the simpler arm, and the sealed test partition is scored once per winner.
+

@@ -1,0 +1,50 @@
+{
+  "config_version": "substrate_winners_v1",
+  "decision": "D055 (with D052 Amendment 1 and D054 Amendment 1)",
+  "status": "winners frozen from the 75-member development matrix alone; this file authorizes no run and no test scoring",
+  "winners": {
+    "CYP1A2": "C",
+    "CYP2C9": "B",
+    "CYP2D6": "C",
+    "CYP3A4": "C"
+  },
+  "winner_models": {
+    "CYP1A2": "Arm C: LightGBM classifier on the 600-dimensional frozen updated-T121 encoder embedding (TDI arm 2 parameters, 300 trees)",
+    "CYP2C9": "Arm B: LightGBM classifier on Morgan ECFP4 fingerprints, radius 2, 2048 bits (TDI arm 3 parameters, 300 trees)",
+    "CYP2D6": "Arm C: LightGBM classifier on the 600-dimensional frozen updated-T121 encoder embedding (TDI arm 2 parameters, 300 trees)",
+    "CYP3A4": "Arm C: LightGBM classifier on the 600-dimensional frozen updated-T121 encoder embedding (TDI arm 2 parameters, 300 trees)"
+  },
+  "lightgbm_params": {
+    "objective": "binary",
+    "n_estimators": 300,
+    "learning_rate": 0.03,
+    "num_leaves": 15,
+    "max_depth": 4,
+    "min_child_samples": 20,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.3,
+    "reg_lambda": 5.0,
+    "deterministic": true,
+    "force_row_wise": true
+  },
+  "race": {
+    "directory": "analysis/cyp_014_substrate_race_20261211",
+    "summary_file": "substrate_race_summary.json",
+    "summary_sha256": "09423180ebbedaab02b7c538ea7264b2cce79db6d8f559bd1e35675acff0b0c7",
+    "member_metrics_sha256": "3b888a24eedef18a580d90cbe7cadad9d161e6829f952ea6b1cff25415ded104",
+    "val_predictions_sha256": "7f324c5a0baab029be7119534a6115bdcdc6c76569dfe6d7dabe866849f833bb",
+    "config_sha256": "49da5abdf48ee2d9ac994d13ba17a5afeae620cf6891533d71e4d3d279d7410c",
+    "script_sha256": "fb88c54a6f13b3d998cdf20378043d6ec680285b8b85bd6c730fbb8bab701529",
+    "n_members": 75,
+    "rule": "highest mean per-member validation AUPRC per isoform; an exact tie goes to the earlier (simpler) arm in the order A, B, C, D",
+    "mean_auprc_selection_biased": {
+      "CYP1A2": {"A": 0.559855152548669, "B": 0.6270735239856587, "C": 0.6411835726712836, "D": 0.5736192177847016},
+      "CYP2C9": {"A": 0.40224967948361834, "B": 0.42317618327776285, "C": 0.410229327991645, "D": 0.35725940664037353},
+      "CYP2D6": {"A": 0.5872644099556655, "B": 0.5841035324898409, "C": 0.6020405395824974, "D": 0.5508812217747663},
+      "CYP3A4": {"A": 0.6606592058476395, "B": 0.6749236517434816, "C": 0.6864089842082897, "D": 0.6459496290595789}
+    },
+    "arm_a_l2_selected_not_a_winner": {"CYP1A2": 10.0, "CYP2C9": 1000.0, "CYP2D6": 1000.0, "CYP3A4": 100.0},
+    "note": "development-matrix numbers are selection-biased; the sealed test score is the unbiased figure; the test partition was never loaded"
+  }
+}

@@ -1,0 +1,10 @@
+TDC CYP substrate datasets (Carbon-Mangels), pulled 2026-12-11
+Source: Therapeutics Data Commons, hosted on Harvard Dataverse (https://dataverse.harvard.edu/api/access/datafile/<id>).
+Pin: PyTDC 1.1.15 metadata file ids; Dataverse dataset version id 501722 (file version 1; lastUpdateTime 2025-08-27T12:05:20Z).
+  cyp2c9_substrate_carbonmangels  file id 4259584
+  cyp2d6_substrate_carbonmangels  file id 4259578
+  cyp3a4_substrate_carbonmangels  file id 4259581
+There is no CYP1A2 substrate dataset in TDC (PyTDC 1.1.15 metadata lists only CYP2C9, CYP2D6, CYP3A4 Carbon-Mangels substrate sets).
+Files are the Dataverse-served tab-delimited versions (Drug_ID, Drug, Y), copied verbatim; no parsing or transformation.
+Integrity: md5 of each served .tab equals the server ETag in the saved *.headers. The md5 in *.dv_file.json is of the original CSV, not the served .tab.
+Hashes: SHA256SUMS.
