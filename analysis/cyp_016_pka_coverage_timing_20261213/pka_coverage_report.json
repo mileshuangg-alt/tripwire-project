@@ -1,0 +1,284 @@
+{
+  "dev_input_sha256": "307df0094f210476d2a8d49cded5a7c47fed4d2985c17a2d44ddcf5abbad9012",
+  "expected_charge_ph7_4_by_band": {
+    "90-<99": {
+      "max": 0.9044989280628384,
+      "median": 0.08849132871220475,
+      "min": -0.016508941000725055,
+      "n": 7,
+      "n_abs_gt_0.5": 3,
+      "q1": 0.02119033136044522,
+      "q3": 0.8780746478012024
+    },
+    "99-<99.9": {
+      "n": 0
+    },
+    "<90": {
+      "max": 0.9335712523562126,
+      "median": 0.9335712523562126,
+      "min": 0.9335712523562126,
+      "n": 1,
+      "n_abs_gt_0.5": 1,
+      "q1": 0.9335712523562126,
+      "q3": 0.9335712523562126
+    },
+    ">=99.9 at ceiling": {
+      "n": 0
+    },
+    ">=99.9 below ceiling": {
+      "n": 0
+    }
+  },
+  "failure_reasons": [],
+  "flag_counts": {
+    "charged_input": 0,
+    "multi_fragment": 0,
+    "polyprotic": 6,
+    "site_out_of_range": 0
+  },
+  "limit": 8,
+  "n_dev": 1288,
+  "n_run": 8,
+  "network": "outbound connection POSSIBLE (not offline)",
+  "numpy": "1.26.4",
+  "outcome_totals": {
+    "failure": 0,
+    "no_site": 0,
+    "sites": 8,
+    "timeout": 0
+  },
+  "outcomes_by_band": {
+    "90-<99": {
+      "failure": 0,
+      "n": 7,
+      "no_site": 0,
+      "sites": 7,
+      "timeout": 0
+    },
+    "99-<99.9": {
+      "failure": 0,
+      "n": 0,
+      "no_site": 0,
+      "sites": 0,
+      "timeout": 0
+    },
+    "<90": {
+      "failure": 0,
+      "n": 1,
+      "no_site": 0,
+      "sites": 1,
+      "timeout": 0
+    },
+    ">=99.9 at ceiling": {
+      "failure": 0,
+      "n": 0,
+      "no_site": 0,
+      "sites": 0,
+      "timeout": 0
+    },
+    ">=99.9 below ceiling": {
+      "failure": 0,
+      "n": 0,
+      "no_site": 0,
+      "sites": 0,
+      "timeout": 0
+    }
+  },
+  "pin": {
+    "archive_bytes": 99449232,
+    "archive_sha256": "0450ad0679ee267801a7e552baaa833606ef1a547cadfe0e16d7b48b2997bafe",
+    "commit": "3ce0304fcedba64eccaafc35e7df49b8bc9d3ece",
+    "package_tree_sha256": "a193ac6c57797f24b29e22e740eb69a1ea49b40cf2423e303bc60f2bdc1c28b0",
+    "repo": "https://github.com/mayrf/pkasolver",
+    "tag": "v0.3"
+  },
+  "python": "3.10.22",
+  "script_sha256": "9a648654d44bf1e2d4e123826c6a949ee0fa5351ef8d4f36b1a4773965bd5e92",
+  "seconds_wall": 25.93349599838257,
+  "site_counts": {
+    "0": 0,
+    "1": 1,
+    "2": 1,
+    "3+": 6
+  },
+  "smoke": {
+    "checks": [
+      {
+        "check": "acid: has sites, all acidic",
+        "detail": [
+          [
+            "acid",
+            4.03
+          ]
+        ],
+        "pass": true
+      },
+      {
+        "check": "acid: an acidic pKa within 3.0-5.5",
+        "detail": "literature about 4.2",
+        "pass": true
+      },
+      {
+        "check": "base: a basic site within 8.0-10.5",
+        "detail": [
+          [
+            "base",
+            9.54
+          ]
+        ],
+        "pass": true
+      },
+      {
+        "check": "acid and base are labelled differently",
+        "detail": "direction from charge",
+        "pass": true
+      },
+      {
+        "check": "toluene: genuine no-site (empty result, no failure)",
+        "detail": "no_site",
+        "pass": true
+      },
+      {
+        "check": "unparseable SMILES is a failure",
+        "detail": "RDKit cannot parse the SMILES",
+        "pass": true
+      },
+      {
+        "check": "failure is a different outcome from no-site",
+        "detail": "failure vs no_site",
+        "pass": true
+      }
+    ],
+    "results": [
+      {
+        "expected_charge_ph7_4": -0.9995726082470393,
+        "name": "benzoic acid",
+        "outcome": "sites",
+        "reason": "",
+        "role": "acid",
+        "seconds": 1.5957372188568115,
+        "sites": [
+          {
+            "center": 2,
+            "kind": "acid",
+            "pka": 4.031011791229248,
+            "pka_stddev": 0.0990779637559755
+          }
+        ],
+        "smiles": "OC(=O)c1ccccc1"
+      },
+      {
+        "expected_charge_ph7_4": 0.9928601228152844,
+        "name": "propranolol",
+        "outcome": "sites",
+        "reason": "",
+        "role": "base",
+        "seconds": 1.6295371055603027,
+        "sites": [
+          {
+            "center": 3,
+            "kind": "base",
+            "pka": 9.543197326660156,
+            "pka_stddev": 0.13564063056225312
+          }
+        ],
+        "smiles": "CC(C)NCC(O)COc1cccc2ccccc12"
+      },
+      {
+        "expected_charge_ph7_4": 0.0,
+        "name": "toluene",
+        "outcome": "no_site",
+        "reason": "",
+        "role": "no_site",
+        "seconds": 1.3767461776733398,
+        "sites": [],
+        "smiles": "Cc1ccccc1"
+      },
+      {
+        "name": "unparseable",
+        "outcome": "failure",
+        "reason": "RDKit cannot parse the SMILES",
+        "role": "bad",
+        "seconds": 0.0051190853118896484,
+        "sites": [],
+        "smiles": "this is not a smiles"
+      },
+      {
+        "expected_charge_ph7_4": -0.0036163466078807938,
+        "name": "glycine",
+        "outcome": "sites",
+        "reason": "",
+        "role": "probe",
+        "seconds": 1.4646432399749756,
+        "sites": [
+          {
+            "center": 4,
+            "kind": "acid",
+            "pka": 3.8262241077423096,
+            "pka_stddev": 0.4641136531624657
+          },
+          {
+            "center": 0,
+            "kind": "base",
+            "pka": 9.80913185119629,
+            "pka_stddev": 0.32623036361935576
+          }
+        ],
+        "smiles": "NCC(=O)O"
+      },
+      {
+        "expected_charge_ph7_4": 0.0,
+        "name": "tetramethylammonium",
+        "outcome": "no_site",
+        "reason": "",
+        "role": "probe",
+        "seconds": 1.3463928699493408,
+        "sites": [],
+        "smiles": "C[N+](C)(C)C"
+      },
+      {
+        "expected_charge_ph7_4": 0.0,
+        "name": "sodium chloride",
+        "outcome": "no_site",
+        "reason": "",
+        "role": "probe",
+        "seconds": 1.3592259883880615,
+        "sites": [],
+        "smiles": "[Na+].[Cl-]"
+      },
+      {
+        "expected_charge_ph7_4": 0.003843226214923823,
+        "name": "pyridine",
+        "outcome": "sites",
+        "reason": "",
+        "role": "probe",
+        "seconds": 1.3948638439178467,
+        "sites": [
+          {
+            "center": 3,
+            "kind": "base",
+            "pka": 4.9863682556152344,
+            "pka_stddev": 0.1879576693103959
+          }
+        ],
+        "smiles": "c1ccncc1"
+      }
+    ]
+  },
+  "stack": "native",
+  "structures_dev_sha256": "65a3bd1a3511446f73f1a747a86380a3f48e67b73fa26e775b70571a08df3e06",
+  "tail_rows": [],
+  "timeout_s": 300,
+  "timing": {
+    "extrapolated_total_s_if_all_were_max": 5340.713945388794,
+    "extrapolated_total_s_mean": 3524.2461807727814,
+    "max_s": 4.146517038345337,
+    "mean_s": 2.736215978860855,
+    "median_s": 2.269247531890869,
+    "n_measured": 8,
+    "workers": 1
+  },
+  "torch": "1.12.1",
+  "verdict": "PARTIAL (timing check only)",
+  "workers": 1
+}

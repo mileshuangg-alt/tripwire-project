@@ -1,0 +1,33 @@
+{
+  "caveats": [
+    "Confirmed overlap means the full InChIKey of the development structure is in the published training_set.csv.gz; the deployed model.jar is not proven to have been trained from that exact file.",
+    "Non-overlap is up to the unparsed training rows reported above.",
+    "unknown_* classes: same connectivity block or parent fragment, but a different stereo/charge layer or a salt form; the model's own standardization is not stated."
+  ],
+  "class_counts": {
+    "exact_in_training": 1230,
+    "non_overlap_confirmed": 43,
+    "unknown_block_only": 10,
+    "unknown_parent_only": 5
+  },
+  "input_sha256": {
+    "structures_dev": "65a3bd1a3511446f73f1a747a86380a3f48e67b73fa26e775b70571a08df3e06",
+    "training_set": "79a0feaa568728c54dacf091c644f15dd514de0a0dc992f91d4284b17c46fc30",
+    "validation_set": "20b2b821545215834d76c9d6cbd1993461a2a9f7820117ad7eb5f0d35d6c3ab5"
+  },
+  "n_dev": 1288,
+  "scan_seconds": 264.2438929080963,
+  "script_sha256": "decf175210211dc953dda202b6980d2acdf714bf305af16f842c2c869b2a026b",
+  "sealed_test_file_read": false,
+  "training": {
+    "n_formula_candidates": 73819,
+    "n_rows": 2211523,
+    "n_unparsed": 11
+  },
+  "validation": {
+    "n_formula_candidates": 3309,
+    "n_rows": 100000,
+    "n_unparsed": 1
+  },
+  "validation_exact_matches": 45
+}

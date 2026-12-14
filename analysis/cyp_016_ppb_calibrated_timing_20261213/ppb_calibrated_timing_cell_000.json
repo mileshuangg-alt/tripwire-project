@@ -1,0 +1,37 @@
+{
+  "accelerator": "cpu",
+  "calibration": {
+    "a": "0.0557276862",
+    "b": "1.0361684200",
+    "inner_fold_sizes": "[205, 204, 209, 207, 203]",
+    "n_oof": 1028,
+    "oof_mae_after": 0.3915244046545752,
+    "oof_mae_before": 0.3929552644724986
+  },
+  "cell_index": 0,
+  "decision": "D061",
+  "detail": {
+    "embedding_seconds": 3.0439748764038086,
+    "inner_fits_seconds": 3.8159470558166504,
+    "refit_seconds": 0.8736476898193359
+  },
+  "extrapolated_total_seconds": 580.9510409832001,
+  "extrapolation_rule": "per-member seconds times 75; a straight multiple, not a guarantee",
+  "hostname": "Miless-MacBook-Pro-10.local",
+  "input_sha256": {
+    "config": "e716574eabe40011ca7d217b21c6f9ab6ff34ec339d63a349614380d7d2def82",
+    "dataset": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+    "dev_fold_assignments": "822ef56f4e4539a0e664ac95c3081cbd7185fbf011c0bb12d51616208db21538",
+    "original_split": "4cea719334a0836e4b9c0d50dd093872d472142b33337eb98362f95aa10c1902",
+    "saved_race_predictions": "e28f5a711157f2c06b4ff4825eefb11f6a295c60eb5088e163ac4348968e9f55",
+    "structures_dev": "65a3bd1a3511446f73f1a747a86380a3f48e67b73fa26e775b70571a08df3e06"
+  },
+  "lgbm_threads": 1,
+  "lightgbm_version": "4.7.0",
+  "max_abs_refit_difference": 4.9911725863438505e-09,
+  "mode": "calibrated_timing_only",
+  "n_members": 75,
+  "per_member_seconds": 7.746013879776001,
+  "refit_tolerance": 1e-05,
+  "test_file_loaded": false
+}

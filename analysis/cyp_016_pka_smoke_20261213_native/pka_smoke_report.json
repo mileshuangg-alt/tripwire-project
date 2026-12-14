@@ -1,0 +1,69 @@
+{
+  "allow_pickle_checkpoints": false,
+  "archive_sha256": "0450ad0679ee267801a7e552baaa833606ef1a547cadfe0e16d7b48b2997bafe",
+  "failure": "no variant reproduces every package regression value; no molecule scored",
+  "gate_seconds": 3.12545108795166,
+  "gin_variants_tried": [
+    {
+      "pipeline": null,
+      "pipeline_pass": null,
+      "raw": [
+        {
+          "abs_diff": 2.807789688110352,
+          "anchor": "bis-quinolinium amine",
+          "expected": 1.7956476402282715,
+          "got": 4.603437328338623,
+          "pass": false
+        },
+        {
+          "abs_diff": 2.125622024536133,
+          "anchor": "bis-quinolinium amide",
+          "expected": 11.906086196899414,
+          "got": 9.780464172363281,
+          "pass": false
+        },
+        {
+          "abs_diff": 0.4240768432617186,
+          "anchor": "acetic acid",
+          "expected": 4.618539295196533,
+          "got": 4.194462451934815,
+          "pass": false
+        },
+        {
+          "abs_diff": 0.23074031829833963,
+          "anchor": "pyridine",
+          "expected": 5.217108573913574,
+          "got": 4.9863682556152344,
+          "pass": false
+        },
+        {
+          "abs_diff": 0.15813545227050696,
+          "anchor": "piperidine",
+          "expected": 11.142233619689941,
+          "got": 10.984098167419434,
+          "pass": false
+        }
+      ],
+      "raw_pass": false,
+      "variant": "native"
+    }
+  ],
+  "network": "outbound connection POSSIBLE (not offline)",
+  "numpy": "1.26.4",
+  "numpy_scalar_patch": null,
+  "package_tree_sha256": "a193ac6c57797f24b29e22e740eb69a1ea49b40cf2423e303bc60f2bdc1c28b0",
+  "pin": {
+    "archive_bytes": 99449232,
+    "archive_sha256": "0450ad0679ee267801a7e552baaa833606ef1a547cadfe0e16d7b48b2997bafe",
+    "commit": "3ce0304fcedba64eccaafc35e7df49b8bc9d3ece",
+    "package_tree_sha256": "a193ac6c57797f24b29e22e740eb69a1ea49b40cf2423e303bc60f2bdc1c28b0",
+    "repo": "https://github.com/mayrf/pkasolver",
+    "tag": "v0.3"
+  },
+  "python": "3.10.22",
+  "ref_ph_note": "pkasolver enumerates sites between pH 0.5 and 13.5; sites outside are not reported",
+  "script_sha256": "14cc60e42a0922ddd56aaf9095b4dd26806ce099b3e53abe39992fa0e10a6ecb",
+  "stack": "native",
+  "torch": "1.12.1",
+  "verdict": "FAIL"
+}

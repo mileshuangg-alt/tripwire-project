@@ -1,0 +1,156 @@
+{
+  "config_version": "ppb_config_v1",
+  "decision": "D059 (builds on D055, D056, D058)",
+  "status": "frozen contract values for the plasma protein binding head; no run authorized by this file",
+  "endpoint": "PPB",
+  "sources": {
+    "ppb": {
+      "kind": "tdc",
+      "dataset": "TDC PPBR_AstraZeneca",
+      "dataverse_doi": "10.7910/DVN/21LKWG",
+      "dataverse_file_id": 6413140,
+      "dataverse_dataset_version_id": 501722,
+      "file": "ppbr_az.tab",
+      "sha256": "54c9520f4b6e04419b18bab7335583c3865d86fc53db40f74c2cff1577c8ec1b",
+      "rows": 2828,
+      "human_rows": 1614,
+      "species_used": "Homo sapiens"
+    }
+  },
+  "pool_overlap_reference": {
+    "file": "cyp-challenge-TRAIN_inhibition.csv",
+    "sha256": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+    "use": "flag compounds whose InChIKey connectivity block is in the inhibition pool, for the with/without-overlap diagnostic only; no row is removed"
+  },
+  "target": {
+    "label": "percent bound in human plasma by equilibrium dialysis (ChEMBL CHEMBL3301365: whole human plasma, 37 C)",
+    "fu": "(100 - percent_bound) / 100",
+    "transform": "log10_fu",
+    "defined_range_percent_bound": [
+      10.0,
+      99.95
+    ],
+    "range_rule": "a value outside the defined range stops the run; nothing is clipped, floored or repaired",
+    "ceiling_percent_bound": 99.95,
+    "ceiling_rule": "values at the upper limit are kept as observed and flagged; the file carries no relation qualifier, so no censored model; error is also reported without them"
+  },
+  "label_rules": "human rows only (other species counted and dropped); drop unparseable SMILES; collapse same full InChIKey with the same value; drop same full InChIKey with different values (counted); identity for grouping is the InChIKey connectivity block; every row is kept regardless of overlap with other training files",
+  "split": {
+    "grouping": "Bemis-Murcko scaffold, no chirality; acyclic structures are singleton groups; compounds sharing a connectivity block share a group",
+    "test_fraction": 0.2,
+    "large_group_min": 8,
+    "large_group_rule": "groups with at least large_group_min compounds are assigned to development",
+    "test_seed": 20261211,
+    "dev_folds": 5,
+    "dev_repetitions": 5,
+    "dev_fold_seed_base": 20261212,
+    "seed_note": "seeds are dates, not tuned (same values as the D055 split config); the repetition number is added to dev_fold_seed_base",
+    "balancing": "compound count only; no label-based stratification"
+  },
+  "members": {
+    "n_members": 75,
+    "rule": "substrate member (repetition r, fold f in 1..5, seed s) uses the updated-T121 cell with the same repetition, fold index and seed; seed is read from the cell plan",
+    "encoder": "frozen updated-T121 member encoder, Chemprop MPNN.fingerprint, 600 dimensions, never modified",
+    "reference_gate": "saved reference predictions must reproduce within the command-line tolerance, as in D038"
+  },
+  "arms": {
+    "A": {
+      "kind": "ridge_l2_grid",
+      "l2_grid": [
+        0.1,
+        1.0,
+        10.0,
+        100.0,
+        1000.0,
+        10000.0
+      ],
+      "features": "embedding",
+      "note": "standardized inputs, unpenalized intercept, closed form; l2 chosen by mean validation MAE, exact tie to the larger l2"
+    },
+    "B": {
+      "kind": "lgbm_morgan",
+      "params": {
+        "objective": "regression",
+        "n_estimators": 300,
+        "learning_rate": 0.03,
+        "num_leaves": 15,
+        "max_depth": 4,
+        "min_child_samples": 20,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.3,
+        "reg_lambda": 5.0,
+        "deterministic": true,
+        "force_row_wise": true
+      }
+    },
+    "C": {
+      "kind": "lgbm_embedding",
+      "params": {
+        "objective": "regression",
+        "n_estimators": 300,
+        "learning_rate": 0.03,
+        "num_leaves": 15,
+        "max_depth": 4,
+        "min_child_samples": 20,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.3,
+        "reg_lambda": 5.0,
+        "deterministic": true,
+        "force_row_wise": true
+      }
+    },
+    "D": {
+      "kind": "single_output_regression_head",
+      "note": "ppb_head.fit_ppb_head: D055 head recipe, one output, MSE on the training-standardized target, early stopping on inner-validation MAE (log10 fu)"
+    }
+  },
+  "shared_head": {
+    "ffn_hidden_dim": 2000,
+    "ffn_num_layers": 1,
+    "dropout": 0.4,
+    "batch_size": 16,
+    "max_epochs": 50,
+    "patience": 20,
+    "optimizer": "adam",
+    "head_lr": {
+      "init": 1.4283739994469765e-05,
+      "peak": 0.0008245400010426866,
+      "final": 0.00020141638331344468,
+      "warmup_epochs": 10
+    },
+    "inner_validation_fraction": 0.1765,
+    "inner_validation_unit": "whole scaffold groups of the training compounds; seed is the member seed",
+    "stopping_metric": "lowest mean absolute error on log10 fu in the inner validation slice",
+    "provenance": "width, depth, dropout, batch size and learning-rate values as carried over from updated T121 in D022 (cyp/artifacts/d022_chemeleon/chemeleon_config.json); epochs and patience as the D022 potency stage rules (50 and 20); the head is 600-input for the T121 encoder"
+  },
+  "selection": {
+    "metric": "mae_log10_fu",
+    "aggregation": "mean over the 75 members of per-member validation MAE on log10 fu on the pinned development-matrix folds; RMSE, Spearman, R2, bias and the fu-scale errors reported beside it",
+    "candidate_order": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "tie_break": "exact tie goes to the earlier (simpler) candidate",
+    "fine_tune": "none: the encoder stays frozen throughout; no fine-tune challenger and no trigger, whatever arm wins"
+  },
+  "reporting": {
+    "bins_percent_bound": [
+      90.0,
+      99.0,
+      99.9
+    ],
+    "bins_rule": "reporting only, on the measured percent bound; labels <90, 90-<99, 99-<99.9, >=99.9; not decision cutoffs",
+    "fu_scale": "absolute fu error and fold error 10**|predicted - measured log10 fu|",
+    "also_reported": [
+      "without ceiling rows",
+      "without inhibition-pool-overlap rows",
+      "training-mean constant baseline MAE"
+    ]
+  },
+  "test": "the sealed test partition is never loaded by the race mode; the frozen winner scores it once as a 75-member ensemble mean (mean of log10 fu predictions) in a separate explicitly authorized step",
+  "bias_note": "development numbers are selection-biased (best l2 and best of four arms); the sealed test score is the unbiased figure"
+}

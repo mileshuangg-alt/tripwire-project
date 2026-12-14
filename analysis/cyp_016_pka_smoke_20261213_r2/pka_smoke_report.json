@@ -1,0 +1,111 @@
+{
+  "allow_pickle_checkpoints": false,
+  "archive_sha256": "0450ad0679ee267801a7e552baaa833606ef1a547cadfe0e16d7b48b2997bafe",
+  "failure": "no GIN variant reproduces every package regression value; no molecule scored",
+  "gate_seconds": 3.049060821533203,
+  "gin_variants_tried": [
+    {
+      "pipeline": null,
+      "pipeline_pass": null,
+      "raw": [
+        {
+          "abs_diff": 21.985549564361573,
+          "anchor": "bis-quinolinium amine",
+          "expected": 1.7956476402282715,
+          "got": 23.781197204589844,
+          "pass": false
+        },
+        {
+          "abs_diff": 24.07449592590332,
+          "anchor": "bis-quinolinium amide",
+          "expected": 11.906086196899414,
+          "got": 35.98058212280274,
+          "pass": false
+        },
+        {
+          "abs_diff": 0.3916865634918212,
+          "anchor": "acetic acid",
+          "expected": 4.618539295196533,
+          "got": 5.010225858688354,
+          "pass": false
+        },
+        {
+          "abs_diff": 3.305839614868164,
+          "anchor": "pyridine",
+          "expected": 5.217108573913574,
+          "got": 8.522948188781738,
+          "pass": false
+        },
+        {
+          "abs_diff": 24.803250999450682,
+          "anchor": "piperidine",
+          "expected": 11.142233619689941,
+          "got": 35.94548461914062,
+          "pass": false
+        }
+      ],
+      "raw_pass": false,
+      "variant": "break_last"
+    },
+    {
+      "pipeline": null,
+      "pipeline_pass": null,
+      "raw": [
+        {
+          "abs_diff": 2.8077894783020017,
+          "anchor": "bis-quinolinium amine",
+          "expected": 1.7956476402282715,
+          "got": 4.603437118530273,
+          "pass": false
+        },
+        {
+          "abs_diff": 2.125622062683105,
+          "anchor": "bis-quinolinium amide",
+          "expected": 11.906086196899414,
+          "got": 9.78046413421631,
+          "pass": false
+        },
+        {
+          "abs_diff": 0.42407681465148883,
+          "anchor": "acetic acid",
+          "expected": 4.618539295196533,
+          "got": 4.194462480545044,
+          "pass": false
+        },
+        {
+          "abs_diff": 0.23074026107788104,
+          "anchor": "pyridine",
+          "expected": 5.217108573913574,
+          "got": 4.986368312835693,
+          "pass": false
+        },
+        {
+          "abs_diff": 0.1581356811523431,
+          "anchor": "piperidine",
+          "expected": 11.142233619689941,
+          "got": 10.984097938537598,
+          "pass": false
+        }
+      ],
+      "raw_pass": false,
+      "variant": "act_all"
+    }
+  ],
+  "network": "outbound connection blocked (PermissionError)",
+  "numpy": "2.5.5",
+  "numpy_scalar_patch": "predict_pka_value_compat",
+  "package_tree_sha256": "a193ac6c57797f24b29e22e740eb69a1ea49b40cf2423e303bc60f2bdc1c28b0",
+  "pin": {
+    "archive_bytes": 99449232,
+    "archive_sha256": "0450ad0679ee267801a7e552baaa833606ef1a547cadfe0e16d7b48b2997bafe",
+    "commit": "3ce0304fcedba64eccaafc35e7df49b8bc9d3ece",
+    "package_tree_sha256": "a193ac6c57797f24b29e22e740eb69a1ea49b40cf2423e303bc60f2bdc1c28b0",
+    "repo": "https://github.com/mayrf/pkasolver",
+    "tag": "v0.3"
+  },
+  "python": "3.12.14",
+  "ref_ph_note": "pkasolver enumerates sites between pH 0.5 and 13.5; sites outside are not reported",
+  "script_sha256": "b6153ae4fbe5231647bc3c8cac7d98f6a596e3670368b0a6ad423806183a4d32",
+  "torch": "2.14.1",
+  "verdict": "FAIL"
+}

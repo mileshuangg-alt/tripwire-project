@@ -7913,3 +7913,452 @@ The development prevalence falls from 0.539 to 0.522, and the supplement adds on
 
 The supplement adds explicit negatives to the development side only, the sealed holdout stays untouched until its one scoring, and the winner and threshold are re-derived from development evidence by the rules already approved.
 
+---
+
+# D058 — Addition 3: Reversible-CYP Demo Kept Unchanged, Fu Source Order, and Mean ± SD Storage (CYP arm, additive; exploratory branch)
+
+**Decision date:** 2026-12-13
+
+**Status:** Approved for the three items below only. The plasma protein binding (PPB) rule package, the contents of the human PK lookup beyond items 2 and 3, and any wiring are not decided; an explicit decision entry is required for each. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D055, D056 and D057, and `notes/Tripwire_CYP_016.md` (TDC PPBR_AstraZeneca data pin and audit, 2026-12-12; no code or training).
+
+### 1. Reversible-CYP demo unchanged
+
+The reversible CYP demo is unchanged. Ki approximately IC50/2 is a Cheng-Prusoff estimate that assumes competitive inhibition and [S]/Km = 1; this assumption is supported as a demo convention and is not verified for the OpenADMET assay. [I] = 1 uM is an illustrative inhibitor concentration, not measured exposure. Cheng-Prusoff does not correct for inhibitor binding in the assay. The assay binding basis is unverified: the OpenADMET assay matrix and any binding correction are not recorded in the repository or the dataset card. Unbound Cmax is therefore not substituted into the GUI ratio. The PPB model and the sourced human PK lookup are kept separate from that ratio. These points are carried to the later README update; the README is not edited by this decision.
+
+### 2. Source order for fu in the lookup
+
+Measured human plasma fu from the regulatory label is preferred when it matches the analyte and applies to the exposure scenario. Otherwise the AZ measurement is used only if its human plasma basis can be verified. A predicted fu is used last and is labeled as predicted. If measured values differ, both are retained with their sources. A PPB training row is not evidence of held-out model accuracy.
+
+### 3. Mean ± SD storage
+
+A reported mean ± SD is stored as two fields. If the Ki basis is later verified and the other matching checks pass, the matching mean is used for a point calculation and the SD is displayed separately. A reported range without a mean stays a range; no midpoint is invented and no endpoint is silently chosen.
+
+## Not authorized
+
+- any new training;
+- any GUI wiring;
+- any README edit;
+- any merge into main before Stanford finishes grading;
+- any change to other flags;
+- any change to D052 to D057 or to frozen artifacts;
+- reading any TDI test label file (D039).
+
+## Pending (not decided)
+
+- the PPB rule package (an explicit decision entry is required);
+- the human PK lookup contents beyond items 2 and 3 (an explicit decision entry is required);
+- wiring of the PPB model or the lookup (an explicit decision entry is required).
+
+## Governing principle
+
+The reversible-CYP ratio keeps its stated demo basis until the assay binding basis is verified; measured, sourced values take precedence over predictions, and reported uncertainty is stored as reported.
+
+---
+
+# D059 — Addition 3: PPB Regression Head Rule Package Frozen (CYP arm, additive; exploratory branch)
+
+**Decision date:** 2026-12-13
+
+**Status:** Approved and frozen as the rule package for the plasma protein binding (PPB) regression head, with the writing of the code, config, tests and data-pin files. No run is authorized. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D055, D056 and D058, and `notes/Tripwire_CYP_016.md`.
+
+### 1. Population
+
+Human rows only of the pinned file: Harvard Dataverse doi:10.7910/DVN/21LKWG, dataset version 501722, file id 6413140, file SHA-256 `54c9520f4b6e04419b18bab7335583c3865d86fc53db40f74c2cff1577c8ec1b`. The file holds 2,828 rows over five species, 1,614 of them human. The 1,214 non-human rows are dropped and counted.
+
+### 2. Target
+
+y = log10(fu), with fu = (100 - percent bound)/100. Percent bound is the human plasma equilibrium-dialysis label (ChEMBL CHEMBL3301365, defined range 10 to 99.95). A value outside the defined range stops the run; there is no clipping or flooring. Alternatives considered and not adopted: raw percent bound (hides fold errors near 100% bound) and logit of the fraction bound (less direct link to unbound Cmax).
+
+### 3. Hygiene
+
+As D055, for a continuous label: unparseable SMILES are dropped; rows with the same full InChIKey and the same value are collapsed; rows with the same full InChIKey and different values are dropped and counted. Identity for grouping is the InChIKey connectivity block. The audit found none of the last three cases among the human rows.
+
+### 4. Ceiling values
+
+Values at the ceiling (percent bound 99.95, 4 human rows; 30 rows at or above 99.9) are kept as observed and flagged. There is no censored model, because the source carries no relation qualifiers. Error is also reported without these rows.
+
+### 5. Overlap with other training files
+
+Overlaps with other training files are kept and nothing is removed. The in_pool flag is set by connectivity block. A with/without-overlap diagnostic is reported (D054 Amendment 1 item 6 precedent). Panel drugs found in the data are reported as training overlap, not validation.
+
+### 6. Split
+
+D055/D056 construction, unchanged: Bemis-Murcko scaffold groups without chirality; groups of 8 or more to development; about 20% of small groups to the sealed test holdout; 5x5-fold grouped cross-validation over 3 seeds, giving 75 members; the same date seeds; no label balancing; member-to-checkpoint rule as D055 section 4.
+
+### 7. Arms
+
+Lettering is kept. The encoder is frozen throughout; there is no fine-tune challenger and no fine-tune trigger even if ECFP4 wins.
+- A: ridge regression on the standardized 600-d frozen updated-T121 embedding, with the D055 l2 grid {0.1, 1, 10, 100, 1000, 10000}; a tie goes to the larger l2.
+- B: LightGBM regression (objective regression, other parameters as TDI arm3) on ECFP4.
+- C: LightGBM regression on the embedding (other parameters as TDI arm2).
+- D: one-output regression head on the frozen embedding, D055 head recipe, MSE on the training-standardized target, early stopping on inner-validation MAE.
+
+### 8. Selection metric
+
+Primary: mean per-member validation MAE on log10 fu over the 75 members. Tie order A, B, C, D (the simpler arm wins). Also reported: RMSE, Spearman, R2, bias, the MAE of a constant training-mean baseline, and MAE without ceiling rows and without pool-overlap rows.
+
+### 9. fu-scale reporting
+
+Absolute fu error and fold error 10**|predicted - measured log10 fu|, binned by measured percent bound: <90, 90 to <99, 99 to <99.9, >=99.9. The bins are reporting-only and are not decision cutoffs.
+
+### 10. Sealed test
+
+The winner scores the test partition once, as a 75-member ensemble mean of log10 fu predictions. The test file stays unloaded until the winner is frozen. Development numbers are selection-biased; the sealed test score is the unbiased figure.
+
+### 11. Race and pre-race requirements
+
+The race uses development data only. Before training: the files read and written are listed, the loader is shown to read the frozen data by hash, a smoke test is run, and per-unit runtime is benchmarked with a projected total runtime, never through Slurm. The full race and any production job require a separate go-ahead.
+
+## Not authorized
+
+- any run, test execution, split run, race, Slurm submission or test scoring;
+- GUI wiring;
+- any README edit;
+- any merge into main before Stanford finishes grading;
+- reading any TDI test label file (D039);
+- any change to D052 to D058 or to existing encoders, checkpoints or heads.
+
+Authorized: writing the code, config, tests and data-pin files only.
+
+## Governing principle
+
+The PPB head is chosen on its own development evidence from a single shared partition, with ties to the simpler arm, and the sealed test partition is scored once.
+
+---
+
+# D060 — Addition 3: Band-Weighted Arm C Comparison on Development Data (CYP arm, additive; exploratory branch)
+
+**Decision date:** 2026-12-13
+
+**Status:** Approved for writing the module and tests only. No run is authorized. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D059 and `notes/Tripwire_CYP_016.md`. Arm C (LightGBM regression on the frozen embedding) leads the D059 development race and underpredicts binding extremes (fu-scale error in the >=99.9 percent bound band, 26 development structures, all overpredicted in fu). This entry authorizes a comparison of arm C trained with inverse-band-frequency row weights against unweighted arm C, judged on paired held-out development predictions.
+
+### 1. Weights
+
+Computed per member on that member's training fold only. Training rows are placed in the four D059 reporting bands by measured percent bound: <90, 90 to <99, 99 to <99.9, >=99.9. Weight w = N / (4 * n_band), with N the training-fold size and n_band the training rows in the row's band. No cap. Weights sum to N. Ceiling rows take the >=99.9 weight. An empty band in a training fold stops the run.
+
+### 2. Model
+
+Weights are passed to LightGBM as sample_weight. Every frozen arm C parameter is unchanged (300 trees, same seed, no early stopping). Validation rows are unweighted and scored as in the D059 race. The same 75 members and folds are used. The module is new; the frozen D059 files are untouched.
+
+### 3. Reproduction check
+
+The same run refits unweighted arm C and must reproduce the saved race arm C validation predictions (`analysis/cyp_016_ppb_race_20261213/ppb_race_val_predictions.csv`) within 1e-5, or the run stops.
+
+### 4. Judgment
+
+Per-member paired validation MAE difference on log10 fu (weighted minus unweighted), overall and per band, with member SD and number of members improved. Also reported: fu-scale median fold error and signed bias in the top two bands; results without ceiling rows and without pool-overlap rows.
+
+### 5. Preference rule
+
+Weighted arm C is preferred only if all hold: (a) mean paired overall MAE is lower; (b) mean paired MAE is lower in both the 99 to <99.9 and the >=99.9 bands; (c) the 90 to <99 band is no worse (equality passes this clause only). Otherwise unweighted arm C stays.
+
+### 6. Limitations
+
+The >=99.9 band holds 26 structures in about 26 scaffold groups, so tail results are noisy. The weights down-weight the 90 to <99 band (about 0.5, estimated from development totals) and up-weight the >=99.9 band about 12x, with an effective sample size near 270 of about 1,030 (estimates; the run prints actuals). The result is development-only and selection-biased. Any change of the D059 winner requires a separate decision. The sealed test is scored once, for whichever model is chosen.
+
+### 7. Sequence
+
+Module and tests written; tests run; one-member timing on local CPU (never Slurm); a separate go for the full run.
+
+## Not authorized
+
+- any run, including tests, timing and the full comparison, until separately approved;
+- freezing the winner;
+- the sealed test scoring;
+- GUI wiring;
+- any README edit;
+- any merge into main before Stanford finishes grading;
+- any change to D052 to D059 or to frozen files;
+- reading any TDI test label file (D039) or any sealed-test table.
+
+Authorized: writing the module and tests only.
+
+## Governing principle
+
+A change to the arm C training recipe is adopted only if paired held-out development evidence meets a rule fixed before the run; otherwise the frozen unweighted arm C stays.
+
+---
+
+# D061 — Addition 3: Single Linear Calibration of Unweighted Arm C, Development Data Only (CYP arm, additive; exploratory branch)
+
+**Decision date:** 2026-12-13
+
+**Status:** Approved for writing the module and tests only. No run is authorized. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D059, D060 and `notes/Tripwire_CYP_016.md`. Unweighted arm C stays after D060 and underpredicts binding extremes (overprediction of fu in the >=99.9 percent bound band). This entry authorizes a test of one positive-slope linear calibration on log10 fu of unweighted arm C, on development data only. Frozen unchanged: the encoder, the LightGBM settings, the development splits, the target. The sealed test stays closed; the GUI is unchanged.
+
+### 1. Provenance constraint
+
+The saved race predictions (`analysis/cyp_016_ppb_race_20261213/ppb_race_val_predictions.csv`, SHA-256 `e28f5a711157f2c06b4ff4825eefb11f6a295c60eb5088e163ac4348968e9f55`; 173,880 rows; arm C 19,320 rows = 75 cells x 250 to 265) are outer-validation predictions only. No inner held-out predictions inside any training partition exist: arm C has no inner split, and the inner slice of arm D is for early stopping only and was not saved. Pooling the existing outer predictions and leaving one scaffold out of a calibrator is not used, because the models that produced the other scores may have trained on that scaffold.
+
+### 2. Design
+
+For each of the 75 outer members, using only that member's training partition (about 1,028 structures):
+
+1. The training partition is split into 5 inner folds of whole scaffold groups with the existing D055 grouped-fold assigner (`sub_data.assign_dev_folds`), one repetition, seed base equal to the member seed. 5 matches the outer design and is not tuned.
+2. Unweighted arm C (frozen parameters, the same member encoder) is fit on 4 inner folds and predicts the held-out inner fold, giving one out-of-fold prediction per training structure.
+3. y_cal = a + b*p is fit by closed-form least squares on those out-of-fold predictions (2 parameters, no tuning). The run stops if b is not positive; no clipping and no floor. Least-absolute-deviation fitting is not used because it requires solver choices.
+4. (a, b) is applied to that member's saved outer arm C predictions (hash-verified, joined by cell and structure).
+
+### 3. Control
+
+Each member also refits unweighted arm C on its full training partition and must reproduce the saved outer arm C predictions within 1e-5, or the run stops.
+
+### 4. Judgment
+
+Paired per member on identical outer held-out rows, calibrated minus uncalibrated. Calibration passes only if all hold: (a) mean overall MAE on log10 fu is lower; (b) mean MAE is lower in both the 99 to <99.9 and the >=99.9 bands; (c) the 90 to <99 band is no worse (mean paired difference at most 0). Also reported: signed error and 10x-or-more misses in the two high bands (pooled member level and structure level), the per-member (a, b) distribution, and results without ceiling rows.
+
+### 5. Outcome handling
+
+A pass is development evidence only. A failure means the recommendation is to freeze unweighted arm C with the high-binding limitation documented. No automatic adoption, no second calibration, no sealed scoring.
+
+### 6. Limitations
+
+Inner models train on about 820 rows against about 1,028 for the outer fit, so the fitted slope may over-correct slightly. The tail bias measured by binning on the measured outcome includes regression to the mean that a calibration on predictions does not remove, so a small effect is plausible. The result is development-only and selection-biased.
+
+### 7. Outputs and sequence
+
+Outputs go to `analysis/cyp_016_ppb_calibrated_20261213`, with all intermediates (inner out-of-fold predictions, per-member (a, b), paired predictions, metrics, summary). Sequence: module and tests written; tests run; one-member timing on local CPU (never Slurm; estimate 10 to 15 s per member, about 12 to 19 minutes in total, an estimate and not a measurement); a separate go for the full run.
+
+## Not authorized
+
+- any run, including tests, timing and the full calibration, until separately approved;
+- freezing the winner;
+- the sealed test scoring;
+- GUI wiring;
+- any README edit;
+- any merge into main before Stanford finishes grading;
+- any change to D052 to D060 or to frozen files;
+- reading any TDI test label file (D039) or any sealed-test table.
+
+Authorized: writing the module and tests only.
+
+## Governing principle
+
+A post-hoc correction to arm C is adopted only if paired held-out development evidence, with the calibrator fit on out-of-fold predictions inside each training partition, meets a rule fixed before the run; otherwise the frozen unweighted arm C stays.
+
+## Result note (2026-12-13)
+
+This note records the outcome of the approved rule in section 4; it is not a new decision. The 75-member comparison was run; output is in `analysis/cyp_016_ppb_calibrated_20261213` (hashes in `notes/Tripwire_CYP_016_supporting.md`). The refit control held (maximum difference 5.0e-9, tolerance 1e-5), all fitted slopes were positive (mean 1.009, range 0.963 to 1.080), and no test file was loaded. Clauses: (a) overall MAE lower: false (paired difference +0.00036); (b) both high bands lower: true; (c) 90 to <99 band no worse: false (+0.0024). Outcome under the approved rule: calibrated arm C is not preferred; unweighted arm C stays. Effects were negligible relative to member-to-member spread. The winner is not frozen and the sealed test is not scored.
+
+# D062 — Addition 3: pKa Feature Check Judged on the Novartis Test Set Shipped With the Pinned pkasolver Source (CYP arm, additive; exploratory branch)
+
+**Decision date:** 2026-12-13
+
+**Status:** Approved as the criterion for the pKa feature check. The full run is performed: PASS (MAE 0.854 against the limit of 1.0); outcome and limits in `notes/Tripwire_CYP_016.md` section 13, output in `analysis/cyp_016_pka_novartis_20261213/`. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D059, D061 and `notes/Tripwire_CYP_016.md` section 13. The package's five-anchor regression gate is no longer the judge of the pKa feature check. It is kept as a diagnostic only; its FAIL on both stacks (compatibility network on torch 2.14.1 and PyG 2.8.1; native old stack) stands as recorded.
+
+pkasolver-lite (github.com/mayrf/pkasolver tag v0.3, commit `3ce0304fcedba64eccaafc35e7df49b8bc9d3ece`) is instead scored against the measured pKa on the Novartis test set shipped with the pinned source:
+
+- file: `data/Baltruschat/novartis_cleaned_mono_unique_notraindata.sdf`, 280 records, SHA-256 `c927b64f8f5819c9515286384a23abf8d682a4aaba5796b14f310e10a22019d6`;
+- path: the package's own pair-building and prediction path, unmodified, on the old native stack (x86_64 under Rosetta, torch 1.12.1, torch_geometric 2.0.1, rdkit 2025.9.3);
+- driver: `cyp/scripts/pka_novartis.py`, SHA-256 `4e90cc0cb89654a6b700b6a023e4b2da3ca7696d6f2b60ba460862a928386936`; tests `cyp/tests/test_pka_novartis.py`, SHA-256 `e0e83712bad6488ca4b25e8fbb6a4895c4ca760a8d2df9e1882cd21920ed10ad`.
+
+Pass criterion, fixed before the run: mean absolute error over scored records at most 1.0 pKa units. The published lite-model figures on this set (MAE 0.86, RMSE 1.13, monoprotic only) are a reference and not the threshold. Nothing is tuned after the run.
+
+Unscored classes (no_pair, predict_failure) are reported with counts and are never dropped silently. The ChemAxon marvin_pKa field in the file is used only to build the protonated and deprotonated pair and is never a target. The overlap of the 280 records with the cpLogD v2.0 training file (SHA-256 `d03c831eb4e7234d514eee2ccfa62e80cb3b774410b18124c9f102cadcec8aea`) is checked as part of the run and is report-only.
+
+Meaning of the outcome: a pass allows pKa to be offered as a candidate feature for the later matched development comparison. A fail leaves the comparison logD-only. Either outcome is development-side feasibility evidence and is not a PPB result.
+
+## Not authorized
+
+- any PPB fit using pKa;
+- the matched development comparison (arm C versus arm C plus features), which needs its own explicit decision;
+- using ChemAxon marvin_pKa as a target or a feature;
+- changing the criterion, the stack, the package path or the record set after the run;
+- freezing the winner, the sealed test scoring, GUI wiring, any README edit, any merge into main before Stanford finishes grading;
+- any change to D052 to D061 or to frozen files;
+- reading any TDI test label file (D039) or any sealed-test table.
+
+## Governing principle
+
+A feature is offered to a comparison only if the predictor meets an accuracy rule on independent measured values, fixed before the run, using the package's own unmodified path; otherwise it is not offered.
+
+# D063 — Addition 3: pKa Candidate Features Narrowed to Lowest Acidic and Highest Basic pKa; Summed Net-Charge Feature Dropped (CYP arm, additive; exploratory branch)
+
+**Decision date:** 2026-12-13
+
+**Status:** Approved as a narrowing of candidates and an audit-only scope. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D062 and `notes/Tripwire_CYP_016.md` section 13. The summed net-charge pKa feature is dropped. The two candidate pKa features are the lowest acidic pKa and the highest basic pKa per structure, taken from the saved pkasolver-lite development outputs (`analysis/cyp_016_pka_coverage_20261213/pka_coverage_rows.jsonl`).
+
+The candidates are audited from the saved development outputs only, as a report. If the saved outputs do not preserve enough detail to trace the selected sites, the audit stops and reports what is missing; it does not rerun inference.
+
+## Not authorized
+
+- any new pkasolver inference or rerun;
+- any PPB fit using either candidate;
+- the matched development comparison, including testing the candidates as noisy inputs on the same development folds without dropping rows, which needs its own explicit decision;
+- any sealed-set access, reading any TDI test label file (D039) or any sealed-test table;
+- any GUI change, freezing the winner, the sealed test scoring, any README edit, any merge into main before Stanford finishes grading;
+- any change to D052 to D062 or to frozen files.
+
+## Governing principle
+
+A candidate feature is audited against what the saved outputs can establish before any decision to test it; a missing trace is reported, not reconstructed by rerunning.
+
+# D064 — Addition 3: pKa Candidate Features Rejected in This Form Before Any Fitting; Comparison Stays logD-Only (CYP arm, additive; exploratory branch)
+
+**Decision date:** 2026-12-13
+
+**Status:** Approved (wording corrected 2026-12-13). The pKa line for Addition 3 is rejected in this form before any fitting, on the basis of a site-plausibility audit of saved development outputs. This is not a failed PPB experiment and not a PPB result. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D062, D063 and `notes/Tripwire_CYP_016.md` section 13. The two pKa candidate features (lowest acidic pKa and highest basic pKa per structure, taken from pkasolver-lite v0.3 site outputs; the summed net-charge feature was dropped under D063) are rejected in this form before any fitting and are not carried into the PPB comparison. The comparison stays logD-only.
+
+No pKa feature was fitted, scored against PPB or compared on the development folds. There is no PPB result for or against pKa. The rejection applies only to this feature construction as tested for site plausibility. It is not a finding on whether pKa carries PPB information and not a claim about pkasolver accuracy (the Novartis check under D062 passed on its own terms). Any other pKa source or construction is a new proposal needing its own decision.
+
+The decision rule for the PPB comparison (the three-clause rule of D060 and D061, paired per member on identical held-out rows, with signed errors and 10x misses) is unchanged, and the sealed test set stays closed (no sealed file read, no sealed scoring); D064 alters neither.
+
+Basis: the traced site-plausibility audit (rows in `analysis/cyp_016_pka_coverage_pairs_20261213`, outputs in `analysis/cyp_016_pka_site_audit_20261213`) flags a large share of selected sites as falling in groups or values not normally acidic or basic in water, mostly amide-type NH or N. Of 1,081 selected acid sites, 719 are flagged doubtful_group (and 56 doubtful_value). Of 1,219 selected base sites, 456 are flagged doubtful_group (346) or doubtful_value (110), about 37 percent. The group-gated variant (counting only sites in non-doubtful groups, missing otherwise) is not approved.
+
+The pKa artifacts (scripts, pins, environments, outputs) are preserved unchanged.
+
+## Not authorized
+
+- the matched development comparison (arm C versus arm C plus logD), which needs its own explicit decision;
+- any PPB fit, with or without pKa features;
+- the group-gated pKa variant or any other pKa feature definition;
+- freezing the unweighted arm C winner;
+- the sealed test scoring;
+- human PK lookup;
+- exposure or GUI work, any README edit, any merge into main before Stanford finishes grading;
+- any new pkasolver inference or rerun;
+- reading any TDI test label file (D039) or any sealed-test table;
+- any change to D052 to D063 or to frozen files.
+
+## Governing principle
+
+A candidate feature that the traced audit shows to be dominated by doubtful sites is not carried into a comparison; each further step needs its own explicit decision.
+
+---
+
+# D065 — Addition 3: Matched Development Comparison of Arm C Versus Arm C Plus Predicted cpLogD logD (CYP arm, additive; exploratory branch)
+
+**Decision date:** 2026-12-13 (recorded 2026-12-14; the first recording attempt failed before any text was written)
+
+**Status:** Approved for writing the module and tests (done), for one single-cell timing check on the local CPU (performed 2026-12-14) and, after the timing check, for the full 75-member run (performed 2026-12-14). Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D059, D060, D061, D064 and `notes/Tripwire_CYP_016.md` sections 12 and 13. This entry authorizes one matched development comparison of unweighted arm C against unweighted arm C plus one extra input column, the predicted cpLogD v2.0 logD at pH 7.4. The comparison serves the D059 race rules and follows the D060 and D061 precedent.
+
+### 1. Design
+
+A new module, `cyp/scripts/ppb_logd.py`, reuses the frozen `ppb_data`, `ppb_head`, `ppb_run` and `ppb_weighted` code unchanged. Unchanged from the race: the same 75 members (repetition, fold, seed), the same folds, the target log10 fu, the frozen updated-T121 encoder (600-dimension embedding) and every LightGBM parameter (300 trees, colsample_bytree 0.3, same seed, no early stopping). The only difference is the cpLogD v2.0 predictionMidpoint appended as the last input column. No column scaling is applied.
+
+### 2. logD source
+
+`analysis/cyp_016_cplogd_infer_3612379/predictions.tsv`, SHA-256 `608171fc04a60e8aa039c3e98ec4c70ab2ca0685e364b4d36b9e0f873b7fbc29` (1,288 of 1,288 development structures, HTTP 200). The run stops on any hash mismatch, duplicate, missing, non-200 or non-finite record. No row is dropped and no value is imputed.
+
+### 3. Control
+
+The unweighted arm C refit must reproduce the saved race predictions (`analysis/cyp_016_ppb_race_20261213/ppb_race_val_predictions.csv`, SHA-256 `e28f5a711157f2c06b4ff4825eefb11f6a295c60eb5088e163ac4348968e9f55`) within 1e-5, or the run stops.
+
+### 4. Judgment
+
+The D060 and D061 three-clause rule is unchanged, paired per member on identical held-out rows, arm C plus logD minus arm C: (a) mean overall MAE on log10 fu is lower; (b) mean MAE is lower in both the 99 to <99.9 and the >=99.9 bands; (c) the 90 to <99 band is no worse (mean paired difference at most 0). Also reported descriptively: signed error and 10-fold-miss counts (absolute log10 fu error at least 1) by band for both arms, members better, and member SDs.
+
+### 5. Files and run
+
+Module `cyp/scripts/ppb_logd.py`, SHA-256 `fe67e6c9de861f8dd744e1979d344fd1285622bd1c18a96cc27eeb27fd12d942`; tests `cyp/tests/test_ppb_logd.py`, SHA-256 `936bc97019b645bc0ab63aa55e7b9911d160a0068a2286b2e7e6653077262972`. A local CPU run is expected and no CoreHPC job; the D060 run took 341 s for 75 members on the local machine and a run of the same order is expected, to be confirmed by the timing check. Sequence: module and tests written (done); single-cell timing check; a separate explicit go for the full 75-member run.
+
+### 6. Limitations
+
+Earlier within-band Spearman correlation of predicted logD with log10 fu was weak (90 to <99: -0.17; 99 to <99.9: -0.10; >=99.9 below ceiling: +0.24; all rows: -0.45), so little gain is expected. Whether logD adds information beyond the embedding is untested. With colsample_bytree 0.3, each tree sees the extra column about 30 percent of the time, and the parameters are deliberately not changed. 95.5 percent of development structures are in the cpLogD training set, whose labels are calculated ChemAxon logD and not PPB. Enantiomers share one predicted value and folds keep compounds together. The result is development-only and selection-biased.
+
+### 7. Alternatives considered and not chosen
+
+A stacked or residual linear step on inner out-of-fold predictions (D061-style) needs more machinery and is a possible follow-up only if concatenation shows signal. Column scaling is unnecessary for trees.
+
+## Not authorized
+
+- the full 75-member run, until the timing check has been seen and a separate explicit go is given;
+- any pKa feature (D064);
+- any PPB fit beyond this comparison;
+- freezing arm C plus logD or any change to the D059 winner (a preferred result needs its own decision);
+- the sealed test scoring or reading any sealed file;
+- a cpLogD run on the sealed structures (required before any sealed scoring of arm C plus logD; needs its own go);
+- GUI wiring, any README edit, any merge into main before Stanford finishes grading;
+- human PK lookup or exposure work;
+- reading any TDI test label file (D039);
+- any change to D052 to D064 or to frozen files.
+
+## Governing principle
+
+An added input is adopted only if paired held-out development evidence meets a rule fixed before the run; otherwise the frozen unweighted arm C stays.
+
+---
+
+# D066 — Addition 3: Unweighted Arm C Frozen as the PPB Regression Head Winner; Arm C Plus Predicted cpLogD logD Not Adopted (CYP arm, additive; exploratory branch)
+
+**Decision date:** 2026-12-14
+
+**Status:** Approved and frozen. The frozen artifact is written. The single sealed-test scoring of the frozen winner was run once on 2026-12-14 (notes/Tripwire_CYP_016.md section 17; output analysis/cyp_016_ppb_test_20261214); no further run is authorized. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D059, D060, D061, D064, D065 and `notes/Tripwire_CYP_016.md` sections 7, 9, 10 and 14. This entry freezes the winning arm of the D059 race and its parameters only.
+
+### 1. Frozen winner
+
+Unweighted arm C: LightGBM regression on the 600-dimension frozen updated-T121 embedding, embedding only, with no extra input columns; target log10 fu; scored as the mean of the 75-member ensemble. LightGBM parameters are those of the D059 configuration (`cyp/artifacts/d059_ppb/ppb_config_v1.json`).
+
+### 2. Basis
+
+- The D059 development race: mean validation MAE on log10 fu of 0.3947 for arm C, against 0.4241 (A), 0.4345 (D), 0.4773 (B) and 0.5781 for the train-mean baseline (development-only and selection-biased).
+- Three later paired development comparisons: band-weighted arm C (D060) and single-linear-calibrated arm C (D061) did not pass the three-clause rule; arm C plus predicted cpLogD logD (D065) met the three-clause rule by a small margin (mean paired overall MAE difference -0.0059, about 1.5 percent relative; 61 of 75 members better).
+
+### 3. Arm C plus predicted cpLogD logD is not adopted
+
+The D065 variant is not adopted. This is a decision not to adopt the variant preferred by the three-clause rule, taken on grounds outside that rule; it is not a failure of the D065 comparison. The grounds are:
+- the gain is small and development-only;
+- 95.5 percent of development structures are in the cpLogD predictor's training set, so development logD values sit close to the predictor's own training labels and the gain may not carry to sealed structures;
+- the top band (>=99.9 percent bound) remains overpredicted in fu by about 10-fold;
+- adoption would add a runtime dependency on the cpLogD predictor and would require a cpLogD run on the sealed structures before any sealed scoring.
+
+pKa features remain rejected in this form (D064).
+
+### 4. Frozen artifact
+
+`cyp/artifacts/d059_ppb/ppb_winners_v1.json`, SHA-256 `2fadd2773f529f22ba82d39a5171c6ced3dc38bae1ebffb35ada844b5ffbdb1b`: winner C, the arm-to-model mapping, the LightGBM parameters from the D059 configuration, and the race and variant provenance hashes. The file loads through `ppb_run.load_winners`.
+
+### 5. Documented limitation
+
+Carried forward, not corrected: in development, predicted fu is typically about 3-fold too high at 99 to <99.9 percent bound and about 10-fold too high at >=99.9 percent bound. Development figures are selection-biased; the sealed test score is the unbiased figure (D059 section 10).
+
+## Not authorized
+
+- the single sealed-test scoring (needs its own explicit decision and go; the sealed test files stay unopened);
+- any further PPB fitting;
+- any change to the D059 rule package;
+- the human PK lookup, exposure work and GUI wiring (each needs its own go);
+- any README edit;
+- any merge into main before Stanford finishes grading;
+- reading any TDI test label file (D039);
+- any change to D052 to D065.
+
+## Governing principle
+
+The PPB head is the arm frozen on its own development evidence; a variant that meets the development rule is adopted only if its gain, its dependencies and its transfer to sealed structures justify it, and the sealed test partition is scored once.
+

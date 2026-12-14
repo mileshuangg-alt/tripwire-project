@@ -1,0 +1,293 @@
+{
+  "all": {
+    "frame_mismatch_sites": 5,
+    "groups": {
+      "acid": {
+        "acylsulfonamide NH": 20,
+        "aliphatic alcohol OH": 129,
+        "amide, urea or carbamate NH": 400,
+        "aryl amine NH": 161,
+        "azole NH (non-tetrazole)": 29,
+        "carboxylic acid": 181,
+        "hydroxamic or N-OH": 10,
+        "imide NH": 21,
+        "phenol OH": 57,
+        "sulfonamide NH": 69,
+        "tetrazole NH": 4
+      },
+      "base": {
+        "aliphatic amine": 474,
+        "amide N": 311,
+        "amidine or guanidine": 36,
+        "anilinic or heteroaryl-amine N": 213,
+        "azole N (imidazole-type)": 37,
+        "other N": 35,
+        "pyridine-type N": 113
+      }
+    },
+    "missed_screen": {
+      "input_aliphatic_amine": 487,
+      "input_aliphatic_amine_without_amine_site": 9,
+      "input_cooh": 187,
+      "input_cooh_without_carboxylic_acid_site": 6
+    },
+    "missing": {
+      "acid:no_site": 13,
+      "acid:sites": 194,
+      "base:no_site": 13,
+      "base:sites": 56
+    },
+    "n": 1288,
+    "pair_not_ok": 0,
+    "selected": {
+      "acid": {
+        "doubtful_group": 719,
+        "doubtful_value": 56,
+        "supported": 306
+      },
+      "base": {
+        "doubtful_group": 346,
+        "doubtful_value": 110,
+        "supported": 763
+      }
+    }
+  },
+  "by_band": {
+    "90-<99": {
+      "frame_mismatch_sites": 0,
+      "groups": {
+        "acid": {
+          "acylsulfonamide NH": 10,
+          "aliphatic alcohol OH": 62,
+          "amide, urea or carbamate NH": 200,
+          "aryl amine NH": 81,
+          "azole NH (non-tetrazole)": 15,
+          "carboxylic acid": 96,
+          "hydroxamic or N-OH": 8,
+          "imide NH": 16,
+          "phenol OH": 31,
+          "sulfonamide NH": 29,
+          "tetrazole NH": 2
+        },
+        "base": {
+          "aliphatic amine": 229,
+          "amide N": 161,
+          "amidine or guanidine": 20,
+          "anilinic or heteroaryl-amine N": 109,
+          "azole N (imidazole-type)": 18,
+          "other N": 14,
+          "pyridine-type N": 44
+        }
+      },
+      "missed_screen": {
+        "input_aliphatic_amine": 235,
+        "input_aliphatic_amine_without_amine_site": 8,
+        "input_cooh": 99,
+        "input_cooh_without_carboxylic_acid_site": 3
+      },
+      "missing": {
+        "acid:no_site": 7,
+        "acid:sites": 77,
+        "base:no_site": 7,
+        "base:sites": 32
+      },
+      "n": 634,
+      "pair_not_ok": 0,
+      "selected": {
+        "acid": {
+          "doubtful_group": 358,
+          "doubtful_value": 23,
+          "supported": 169
+        },
+        "base": {
+          "doubtful_group": 175,
+          "doubtful_value": 58,
+          "supported": 362
+        }
+      }
+    },
+    "99-<99.9": {
+      "frame_mismatch_sites": 1,
+      "groups": {
+        "acid": {
+          "acylsulfonamide NH": 4,
+          "aliphatic alcohol OH": 14,
+          "amide, urea or carbamate NH": 64,
+          "aryl amine NH": 18,
+          "azole NH (non-tetrazole)": 3,
+          "carboxylic acid": 43,
+          "imide NH": 1,
+          "phenol OH": 12,
+          "sulfonamide NH": 25,
+          "tetrazole NH": 1
+        },
+        "base": {
+          "aliphatic amine": 42,
+          "amide N": 54,
+          "amidine or guanidine": 2,
+          "anilinic or heteroaryl-amine N": 51,
+          "azole N (imidazole-type)": 6,
+          "other N": 4,
+          "pyridine-type N": 40
+        }
+      },
+      "missed_screen": {
+        "input_aliphatic_amine": 41,
+        "input_cooh": 45,
+        "input_cooh_without_carboxylic_acid_site": 2
+      },
+      "missing": {
+        "acid:sites": 29,
+        "base:sites": 15
+      },
+      "n": 214,
+      "pair_not_ok": 0,
+      "selected": {
+        "acid": {
+          "doubtful_group": 99,
+          "doubtful_value": 14,
+          "supported": 72
+        },
+        "base": {
+          "doubtful_group": 58,
+          "doubtful_value": 21,
+          "supported": 120
+        }
+      }
+    },
+    "<90": {
+      "frame_mismatch_sites": 4,
+      "groups": {
+        "acid": {
+          "acylsulfonamide NH": 6,
+          "aliphatic alcohol OH": 51,
+          "amide, urea or carbamate NH": 129,
+          "aryl amine NH": 60,
+          "azole NH (non-tetrazole)": 10,
+          "carboxylic acid": 38,
+          "hydroxamic or N-OH": 2,
+          "imide NH": 2,
+          "phenol OH": 12,
+          "sulfonamide NH": 11,
+          "tetrazole NH": 1
+        },
+        "base": {
+          "aliphatic amine": 199,
+          "amide N": 92,
+          "amidine or guanidine": 14,
+          "anilinic or heteroaryl-amine N": 47,
+          "azole N (imidazole-type)": 13,
+          "other N": 16,
+          "pyridine-type N": 21
+        }
+      },
+      "missed_screen": {
+        "input_aliphatic_amine": 206,
+        "input_cooh": 39,
+        "input_cooh_without_carboxylic_acid_site": 1
+      },
+      "missing": {
+        "acid:no_site": 5,
+        "acid:sites": 87,
+        "base:no_site": 5,
+        "base:sites": 7
+      },
+      "n": 414,
+      "pair_not_ok": 0,
+      "selected": {
+        "acid": {
+          "doubtful_group": 250,
+          "doubtful_value": 16,
+          "supported": 56
+        },
+        "base": {
+          "doubtful_group": 108,
+          "doubtful_value": 29,
+          "supported": 265
+        }
+      }
+    },
+    ">=99.9 at ceiling": {
+      "frame_mismatch_sites": 0,
+      "groups": {
+        "acid": {
+          "aryl amine NH": 1,
+          "carboxylic acid": 2,
+          "imide NH": 1
+        },
+        "base": {
+          "other N": 1,
+          "pyridine-type N": 2
+        }
+      },
+      "missed_screen": {
+        "input_cooh": 2
+      },
+      "missing": {
+        "base:sites": 1
+      },
+      "n": 4,
+      "pair_not_ok": 0,
+      "selected": {
+        "acid": {
+          "doubtful_group": 1,
+          "supported": 3
+        },
+        "base": {
+          "doubtful_group": 1,
+          "doubtful_value": 1,
+          "supported": 1
+        }
+      }
+    },
+    ">=99.9 below ceiling": {
+      "frame_mismatch_sites": 0,
+      "groups": {
+        "acid": {
+          "aliphatic alcohol OH": 2,
+          "amide, urea or carbamate NH": 7,
+          "aryl amine NH": 1,
+          "azole NH (non-tetrazole)": 1,
+          "carboxylic acid": 2,
+          "imide NH": 1,
+          "phenol OH": 2,
+          "sulfonamide NH": 4
+        },
+        "base": {
+          "aliphatic amine": 4,
+          "amide N": 4,
+          "anilinic or heteroaryl-amine N": 6,
+          "pyridine-type N": 6
+        }
+      },
+      "missed_screen": {
+        "input_aliphatic_amine": 5,
+        "input_aliphatic_amine_without_amine_site": 1,
+        "input_cooh": 2
+      },
+      "missing": {
+        "acid:no_site": 1,
+        "acid:sites": 1,
+        "base:no_site": 1,
+        "base:sites": 1
+      },
+      "n": 22,
+      "pair_not_ok": 0,
+      "selected": {
+        "acid": {
+          "doubtful_group": 11,
+          "doubtful_value": 3,
+          "supported": 6
+        },
+        "base": {
+          "doubtful_group": 4,
+          "doubtful_value": 1,
+          "supported": 15
+        }
+      }
+    }
+  },
+  "ranges_note": "screening windows, not fitted, not measured pKa",
+  "rows_sha256": "253d7be21405bd086a422579fdfc311c2e718bb313263b65ab25587a9c6a541e",
+  "script_sha256": "3e5901b2ff03e9a907492d2da1bf13744acbd00855751dc734d610b4da12ef61"
+}

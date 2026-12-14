@@ -1,0 +1,64 @@
+{
+  "config_version": "ppb_winners_v1",
+  "decision": "D066 (builds on D059, D060, D061, D065)",
+  "status": "winner frozen from the 75-member development matrix and the paired development comparisons alone; this file authorizes no run and no test scoring",
+  "winner": "C",
+  "arm_to_model": {
+    "A": "Ridge regression (standardized inputs, closed form, l2 chosen from the config grid by mean validation MAE) on the 600-dimensional frozen updated-T121 encoder embedding",
+    "B": "LightGBM regression on Morgan fingerprints (settings as in the arm B entry of the D059 config)",
+    "C": "LightGBM regression on the 600-dimensional frozen updated-T121 encoder embedding, unweighted, no extra input columns; target log10 fu",
+    "D": "Single-output regression head (D055 head recipe, MSE on the training-standardized target) on the frozen updated-T121 encoder embedding"
+  },
+  "winner_model": "Arm C: LightGBM regression on the 600-dimensional frozen updated-T121 encoder embedding (D059 config arm C parameters, 300 trees), unweighted, embedding only; scored as the mean over the 75 development-matrix members",
+  "lightgbm_params": {
+    "objective": "regression",
+    "n_estimators": 300,
+    "learning_rate": 0.03,
+    "num_leaves": 15,
+    "max_depth": 4,
+    "min_child_samples": 20,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.3,
+    "reg_lambda": 5.0,
+    "deterministic": true,
+    "force_row_wise": true
+  },
+  "race": {
+    "directory": "analysis/cyp_016_ppb_race_20261213",
+    "summary_file": "ppb_race_summary.json",
+    "summary_sha256": "b9302603186938d745057da81ca73ad6b9db7af44f2bddbcb9e638ea42997daa",
+    "member_metrics_sha256": "b60c3d53e82955bf3318080c9cda56ca8bde1d500fef8c595470780e4f587134",
+    "val_predictions_sha256": "e28f5a711157f2c06b4ff4825eefb11f6a295c60eb5088e163ac4348968e9f55",
+    "bin_report_sha256": "e9f190e579f5e44945c50438cca0ea1fa130bde7f04dc29404b06eb1fbfee06a",
+    "config_sha256": "e716574eabe40011ca7d217b21c6f9ab6ff34ec339d63a349614380d7d2def82",
+    "script_sha256": "a56485e5285512db432547653969351dfac835c809d5dde7eefcf14bc8fe7f37",
+    "n_members": 75,
+    "rule": "lowest mean per-member validation MAE on log10 fu (D059)",
+    "mean_mae_log10_fu_selection_biased": {
+      "A": 0.4241024362645022,
+      "B": 0.4772635461900215,
+      "C": 0.39474010525552283,
+      "D": 0.4344879956568337
+    },
+    "mean_train_mean_baseline_mae": 0.5780590630395748,
+    "note": "development-matrix numbers are selection-biased; the sealed test score is the unbiased figure; the test partition was never loaded"
+  },
+  "variants_tested_and_not_adopted": {
+    "weighted_c_d060": {
+      "summary_sha256": "5eefc2183b4e4ce441bd4246c10c291e6d5c5f3a070531c3447c3140a2d941c3",
+      "outcome": "failed the three-clause rule; unweighted C kept"
+    },
+    "calibrated_c_d061": {
+      "summary_sha256": "23e591d12f03e64fa20cbb3bb02615037c0ee56c7622d5327ed32f70ce80f166",
+      "outcome": "failed the three-clause rule; unweighted C kept"
+    },
+    "c_plus_predicted_logd_d065": {
+      "summary_sha256": "ba93ff8727890767a2ad2f9865d76aad6349314d6a4a565f4f289ce6473a4329",
+      "outcome": "met the three-clause rule by a small margin on development data (mean paired overall MAE -0.0059, 1.5 percent relative); not adopted by an explicit decision (D066): small and development-only, development logD sits close to the cpLogD predictor's own training labels, the top band remains overpredicted about 10-fold in fu, and it would add a runtime dependency on the cpLogD predictor and a cpLogD run on the sealed structures before any scoring"
+    },
+    "pka_features_d064": "rejected in this form before any fitting on a site-plausibility audit; no PPB result for or against pKa"
+  },
+  "documented_limitation": "predicted fu is typically about 3-fold too high at 99 to <99.9 percent bound and about 10-fold too high at >=99.9 percent bound in development; carried forward as a stated limitation, not corrected (D060, D061 and D065 did not remove it)",
+  "scope": "freezes the winning arm and its parameters only; a sealed-test scoring, the human PK lookup and the exposure and GUI wiring each need their own explicit decision"
+}

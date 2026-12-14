@@ -1,0 +1,904 @@
+{
+  "dev_input_sha256": "307df0094f210476d2a8d49cded5a7c47fed4d2985c17a2d44ddcf5abbad9012",
+  "expected_charge_ph7_4_by_band": {
+    "90-<99": {
+      "max": 3.193168854675227,
+      "median": 0.0,
+      "min": -5.501806951147711,
+      "n": 634,
+      "n_abs_gt_0.5": 305,
+      "q1": -0.28459997304092055,
+      "q3": 0.5800206350383234
+    },
+    "99-<99.9": {
+      "max": 1.8461380523046762,
+      "median": -0.0561063389913496,
+      "min": -1.9981069907710616,
+      "n": 214,
+      "n_abs_gt_0.5": 98,
+      "q1": -0.93333270799984,
+      "q3": 0.04937533354925943
+    },
+    "<90": {
+      "max": 2.69722643726152,
+      "median": 0.20746540333105684,
+      "min": -3.909406777510649,
+      "n": 414,
+      "n_abs_gt_0.5": 224,
+      "q1": -0.04648532207779131,
+      "q3": 0.9756866244202109
+    },
+    ">=99.9 at ceiling": {
+      "max": 0.8985974728608372,
+      "median": -0.7405676657146121,
+      "min": -0.9939916392106489,
+      "n": 4,
+      "n_abs_gt_0.5": 4,
+      "q1": -0.9360161578422188,
+      "q3": 0.49418670022255407
+    },
+    ">=99.9 below ceiling": {
+      "max": 1.8612913755036617,
+      "median": -0.017526286701615757,
+      "min": -1.9994947610665523,
+      "n": 22,
+      "n_abs_gt_0.5": 10,
+      "q1": -0.9145331603879004,
+      "q3": 0.27601104882472466
+    }
+  },
+  "failure_reasons": [],
+  "flag_counts": {
+    "charged_input": 51,
+    "multi_fragment": 0,
+    "polyprotic": 1017,
+    "site_out_of_range": 0
+  },
+  "limit": null,
+  "n_dev": 1288,
+  "n_run": 1288,
+  "network": "outbound connection POSSIBLE (not offline)",
+  "numpy": "1.26.4",
+  "outcome_totals": {
+    "failure": 0,
+    "no_site": 13,
+    "sites": 1275,
+    "timeout": 0
+  },
+  "outcomes_by_band": {
+    "90-<99": {
+      "failure": 0,
+      "n": 634,
+      "no_site": 7,
+      "sites": 627,
+      "timeout": 0
+    },
+    "99-<99.9": {
+      "failure": 0,
+      "n": 214,
+      "no_site": 0,
+      "sites": 214,
+      "timeout": 0
+    },
+    "<90": {
+      "failure": 0,
+      "n": 414,
+      "no_site": 5,
+      "sites": 409,
+      "timeout": 0
+    },
+    ">=99.9 at ceiling": {
+      "failure": 0,
+      "n": 4,
+      "no_site": 0,
+      "sites": 4,
+      "timeout": 0
+    },
+    ">=99.9 below ceiling": {
+      "failure": 0,
+      "n": 22,
+      "no_site": 1,
+      "sites": 21,
+      "timeout": 0
+    }
+  },
+  "pin": {
+    "archive_bytes": 99449232,
+    "archive_sha256": "0450ad0679ee267801a7e552baaa833606ef1a547cadfe0e16d7b48b2997bafe",
+    "commit": "3ce0304fcedba64eccaafc35e7df49b8bc9d3ece",
+    "package_tree_sha256": "a193ac6c57797f24b29e22e740eb69a1ea49b40cf2423e303bc60f2bdc1c28b0",
+    "repo": "https://github.com/mayrf/pkasolver",
+    "tag": "v0.3"
+  },
+  "python": "3.10.22",
+  "script_sha256": "9a648654d44bf1e2d4e123826c6a949ee0fa5351ef8d4f36b1a4773965bd5e92",
+  "seconds_wall": 1043.9258167743683,
+  "site_counts": {
+    "0": 13,
+    "1": 110,
+    "2": 148,
+    "3+": 1017
+  },
+  "smoke": {
+    "checks": [
+      {
+        "check": "acid: has sites, all acidic",
+        "detail": [
+          [
+            "acid",
+            4.03
+          ]
+        ],
+        "pass": true
+      },
+      {
+        "check": "acid: an acidic pKa within 3.0-5.5",
+        "detail": "literature about 4.2",
+        "pass": true
+      },
+      {
+        "check": "base: a basic site within 8.0-10.5",
+        "detail": [
+          [
+            "base",
+            9.54
+          ]
+        ],
+        "pass": true
+      },
+      {
+        "check": "acid and base are labelled differently",
+        "detail": "direction from charge",
+        "pass": true
+      },
+      {
+        "check": "toluene: genuine no-site (empty result, no failure)",
+        "detail": "no_site",
+        "pass": true
+      },
+      {
+        "check": "unparseable SMILES is a failure",
+        "detail": "RDKit cannot parse the SMILES",
+        "pass": true
+      },
+      {
+        "check": "failure is a different outcome from no-site",
+        "detail": "failure vs no_site",
+        "pass": true
+      }
+    ],
+    "results": [
+      {
+        "expected_charge_ph7_4": -0.9995726082470393,
+        "name": "benzoic acid",
+        "outcome": "sites",
+        "reason": "",
+        "role": "acid",
+        "seconds": 1.8281850814819336,
+        "sites": [
+          {
+            "center": 2,
+            "kind": "acid",
+            "pka": 4.031011791229248,
+            "pka_stddev": 0.0990779637559755
+          }
+        ],
+        "smiles": "OC(=O)c1ccccc1"
+      },
+      {
+        "expected_charge_ph7_4": 0.9928601228152844,
+        "name": "propranolol",
+        "outcome": "sites",
+        "reason": "",
+        "role": "base",
+        "seconds": 1.72235107421875,
+        "sites": [
+          {
+            "center": 3,
+            "kind": "base",
+            "pka": 9.543197326660156,
+            "pka_stddev": 0.13564063056225312
+          }
+        ],
+        "smiles": "CC(C)NCC(O)COc1cccc2ccccc12"
+      },
+      {
+        "expected_charge_ph7_4": 0.0,
+        "name": "toluene",
+        "outcome": "no_site",
+        "reason": "",
+        "role": "no_site",
+        "seconds": 1.5747292041778564,
+        "sites": [],
+        "smiles": "Cc1ccccc1"
+      },
+      {
+        "name": "unparseable",
+        "outcome": "failure",
+        "reason": "RDKit cannot parse the SMILES",
+        "role": "bad",
+        "seconds": 0.005033969879150391,
+        "sites": [],
+        "smiles": "this is not a smiles"
+      },
+      {
+        "expected_charge_ph7_4": -0.0036163466078807938,
+        "name": "glycine",
+        "outcome": "sites",
+        "reason": "",
+        "role": "probe",
+        "seconds": 1.5332729816436768,
+        "sites": [
+          {
+            "center": 4,
+            "kind": "acid",
+            "pka": 3.8262241077423096,
+            "pka_stddev": 0.4641136531624657
+          },
+          {
+            "center": 0,
+            "kind": "base",
+            "pka": 9.80913185119629,
+            "pka_stddev": 0.32623036361935576
+          }
+        ],
+        "smiles": "NCC(=O)O"
+      },
+      {
+        "expected_charge_ph7_4": 0.0,
+        "name": "tetramethylammonium",
+        "outcome": "no_site",
+        "reason": "",
+        "role": "probe",
+        "seconds": 1.348266839981079,
+        "sites": [],
+        "smiles": "C[N+](C)(C)C"
+      },
+      {
+        "expected_charge_ph7_4": 0.0,
+        "name": "sodium chloride",
+        "outcome": "no_site",
+        "reason": "",
+        "role": "probe",
+        "seconds": 1.3324248790740967,
+        "sites": [],
+        "smiles": "[Na+].[Cl-]"
+      },
+      {
+        "expected_charge_ph7_4": 0.003843226214923823,
+        "name": "pyridine",
+        "outcome": "sites",
+        "reason": "",
+        "role": "probe",
+        "seconds": 1.4194748401641846,
+        "sites": [
+          {
+            "center": 3,
+            "kind": "base",
+            "pka": 4.9863682556152344,
+            "pka_stddev": 0.1879576693103959
+          }
+        ],
+        "smiles": "c1ccncc1"
+      }
+    ]
+  },
+  "stack": "native",
+  "structures_dev_sha256": "65a3bd1a3511446f73f1a747a86380a3f48e67b73fa26e775b70571a08df3e06",
+  "tail_rows": [
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "BDZOPPCXQXPRKH-ZHACJKMWSA-N",
+      "outcome": "no_site",
+      "pb": 99.91,
+      "reason": "",
+      "sites": []
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "BZYGSSOTQLPQLM-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.94,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          4.73
+        ],
+        [
+          "base",
+          6.97
+        ],
+        [
+          "acid",
+          9.23
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "COQNFUICOUPODA-SMDDNHRTSA-N",
+      "outcome": "sites",
+      "pb": 99.93,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          4.13
+        ],
+        [
+          "base",
+          4.19
+        ],
+        [
+          "base",
+          4.67
+        ],
+        [
+          "base",
+          4.95
+        ],
+        [
+          "acid",
+          7.92
+        ],
+        [
+          "acid",
+          8.23
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "DIEPFYNZGUUVHD-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.93,
+      "reason": "",
+      "sites": [
+        [
+          "acid",
+          3.33
+        ],
+        [
+          "base",
+          3.46
+        ],
+        [
+          "acid",
+          3.89
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "DPRZKNDPFKQQOC-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.93,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          3.41
+        ],
+        [
+          "base",
+          3.73
+        ],
+        [
+          "base",
+          5.54
+        ],
+        [
+          "base",
+          6.65
+        ],
+        [
+          "acid",
+          9.67
+        ],
+        [
+          "acid",
+          10.68
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "HWZRUJCLQLSMAX-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.9,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          5.6
+        ],
+        [
+          "base",
+          6.06
+        ],
+        [
+          "acid",
+          8.06
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "IAGWEZFSRRPOSS-GXTWGEPZSA-N",
+      "outcome": "sites",
+      "pb": 99.9,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          4.22
+        ],
+        [
+          "base",
+          4.35
+        ],
+        [
+          "base",
+          4.79
+        ],
+        [
+          "base",
+          5.07
+        ],
+        [
+          "acid",
+          8.15
+        ],
+        [
+          "acid",
+          8.95
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "IMYDUDGJIZQSHN-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.93,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          3.52
+        ],
+        [
+          "base",
+          3.61
+        ],
+        [
+          "acid",
+          5.09
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "IZAOBRWCUGOKNH-OAHLLOKOSA-N",
+      "outcome": "sites",
+      "pb": 99.9,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          3.16
+        ],
+        [
+          "acid",
+          3.68
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "JFDJLEXDQBPRLE-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.92,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          3.32
+        ],
+        [
+          "base",
+          3.41
+        ],
+        [
+          "acid",
+          4.67
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "LDIGPCXXSLJKMC-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.91,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          3.76
+        ],
+        [
+          "base",
+          3.9
+        ],
+        [
+          "base",
+          4.44
+        ],
+        [
+          "base",
+          4.8
+        ],
+        [
+          "base",
+          6.01
+        ],
+        [
+          "base",
+          8.27
+        ],
+        [
+          "base",
+          8.62
+        ],
+        [
+          "acid",
+          9.66
+        ],
+        [
+          "acid",
+          10.32
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "LUUMLYXKTPBTQR-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.91,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          4.56
+        ],
+        [
+          "base",
+          5.51
+        ],
+        [
+          "acid",
+          7.67
+        ],
+        [
+          "acid",
+          9.47
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 at ceiling",
+      "ik": "NWUCPBLQECHRFK-QAQDUYKDSA-N",
+      "outcome": "sites",
+      "pb": 99.95,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          4.73
+        ],
+        [
+          "base",
+          5.92
+        ],
+        [
+          "base",
+          6.52
+        ],
+        [
+          "base",
+          7.18
+        ],
+        [
+          "base",
+          7.22
+        ],
+        [
+          "acid",
+          9.11
+        ],
+        [
+          "acid",
+          9.75
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 at ceiling",
+      "ik": "OBBIOCQFTMNSJI-PXNMLYILSA-N",
+      "outcome": "sites",
+      "pb": 99.95,
+      "reason": "",
+      "sites": [
+        [
+          "acid",
+          6.89
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 at ceiling",
+      "ik": "OFPXSFXSNFPTHF-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.95,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          3.85
+        ],
+        [
+          "acid",
+          5.16
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "OUZKJGOSIGMDHS-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.92,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          3.37
+        ],
+        [
+          "base",
+          3.79
+        ],
+        [
+          "base",
+          4.86
+        ],
+        [
+          "acid",
+          5.39
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "QUNKIBBCFRVCCE-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.91,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          5.63
+        ],
+        [
+          "base",
+          7.59
+        ],
+        [
+          "base",
+          8.82
+        ],
+        [
+          "acid",
+          9.91
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "SCNRXTBZJMAAGM-MEMLXQNLSA-N",
+      "outcome": "sites",
+      "pb": 99.92,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          4.43
+        ],
+        [
+          "base",
+          5.15
+        ],
+        [
+          "base",
+          5.83
+        ],
+        [
+          "acid",
+          9.11
+        ],
+        [
+          "acid",
+          9.66
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "SJZYZYMKFRJDEE-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.9,
+      "reason": "",
+      "sites": [
+        [
+          "acid",
+          8.84
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "SWKGPCNQBPGWNX-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.91,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          3.47
+        ],
+        [
+          "base",
+          3.86
+        ],
+        [
+          "base",
+          5.67
+        ],
+        [
+          "acid",
+          9.31
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 at ceiling",
+      "ik": "UCHDWCPVSPXUMX-TZIWLTJVSA-N",
+      "outcome": "sites",
+      "pb": 99.95,
+      "reason": "",
+      "sites": [
+        [
+          "acid",
+          5.28
+        ],
+        [
+          "base",
+          7.0
+        ],
+        [
+          "acid",
+          9.3
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "VCPMZDWBEWTGNW-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.9,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          7.08
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "WOCAUAGFAOCBHT-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.92,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          5.15
+        ],
+        [
+          "base",
+          8.07
+        ],
+        [
+          "acid",
+          9.02
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "YUTIXVXZQIQWGY-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.9,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          2.98
+        ],
+        [
+          "base",
+          4.3
+        ],
+        [
+          "base",
+          6.84
+        ],
+        [
+          "acid",
+          9.02
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "ZAMASFSDWVSMSY-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.94,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          2.89
+        ],
+        [
+          "acid",
+          6.49
+        ]
+      ]
+    },
+    {
+      "band": ">=99.9 below ceiling",
+      "ik": "ZQTNQVWKHCQYLQ-UHFFFAOYSA-N",
+      "outcome": "sites",
+      "pb": 99.91,
+      "reason": "",
+      "sites": [
+        [
+          "base",
+          7.02
+        ],
+        [
+          "base",
+          8.11
+        ],
+        [
+          "acid",
+          8.22
+        ]
+      ]
+    }
+  ],
+  "timeout_s": 300,
+  "timing": {
+    "extrapolated_total_s_if_all_were_max": 27466.3295211792,
+    "extrapolated_total_s_mean": 1038.35712993145,
+    "max_s": 85.29916000366211,
+    "mean_s": 3.2247115836380433,
+    "median_s": 2.5064849853515625,
+    "n_measured": 1288,
+    "workers": 4
+  },
+  "torch": "1.12.1",
+  "verdict": "COMPLETE (descriptive; no threshold set)",
+  "workers": 4
+}

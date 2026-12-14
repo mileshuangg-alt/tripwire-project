@@ -1,0 +1,9 @@
+TDC PPBR_AstraZeneca (plasma protein binding, percent bound), pulled 2026-12-12
+Source: Therapeutics Data Commons, hosted on Harvard Dataverse (https://dataverse.harvard.edu/api/access/datafile/6413140), dataset doi:10.7910/DVN/21LKWG.
+Pin: Dataverse dataset version id 501722, file id 6413140 (ppbr_az.tab), file version 1 (same dataset version as the CYP-014 substrate pull and the CYP-015 P-gp pull); located through the Dataverse files listing API (read-only metadata query) because PyTDC is not installed in the project environment.
+File is the Dataverse-served tab-delimited version (Drug_ID, Drug, Y, Species), copied verbatim; no parsing or transformation. The redirect was followed to fetch the bytes.
+Integrity: md5 of the served .tab (f3b700ea6b1f624fdbcf6a1c67937b00) equals the server ETag in ppbr_az.headers. The md5 in ppbr_az.dv_file.json (239d456856f13b1e643f0138a593d2a3) is of the original CSV, not the served .tab.
+Content: 2,828 rows over five species (Homo sapiens 1,614; Rattus norvegicus 717; Canis lupus familiaris 244; Mus musculus 162; Cavia porcellus 91). Y is percent bound. Only the human rows are used (D059).
+Label definition (ChEMBL assay CHEMBL3301365, human): "% bound to plasma by equilibrium dialysis. Compound is incubated with whole human plasma at 37C for >5hrs ... Experimental range 10% to 99.95% bound." ChEMBL carries no relation qualifier on any of the 1,614 human values.
+Hashes: SHA256SUMS.
+Decision: D058 (context), D059 (rules).

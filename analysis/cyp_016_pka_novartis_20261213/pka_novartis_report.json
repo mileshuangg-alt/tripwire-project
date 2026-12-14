@@ -1,0 +1,69 @@
+{
+  "by_site_type": {
+    "acidic": {
+      "bias": 0.060972470845494973,
+      "mae": 0.9884758806739534,
+      "max_abs_error": 4.313638858795166,
+      "n": 112,
+      "r2": 0.7387543881913297,
+      "rmse": 1.303689568131421,
+      "within_1": 0.5892857142857143
+    },
+    "basic": {
+      "bias": 0.21627201476551244,
+      "mae": 0.764190593955721,
+      "max_abs_error": 2.8646602630615234,
+      "n": 168,
+      "r2": 0.8000219839816436,
+      "rmse": 0.9483232022104259,
+      "within_1": 0.6964285714285714
+    }
+  },
+  "context": {
+    "constant_mean_mae": 2.067244081632653,
+    "marvin_mae_vs_measured": 0.8555285714285711
+  },
+  "limit": null,
+  "max_mae": 1.0,
+  "n_records_file": 280,
+  "novartis_sha256": "c927b64f8f5819c9515286384a23abf8d682a4aaba5796b14f310e10a22019d6",
+  "numpy": "1.26.4",
+  "outcomes": {
+    "no_pair": 0,
+    "predict_failure": 0,
+    "scored": 280
+  },
+  "overall": {
+    "bias": 0.15415219719750542,
+    "mae": 0.8539047086430138,
+    "max_abs_error": 4.313638858795166,
+    "n": 280,
+    "r2": 0.7701525837743652,
+    "rmse": 1.104279282397464,
+    "within_1": 0.6535714285714286
+  },
+  "overlap_with_training": {
+    "n_in_training": 2,
+    "n_test": 280,
+    "n_train_unique": 5832
+  },
+  "pin": {
+    "archive_bytes": 99449232,
+    "archive_sha256": "0450ad0679ee267801a7e552baaa833606ef1a547cadfe0e16d7b48b2997bafe",
+    "commit": "3ce0304fcedba64eccaafc35e7df49b8bc9d3ece",
+    "package_tree_sha256": "a193ac6c57797f24b29e22e740eb69a1ea49b40cf2423e303bc60f2bdc1c28b0",
+    "repo": "https://github.com/mayrf/pkasolver",
+    "tag": "v0.3"
+  },
+  "published_lite_novartis": {
+    "mae": 0.86,
+    "rmse": 1.13
+  },
+  "python": "3.10.22",
+  "script_sha256": "4e90cc0cb89654a6b700b6a023e4b2da3ca7696d6f2b60ba460862a928386936",
+  "seconds_predict": 30.620249032974243,
+  "seconds_setup": 0.7020449638366699,
+  "stack": "native",
+  "torch": "1.12.1",
+  "verdict": "PASS"
+}

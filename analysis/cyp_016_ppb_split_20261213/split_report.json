@@ -1,0 +1,59 @@
+{
+  "data_script_sha256": "3ab60f257de4e35a79cc9964ae2e7033ceb1eb4adef92ac895ecfe5c163b89b0",
+  "decision": "D059",
+  "hostname": "Miless-MacBook-Pro-10.local",
+  "input_sha256": {
+    "config": "e716574eabe40011ca7d217b21c6f9ab6ff34ec339d63a349614380d7d2def82",
+    "pool": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+    "source_ppb": "54c9520f4b6e04419b18bab7335583c3865d86fc53db40f74c2cff1577c8ec1b"
+  },
+  "mode": "split",
+  "n_compounds": 1578,
+  "n_dev_compounds": 1260,
+  "n_groups": 1033,
+  "n_structures": 1614,
+  "n_test_compounds": 318,
+  "no_label_balancing": true,
+  "pool_overlap": {
+    "dev": 48,
+    "test": 16
+  },
+  "ppb": {
+    "by_part": {
+      "dev": {
+        "ceiling": 4,
+        "in_pool": 50,
+        "n": 1288
+      },
+      "test": {
+        "ceiling": 0,
+        "in_pool": 17,
+        "n": 326
+      }
+    },
+    "by_species": {
+      "Canis lupus familiaris": 244,
+      "Cavia porcellus": 91,
+      "Homo sapiens": 1614,
+      "Mus musculus": 162,
+      "Rattus norvegicus": 717
+    },
+    "drops": {
+      "duplicate_same_value_collapsed": {
+        "n": 0
+      }
+    },
+    "fold_support": {
+      "n_max": 265,
+      "n_min": 250
+    },
+    "kept": {
+      "ceiling": 4,
+      "n": 1614
+    },
+    "non_human_dropped": 1214,
+    "source_rows": 2828
+  },
+  "script_sha256": "a56485e5285512db432547653969351dfac835c809d5dde7eefcf14bc8fe7f37",
+  "sub_data_script_sha256": "f0af6408e42d389ff8eb7e54f68e87d31ec4d30e94fa89cbde6ec9c3c4481318"
+}

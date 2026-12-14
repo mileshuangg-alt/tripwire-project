@@ -1,0 +1,6 @@
+AstraZeneca logD at pH 7.4 (ChEMBL assay CHEMBL3301363, document CHEMBL3301361), fetched 2026-12-13 for the cpLogD benchmark (Tripwire-CYP-016).
+Source: ChEMBL web API https://www.ebi.ac.uk/chembl/api/data/ (assay record assay.json; activity endpoint with assay_chembl_id=CHEMBL3301363, limit=1000, offsets 0 to 4000 saved as act_0.json to act_4000.json; offset 5000 returned zero records and is not kept). Same AstraZeneca deposit as the PPB assay CHEMBL3301365.
+Assay text: octan-1-ol/water (pH 7.4) distribution coefficient measured by a shake flask method (J. Biomol. Screen. 2011, 16, 348-355); experimental range -1.5 to 4.5.
+Content: 4,200 activity records, all standard type LogD7.4, no units, no relation qualifier, no validity comment, none null; 4,103 distinct InChIKey connectivity blocks (computed from the canonical SMILES with RDKit); 81 blocks hold more than one record, 3 with a spread above 0.5.
+Files are the API JSON as served, copied verbatim from the session scratchpad (original fetch hashes in notes/Tripwire_CYP_016_supporting.md); no parsing or transformation.
+Hashes: SHA256SUMS.

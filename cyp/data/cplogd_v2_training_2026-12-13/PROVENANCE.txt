@@ -1,0 +1,6 @@
+cpLogD v2.0 published training and validation sets, pulled 2026-12-13 for the overlap audit (Tripwire-CYP-016).
+Source: https://raw.githubusercontent.com/pharmbio/cplogd-v2.0/main/train_and_evaluate_model/training_set.csv.gz (28,203,566 bytes) and validation_set.csv.gz (1,739,373 bytes); repository https://github.com/pharmbio/cplogd-v2.0 (default branch main, last pushed 2024-02-05). Sizes equal those reported by the GitHub contents API before the download. Both files are gzip-valid; the HTTP response headers are kept beside each file (*.headers).
+Content: tab-separated, columns canonical_smiles and cx_logd (ChEMBL v33 CX LogD, a ChemAxon calculated property per background knowledge; the repo page does not say). training_set.csv.gz holds 2,211,523 records and validation_set.csv.gz 100,000 records, split by the repo's split_dataset.py with random_state 898124 from download_dataset/cx_logd.csv.gz (not downloaded).
+Not verified: that the deployed model.jar (version 1.0.0+2023-12-07, SHA-256 476eb55b02a0399a0d5951169897f50f4cd1ef8e3c2da6bde595f1f738bd216e) was trained from exactly these files.
+Terms: the repository states no license; no terms are stated for these data. Used for an internal, non-commercial structure-overlap audit only; not redistributed.
+Hashes: SHA256SUMS. Read-only inputs; never edited.

@@ -1,0 +1,55 @@
+{
+  "by_site_type": {
+    "basic": {
+      "bias": 0.7886074104309081,
+      "mae": 0.9462475318908694,
+      "max_abs_error": 1.460854244232178,
+      "n": 5,
+      "r2": 0.46136899141418697,
+      "rmse": 1.0416421188178127,
+      "within_1": 0.6
+    }
+  },
+  "context": {
+    "constant_mean_mae": 1.0960000000000005,
+    "marvin_mae_vs_measured": 0.8720000000000001
+  },
+  "limit": 5,
+  "max_mae": 99.0,
+  "n_records_file": 280,
+  "novartis_sha256": "c927b64f8f5819c9515286384a23abf8d682a4aaba5796b14f310e10a22019d6",
+  "numpy": "1.26.4",
+  "outcomes": {
+    "no_pair": 0,
+    "predict_failure": 0,
+    "scored": 5
+  },
+  "overall": {
+    "bias": 0.7886074104309081,
+    "mae": 0.9462475318908694,
+    "max_abs_error": 1.460854244232178,
+    "n": 5,
+    "r2": 0.46136899141418697,
+    "rmse": 1.0416421188178127,
+    "within_1": 0.6
+  },
+  "pin": {
+    "archive_bytes": 99449232,
+    "archive_sha256": "0450ad0679ee267801a7e552baaa833606ef1a547cadfe0e16d7b48b2997bafe",
+    "commit": "3ce0304fcedba64eccaafc35e7df49b8bc9d3ece",
+    "package_tree_sha256": "a193ac6c57797f24b29e22e740eb69a1ea49b40cf2423e303bc60f2bdc1c28b0",
+    "repo": "https://github.com/mayrf/pkasolver",
+    "tag": "v0.3"
+  },
+  "published_lite_novartis": {
+    "mae": 0.86,
+    "rmse": 1.13
+  },
+  "python": "3.10.22",
+  "script_sha256": "4e90cc0cb89654a6b700b6a023e4b2da3ca7696d6f2b60ba460862a928386936",
+  "seconds_predict": 0.7422890663146973,
+  "seconds_setup": 0.7013027667999268,
+  "stack": "native",
+  "torch": "1.12.1",
+  "verdict": "PARTIAL (timing check only; no verdict)"
+}
