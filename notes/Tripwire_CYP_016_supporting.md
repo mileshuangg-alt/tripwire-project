@@ -76,7 +76,7 @@ Directory: `analysis/cyp_016_ppb_weighted_20261213/` (untracked). Run by the own
 
 Inputs (prefixes as reported): config `e716574e...` (full hash above); saved race predictions `e28f5a71...` (full hash in the race output table); script `ppb_weighted.py` `16877e27...` (full hash in the D060 files table).
 
-Note: `analysis/cyp_016_ppb_weighted_timing_20261213_r2/` and `analysis/cyp_016_ppb_timing_20261213/` exist untracked; their contents and hashes were not supplied and are not recorded here.
+Note: `analysis/cyp_016_ppb_weighted_timing_20261213_r2/` and `analysis/cyp_016_ppb_timing_20261213/` exist untracked; their contents and hashes were not supplied and are not recorded here. Previously missing: the timing JSON hash for `ppb_timing_20261213` and `ppb_weighted_timing_20261213_r2` was recovered 2026-12-14 (see "Timing-run and input hashes").
 
 ## D061 files and calibration output (2026-12-13)
 
@@ -97,7 +97,7 @@ Output directory `analysis/cyp_016_ppb_calibrated_20261213/` (untracked). Run by
 | `ppb_calibrated_inner_oof_predictions.csv` | `0d1a7f7872b991a520270926b850d300266b6648921e9c9de6d3b11ee6fe4b0b` |
 | `ppb_calibrated_parameters.csv` | `196eab16c643f0907cf73664a31844fbd06b2ac1f932a0eb33c9e233c7e5e8ba` |
 
-Note: `analysis/cyp_016_ppb_calibrated_timing_20261213/` exists untracked; its contents and hashes were not supplied and are not recorded here.
+Note: `analysis/cyp_016_ppb_calibrated_timing_20261213/` exists untracked; its contents and hashes were not supplied and are not recorded here. Previously missing: the timing JSON hash was recovered 2026-12-14 (see "Timing-run and input hashes").
 
 ## Feasibility check: ChEMBL logD fetch (2026-12-13)
 
@@ -170,7 +170,7 @@ Overlap audit and benchmark (`cyp/scripts/cplogd_bench.py`, SHA-256 `decf1752102
 | `analysis/cyp_016_cplogd_benchmark_20261213/` matched csv | `2bde3d4913e422463dfb7ffe0840966efcbaece0378fcadb20eef5ab8c008e23` |
 | benchmark config (the D059 config) | `e716574eabe40011ca7d217b21c6f9ab6ff34ec339d63a349614380d7d2def82` |
 
-Other untracked directories (`analysis/cyp_016_cplogd_input_20261213/`, `cyp/data/az_logd_chembl3301363_2026-12-13/`, `cyp/data/cplogd_v2_training_2026-12-13/`, `cyp/scripts/cplogd_infer.sbatch`, `cyp/tests/test_cplogd_bench.py`) exist; their contents and hashes were not supplied and are not recorded here.
+Other untracked directories (`analysis/cyp_016_cplogd_input_20261213/`, `cyp/data/az_logd_chembl3301363_2026-12-13/`, `cyp/data/cplogd_v2_training_2026-12-13/`, `cyp/scripts/cplogd_infer.sbatch`, `cyp/tests/test_cplogd_bench.py`) exist; their contents and hashes were not supplied and are not recorded here. Previously missing: hashes of `dev_input_manifest.json` and `test_cplogd_bench.py` were recovered 2026-12-14 (see "Timing-run and input hashes"); the two data-pin directories are in "Data pins recovered 2026-12-14".
 
 ## pkasolver v0.3 pin and pKa smoke test (2026-12-13)
 
@@ -203,7 +203,7 @@ Versions imported: torch 1.12.1, torch_geometric 2.0.1, torch_scatter 2.1.0, tor
 
 ## Novartis test-set pKa check (D062, 2026-12-13)
 
-Folder `analysis/cyp_016_pka_novartis_timing_20261213/` (untracked; `--limit 5` timing run, user-run, output pasted; hashes of its files not supplied).
+Folder `analysis/cyp_016_pka_novartis_timing_20261213/` (untracked; `--limit 5` timing run, user-run, output pasted). Previously missing: hashes of `novartis_rows.csv` and `pka_novartis_report.json` recovered 2026-12-14 (see "Timing-run and input hashes").
 
 Full run: folder `analysis/cyp_016_pka_novartis_20261213/` (untracked; user-run, output pasted). Script SHA-256 recorded in the report matches the reviewed script. Stack native: torch 1.12.1, torch_geometric 2.0.1, rdkit 2025.9.3, numpy 1.26.4, x86_64 under Rosetta.
 
@@ -315,6 +315,63 @@ Hashes as read on disk by the assistant and supplied; not re-computed by the boo
 | `cyp/scripts/ppb_run.py` (script used; matches the race script) | `a56485e5285512db432547653969351dfac835c809d5dde7eefcf14bc8fe7f37` |
 | `cyp/artifacts/d059_ppb/ppb_winners_v1.json` (winners file) | `2fadd2773f529f22ba82d39a5171c6ced3dc38bae1ebffb35ada844b5ffbdb1b` |
 | structures_test (sealed structures file, 326 rows) | `23ad1ef835a6cbdf3645264df0fe7ad45ab67e5530cb78e549ff7110bd57ec8d` |
+
+## Data pins recovered 2026-12-14 (previously missing)
+
+The entries above state that the contents and hashes of these directories were not supplied. Recovered 2026-12-14 by reading the `SHA256SUMS` and `PROVENANCE.txt` files in each directory in this checkout (hashes as listed in those files, not re-computed by the bookkeeper). Original event dates: files fetched 2026-12-13; the date each pin directory was written is UNKNOWN. All three directories are untracked.
+
+`cyp/data/az_logd_chembl3301363_2026-12-13/` (AstraZeneca measured logD, ChEMBL assay CHEMBL3301363, document CHEMBL3301361). `PROVENANCE.txt` records: ChEMBL web API activity endpoint, limit 1000, offsets 0 to 4000 kept (offset 5000 returned zero records and is not kept); 4,200 activity records, all type LogD7.4, no units, qualifiers or validity comments; 4,103 distinct connectivity blocks; 81 blocks with more than one record, 3 with spread above 0.5; files copied verbatim from the session scratchpad, no parsing. The file hashes equal the original fetch hashes in the ChEMBL logD fetch section above.
+
+| File | SHA-256 |
+|---|---|
+| `PROVENANCE.txt` | `a6d706b08532d1c01486428cbf26eeb728879cbc0e818364a41d3e7d272779f7` |
+| `act_0.json` | `00e62a2f745aa303985ae3d292771314da050565aab6bc6768817ea98b99fd7f` |
+| `act_1000.json` | `a1e6188a34b5b7e6c3d3a435b42435d8c760db77f8d77062b6e623be8637ae24` |
+| `act_2000.json` | `bceb507171223e40e18df0d179fe399fe226abbd63d87569ca2d4105c2824058` |
+| `act_3000.json` | `a5fc21826b031460daccacf777ec9fc7e45bdfdd060bdcc5b4eb4c0cfb7e3a41` |
+| `act_4000.json` | `dc3d735269b01a3a8c3758c55a20571d098648f8ef669b0499d3e385b668660e` |
+| `assay.json` | `3cf1c3e46dc846392ddd2225a521dbf16ae6b0ba006cbe574e94ec9cbde8f590` |
+
+`cyp/data/cplogd_v2_training_2026-12-13/` (cpLogD v2.0 published training and validation sets, pulled 2026-12-13 for the overlap audit). `PROVENANCE.txt` records: source raw.githubusercontent.com `pharmbio/cplogd-v2.0` `train_and_evaluate_model/` (default branch main, last pushed 2024-02-05); sizes equal the GitHub contents API sizes; gzip-valid; HTTP headers kept beside each file; tab-separated `canonical_smiles` and `cx_logd`; 2,211,523 training and 100,000 validation records; not verified that the deployed `model.jar` was trained from exactly these files; no license or terms stated, used for an internal, non-commercial structure-overlap audit only, not redistributed.
+
+| File | SHA-256 |
+|---|---|
+| `PROVENANCE.txt` | `d107005c89443250a914d6c5634a4e0ef3366e5350b2a1a129d2ec3db018b2f7` |
+| `training_set.csv.gz` | `79a0feaa568728c54dacf091c644f15dd514de0a0dc992f91d4284b17c46fc30` |
+| `training_set.csv.gz.headers` | `e2b394f6b06ba138efc99ebebc81fd66fc420a62d5a40111699f00487cbae0d0` |
+| `validation_set.csv.gz` | `20b2b821545215834d76c9d6cbd1993461a2a9f7820117ad7eb5f0d35d6c3ab5` |
+| `validation_set.csv.gz.headers` | `a3c7e7287d4a877ad8075b812b446f471a7d9157c3c8fafd5add08b5ea830691` |
+
+`cyp/data/pkasolver_v0_3_pin_2026-12-13/` (pkasolver v0.3 pin; source and archive hashes are in the pkasolver pin section above).
+
+| File | SHA-256 |
+|---|---|
+| `PROVENANCE.txt` | `4335d9267598719d579f2f4aaf9019d6aa53ed241f8c9252fc63147a10b1d1e0` |
+| `archive_download_headers.txt` | `5b22a780389e6bb7c0ebb466ed64de4911513a60e357e405921e7163102dfd3a` |
+| `freeze_deps.txt` | `a2698df29f27689f02175dcbe97ad5e320282317f7c374562d1056b2d4aeaa39` |
+| `freeze_deps_with_pandas.txt` | `bf949fa259bdbc5c7f048aef3a64da9d9172f0d2ee7727615187638a6493fe7f` |
+| `requirements_pinned_request.txt` | `385c10eab940454b7c3cc3a4c900e67ad2a1a477f6c19c177fa7d0c6d9f7ab12` |
+
+The training-file hashes equal those already recorded in the overlap audit section above. The sealed-test output in `analysis/cyp_016_ppb_test_20261214/` was read for this audit: `ppb_test_summary.json` carries ensemble MAE 0.3554382007215662, Spearman 0.7793263445513026 and, excluding pool-overlap rows, MAE 0.3563970391850088, Spearman 0.778220260338156, matching section 17 of the main log.
+
+## Timing-run and input hashes (previously missing; recovered 2026-12-14)
+
+Several entries above state that the contents and hashes of timing folders and input files were not supplied. Recovered 2026-12-14: SHA-256 values computed by the assistant with `shasum` on the files in this checkout, supplied to the bookkeeper and not re-computed by it. Original event dates: files produced 2026-12-13, except the logD timing run, 2026-12-14. All paths are in this checkout; the analysis folders are untracked.
+
+| File | SHA-256 |
+|---|---|
+| `analysis/cyp_016_ppb_timing_20261213/ppb_timing_cell_000.json` | `7d77127a7bde2516ed9422ee82a98af2b738c8b9d7e7f1c075bca261a3364044` |
+| `analysis/cyp_016_ppb_weighted_timing_20261213_r2/ppb_weighted_timing_cell_000.json` | `76cc8ff7b08a9fab1cea59fec5213467b866995b045701a258c9dd7137b19ec1` |
+| `analysis/cyp_016_ppb_calibrated_timing_20261213/ppb_calibrated_timing_cell_000.json` | `9f8ddbc92debb6cad642fc9aa1fd6af61b6f74a8ef2cf4cdb72b56212a553b04` |
+| `analysis/cyp_016_ppb_logd_timing_20261214/ppb_logd_timing_cell_000.json` | `32b4b46476b4c031d71e087feffecc8be78d930569f05e054a88f6c6b6b58d9a` |
+| `analysis/cyp_016_pka_novartis_timing_20261213/novartis_rows.csv` | `ae8255ba14b6b17904202c977bae01bb07cb3a441f88847a7af7e32881e24fb1` |
+| `analysis/cyp_016_pka_novartis_timing_20261213/pka_novartis_report.json` | `493a4561924a6ec4ae16cccba59da41938413acd25b7bbb0ba1113eb62f8d4cf` |
+| `analysis/cyp_016_cplogd_input_20261213/dev_input_manifest.json` | `4ed16bd2cba1734364b0faf34e61a06e9768e2dc1fdf4eba57976cf9caf08fe2` |
+| `cyp/tests/test_cplogd_bench.py` | `797e8a08e907e1c8b4af835d63a46ef1d3542862e2362abc659c3e7a9ed113cb` |
+
+Values supplied that were already recorded above and agree with the existing entries (no conflict; not duplicated): `analysis/cyp_016_pka_coverage_timing_20261213/pka_coverage_report.json` `6b080b96...` and `pka_coverage_rows.jsonl` `ee14caf4...` (pKa coverage timing table); `analysis/cyp_016_cplogd_input_20261213/dev_input.tsv` `307df009...`, `cyp/scripts/cplogd_infer.sbatch` `c32f8870...` (inference table) and `cyp/scripts/cplogd_bench.py` `decf1752...` (overlap audit and benchmark section). Full values are in those sections.
+
+Not recovered by this entry: contents and hashes of the `analysis/cyp_016_ppb_logd_timing_20261214` files other than the cell JSON, and any other file in these folders not listed here.
 
 ## Unchanged files reused
 
