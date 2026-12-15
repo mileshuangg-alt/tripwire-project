@@ -1,0 +1,52 @@
+{
+  "accelerator": "cpu",
+  "batch_size": 256,
+  "cell_index": 0,
+  "cutoff": 0.616494325213164,
+  "decision_ref": "D070",
+  "extrapolated_fraction_of_requested_wall": 0.16824972700190105,
+  "extrapolated_total_seconds": 1211.3980344136876,
+  "extrapolation_rule": "dev-only member seconds plus the measured per-structure embedding rate times the estimated sealed structure count, times 75; not a guarantee",
+  "fits_requested_wall": true,
+  "gate": {
+    "cell_index": 0,
+    "max_abs_diff": 9.19055478831865e-07,
+    "n_compared": 560,
+    "tolerance": 1e-05,
+    "within_tolerance": true
+  },
+  "hostname": "Miless-MacBook-Pro-10.local",
+  "input_sha256": {
+    "challenger_config": "404768e5becc6738b90d26f16a28cb58ea938b53148025293cd01340eefe2ac2",
+    "config": "3be312d9ffa43a974e6874aa0240285a96a12fe97914e9b8fe89e8a4e014b814",
+    "dataset": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+    "dev_fold_assignments": "5ab0b08f3c4a5866f364097725d1b44dd0f8ceac45d6ad40f2d2d6908145b933",
+    "dev_threshold_table": "081c002cfc107690f85e12488980119c6f04360559594f11fdb461e481874d24",
+    "head_config": "c9e04c0514770631df9ef9ea424290b5caaf2d367e9bbd0c984514b3c840975a",
+    "original_split": "4cea719334a0836e4b9c0d50dd093872d472142b33337eb98362f95aa10c1902",
+    "structures_dev": "a01551df2e64bebba5079f7f06faa8a47c1ec38b459737e5d48dd2e88067b311"
+  },
+  "lgbm_threads": 1,
+  "lightgbm_version": "4.7.0",
+  "mode": "test_timing_only_dev",
+  "n_embedded_dev_only": 9914,
+  "n_members": 75,
+  "per_member_seconds_with_sealed_embedding": 16.151973792182503,
+  "reference_tolerance": 1e-05,
+  "reproduction_tolerance": 0.0001,
+  "requested_wall_seconds": 7200.0,
+  "rung3_vs_saved_dev_max_abs_diff": 0.0,
+  "score_rule": "mean over the 75 members of each member's rung 3 head fitted on its outer-training pool; flag when score >= cutoff",
+  "script_sha256": "e71993f7a7fdfa22c1d92f5a04f66c7c9ed264f3d02a09ae0803d42d5c9a7eb0",
+  "sealed_file_loaded": false,
+  "sealed_structures_estimate": 3354,
+  "timing": {
+    "build_seconds": 1.1819109916687012,
+    "embed_seconds": 8.179726123809814,
+    "gate_seconds": 0.33853602409362793,
+    "head_seconds": 3.6495401859283447,
+    "member_seconds": 13.384695053100586
+  },
+  "torch_threads": 1,
+  "total_seconds_including_setup": 13.387743949890137
+}

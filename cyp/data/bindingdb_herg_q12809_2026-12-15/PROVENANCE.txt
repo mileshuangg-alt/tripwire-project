@@ -1,0 +1,4 @@
+BindingDB hERG (UniProt Q12809) ligand affinities, pulled 2026-12-15 (Tripwire-hERG-001; D067 dated notes 2026-12-15).
+Source: https://www.bindingdb.org/rest/getLigandsByUniprots?uniprot=Q12809&cutoff=100000000&code=0&response=application/json (HTTP 200; response headers in q12809_cutoff1e8.headers). 18,767 affinities (IC50 15,761; Ki 2,847; EC50 110; Kd 49). Live query: BindingDB gives no release identifier in the response. Records carry SMILES, affinity type and value, PMID/DOI, and no assay description.
+The query sent only the UniProt id and cutoff; no Tripwire or user data. Use is a label-consistency audit of the pinned hERG file only.
+Hashes: SHA256SUMS. Decision: D067 (audit scope only).

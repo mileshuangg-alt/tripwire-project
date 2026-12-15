@@ -1,0 +1,47 @@
+{
+ "config_version": "d070_herg_head_rung3_v1",
+ "decision_ref": "D070",
+ "status": "frozen head and cutoff pending readback and explicit sealed-scoring authorization",
+ "head": {
+  "kind": "lgbm_embedding",
+  "rung": 3,
+  "params": {
+   "objective": "binary",
+   "n_estimators": 300,
+   "learning_rate": 0.03,
+   "subsample": 0.8,
+   "subsample_freq": 1,
+   "colsample_bytree": 0.3,
+   "reg_lambda": 5.0,
+   "deterministic": true,
+   "force_row_wise": true,
+   "num_leaves": 31,
+   "max_depth": 6,
+   "min_child_samples": 20
+  },
+  "source": "rung 3 of cyp/artifacts/d068_herg/herg_challenger_config_v1.json (D069)"
+ },
+ "score_rule": "mean over the 75 members of each member's rung 3 head fitted on its outer-training pool; flag when score >= cutoff",
+ "threshold": {
+  "value": 0.616494325213164,
+  "status": "ok",
+  "precision_floor": 0.85,
+  "min_flagged": 500,
+  "decision_ref": "D070",
+  "rule": "highest pooled development recall subject to precision >= floor and flagged >= minimum; ties to the lowest cutoff; on scores that are the mean of the 15 held-out predictions per structure",
+  "table_file": "analysis/herg_001_challenger_threshold_20261216/rung3_threshold_table.csv",
+  "table_sha256": "081c002cfc107690f85e12488980119c6f04360559594f11fdb461e481874d24",
+  "dev_row": {
+   "cutoff": 0.616494325213164,
+   "flagged": 3978,
+   "tp": 3382,
+   "fp": 596,
+   "fn": 1812,
+   "tn": 4124,
+   "precision": 0.8501759678230266,
+   "recall": 0.6511359260685406,
+   "fpr": 0.12627118644067797
+  },
+  "note": "dev estimate; the sealed ensemble averages 75 members, so its score distribution differs"
+ }
+}

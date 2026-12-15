@@ -1,0 +1,343 @@
+{
+  "comparison_a_challenger_vs_rung1": {
+    "bootstrap": {
+      "bootstrap_mean": 0.024005331908333843,
+      "high": 0.029365444883304982,
+      "interval": 0.95,
+      "low": 0.018791497073836417,
+      "replicates": 2000
+    },
+    "mean_challenger_fpr": 0.10689808373412811,
+    "mean_challenger_recall": 0.5893417927299495,
+    "mean_fpr_excess": -0.0023601285714308653,
+    "mean_recall_gain": 0.02411678615812635,
+    "mean_rung1_fpr": 0.10925821230555897,
+    "mean_rung1_recall": 0.5652250065718231,
+    "n_members": 75,
+    "n_members_changed": 75,
+    "n_positive_repetitions": 5,
+    "repetition_mean_gains": {
+      "1": 0.024976706956518328,
+      "2": 0.020625617030044886,
+      "3": 0.02821248043653007,
+      "4": 0.019978185654091575,
+      "5": 0.026790940713446912
+    }
+  },
+  "comparison_a_fixed_rungs_descriptive": {
+    "rung2_fixed": {
+      "bootstrap": {
+        "bootstrap_mean": 0.008358438713041528,
+        "high": 0.011754286539596398,
+        "interval": 0.95,
+        "low": 0.005300185573855336,
+        "replicates": 2000
+      },
+      "mean_challenger_fpr": 0.1103837412776294,
+      "mean_challenger_recall": 0.5736986225225018,
+      "mean_fpr_excess": 0.0011255289720704478,
+      "mean_recall_gain": 0.008473615950678672,
+      "mean_rung1_fpr": 0.10925821230555897,
+      "mean_rung1_recall": 0.5652250065718231,
+      "n_members": 75,
+      "n_members_changed": 75,
+      "n_positive_repetitions": 5,
+      "repetition_mean_gains": {
+        "1": 0.0065254333475028665,
+        "2": 0.00970872869510279,
+        "3": 0.008819868868768252,
+        "4": 0.006382168408899491,
+        "5": 0.01093188043311996
+      }
+    },
+    "rung3_fixed": {
+      "bootstrap": {
+        "bootstrap_mean": 0.024005331908333843,
+        "high": 0.029365444883304982,
+        "interval": 0.95,
+        "low": 0.018791497073836417,
+        "replicates": 2000
+      },
+      "mean_challenger_fpr": 0.10689808373412811,
+      "mean_challenger_recall": 0.5893417927299495,
+      "mean_fpr_excess": -0.0023601285714308653,
+      "mean_recall_gain": 0.02411678615812635,
+      "mean_rung1_fpr": 0.10925821230555897,
+      "mean_rung1_recall": 0.5652250065718231,
+      "n_members": 75,
+      "n_members_changed": 75,
+      "n_positive_repetitions": 5,
+      "repetition_mean_gains": {
+        "1": 0.024976706956518328,
+        "2": 0.020625617030044886,
+        "3": 0.02821248043653007,
+        "4": 0.019978185654091575,
+        "5": 0.026790940713446912
+      }
+    }
+  },
+  "comparison_b_pooled_at_target_fpr": {
+    "C_saved": {
+      "auprc": 0.8588344171431757,
+      "cutoff": 0.6337915879999999,
+      "fp": 548,
+      "fpr": 0.11610169491525424,
+      "n_flagged": 3659,
+      "recall": 0.5989603388525221,
+      "tp": 3111
+    },
+    "challenger": {
+      "auprc": 0.8722146628619273,
+      "cutoff": 0.6279127881841876,
+      "fp": 548,
+      "fpr": 0.11610169491525424,
+      "n_flagged": 3861,
+      "recall": 0.637851366961879,
+      "tp": 3313
+    },
+    "fixed_rungs_descriptive": {
+      "rung2_fixed": {
+        "auprc": 0.8631420958887845,
+        "cutoff": 0.6313616335274617,
+        "fp": 548,
+        "fpr": 0.11610169491525424,
+        "n_flagged": 3744,
+        "recall": 0.6153253754331921,
+        "tp": 3196
+      },
+      "rung3_fixed": {
+        "auprc": 0.8722146628619273,
+        "cutoff": 0.6279127881841876,
+        "fp": 548,
+        "fpr": 0.11610169491525424,
+        "n_flagged": 3861,
+        "recall": 0.637851366961879,
+        "tp": 3313
+      }
+    },
+    "recall_gain_challenger_minus_C": 0.03889102810935696,
+    "rung1": {
+      "auprc": 0.8588344171431757,
+      "cutoff": 0.6337915868985288,
+      "fp": 548,
+      "fpr": 0.11610169491525424,
+      "n_flagged": 3659,
+      "recall": 0.5989603388525221,
+      "tp": 3111
+    },
+    "target_fpr": 0.1163
+  },
+  "curves": {
+    "checkpoints": {
+      "1": {
+        "best_valid_auprc_round": 300,
+        "best_valid_logloss_round": 300,
+        "checkpoints": {
+          "100": {
+            "train_auprc": 0.9082100627902118,
+            "train_logloss": 0.4514201204900948,
+            "valid_auprc": 0.8213285760352513,
+            "valid_logloss": 0.5439564478576099
+          },
+          "200": {
+            "train_auprc": 0.942678243656682,
+            "train_logloss": 0.38007369718856865,
+            "valid_auprc": 0.8337270736233307,
+            "valid_logloss": 0.5239884434445992
+          },
+          "300": {
+            "train_auprc": 0.9628369695010277,
+            "train_logloss": 0.3311245585562164,
+            "valid_auprc": 0.8408499414022175,
+            "valid_logloss": 0.5137025658741029
+          },
+          "50": {
+            "train_auprc": 0.8815420408827879,
+            "train_logloss": 0.5150649266834637,
+            "valid_auprc": 0.8099993718277377,
+            "valid_logloss": 0.5710302369354243
+          }
+        }
+      },
+      "2": {
+        "best_valid_auprc_round": 300,
+        "best_valid_logloss_round": 300,
+        "checkpoints": {
+          "100": {
+            "train_auprc": 0.9179443396426582,
+            "train_logloss": 0.4373323335123486,
+            "valid_auprc": 0.8248277750002283,
+            "valid_logloss": 0.539536003286917
+          },
+          "200": {
+            "train_auprc": 0.9529661440994573,
+            "train_logloss": 0.3569006335536659,
+            "valid_auprc": 0.8376335057756937,
+            "valid_logloss": 0.5183997930595565
+          },
+          "300": {
+            "train_auprc": 0.9720716753062605,
+            "train_logloss": 0.30349676942392123,
+            "valid_auprc": 0.844523163288102,
+            "valid_logloss": 0.5083057286162936
+          },
+          "50": {
+            "train_auprc": 0.8903858502637287,
+            "train_logloss": 0.5073104944364379,
+            "valid_auprc": 0.8130085316852023,
+            "valid_logloss": 0.5680340139127369
+          }
+        }
+      },
+      "3": {
+        "best_valid_auprc_round": 300,
+        "best_valid_logloss_round": 300,
+        "checkpoints": {
+          "100": {
+            "train_auprc": 0.9534715000522244,
+            "train_logloss": 0.3753046522886838,
+            "valid_auprc": 0.833592420980041,
+            "valid_logloss": 0.5275053661963979
+          },
+          "200": {
+            "train_auprc": 0.9814653259686632,
+            "train_logloss": 0.28005857645195037,
+            "valid_auprc": 0.8454326619611173,
+            "valid_logloss": 0.5072791862106922
+          },
+          "300": {
+            "train_auprc": 0.9929737834382553,
+            "train_logloss": 0.2195517731783037,
+            "valid_auprc": 0.8512085850623501,
+            "valid_logloss": 0.49912871522023644
+          },
+          "50": {
+            "train_auprc": 0.9272847800416428,
+            "train_logloss": 0.4629163896548135,
+            "valid_auprc": 0.8219004472757273,
+            "valid_logloss": 0.5573470689927962
+          }
+        }
+      }
+    },
+    "deltas": {
+      "rung2_minus_rung1_at_round_300": {
+        "train_auprc": 0.009234705805232779,
+        "train_logloss": -0.02762778913229519,
+        "valid_auprc": 0.003673221885884481,
+        "valid_logloss": -0.005396837257809262
+      },
+      "rung3_minus_rung2_at_round_300": {
+        "train_auprc": 0.02090210813199478,
+        "train_logloss": -0.08394499624561752,
+        "valid_auprc": 0.006685421774248135,
+        "valid_logloss": -0.009177013396057199
+      }
+    }
+  },
+  "dev_evidence_only": true,
+  "hostname": "Miless-MacBook-Pro-10.local",
+  "input_sha256": {
+    "challenger_config": "404768e5becc6738b90d26f16a28cb58ea938b53148025293cd01340eefe2ac2",
+    "config": "3be312d9ffa43a974e6874aa0240285a96a12fe97914e9b8fe89e8a4e014b814",
+    "dev_fold_assignments": "5ab0b08f3c4a5866f364097725d1b44dd0f8ceac45d6ad40f2d2d6908145b933",
+    "race_predictions": "6c8964d5092c115fd2a12b7d0b922625b6c9ad261c6045839bc2b2b980d3a9a1",
+    "structures_dev": "a01551df2e64bebba5079f7f06faa8a47c1ec38b459737e5d48dd2e88067b311"
+  },
+  "mean_inner_pooled_auprc_by_rung": {
+    "1": 0.8398466724041392,
+    "2": 0.8437808960991295,
+    "3": 0.8506786616101333
+  },
+  "mode": "challenger_summary",
+  "n_members": 75,
+  "note": "Development evidence, not independent validation. LightGBM's logged average_precision is its own metric and can differ slightly from scikit-learn's AUPRC, which is used for rung selection and for every reported AUPRC.",
+  "outputs": [
+    "member_table.csv",
+    "curves_summary.csv"
+  ],
+  "reference_C": {
+    "basic_blockers": 4007,
+    "basic_misses": 1209,
+    "cutoff": 0.6335750873333333,
+    "n_flagged": 3663,
+    "non_basic_blockers": 1187,
+    "non_basic_misses": 871,
+    "precision": 0.85012,
+    "recall": 0.59954,
+    "source": "analysis/herg_001_threshold_20261215 and the arm C error audit (rough SMARTS proxy)"
+  },
+  "rung1_reproduces_saved_C_pooled_auprc_difference": 0.0,
+  "rung_selection_counts": {
+    "1": 0,
+    "2": 0,
+    "3": 75
+  },
+  "script_sha256": "9af829304c77b353718a29aeec862b27fa4e2cd2028381dff1fdcbfb5315d46b",
+  "sealed_file_loaded": false,
+  "subgroups_at_comparison_b_operating_points": {
+    "all_blockers": {
+      "C_saved": {
+        "miss_rate": 0.40103966114747785,
+        "misses": 2083
+      },
+      "blockers": 5194,
+      "challenger": {
+        "miss_rate": 0.3621486330381209,
+        "misses": 1881
+      },
+      "rung1": {
+        "miss_rate": 0.40103966114747785,
+        "misses": 2083
+      }
+    },
+    "basic": {
+      "C_saved": {
+        "miss_rate": 0.3022211130521587,
+        "misses": 1211
+      },
+      "blockers": 4007,
+      "challenger": {
+        "miss_rate": 0.26952832543049665,
+        "misses": 1080
+      },
+      "rung1": {
+        "miss_rate": 0.3022211130521587,
+        "misses": 1211
+      }
+    },
+    "non_basic": {
+      "C_saved": {
+        "miss_rate": 0.7346251053074979,
+        "misses": 872
+      },
+      "blockers": 1187,
+      "challenger": {
+        "miss_rate": 0.6748104465037911,
+        "misses": 801
+      },
+      "rung1": {
+        "miss_rate": 0.7346251053074979,
+        "misses": 872
+      }
+    }
+  },
+  "win_rule": {
+    "challenger_wins": true,
+    "conditions": {
+      "comparison_b_same_sign_and_gain_at_least_minimum": true,
+      "fpr_excess_within_limit": true,
+      "pooled_auprc_within_tolerance_of_C": true,
+      "positive_in_enough_repetitions": true,
+      "recall_gain_at_least_minimum_and_interval_excludes_zero": true
+    },
+    "values": {
+      "auprc_difference_vs_C": 0.013380245718751627,
+      "comparison_b_recall_gain": 0.03889102810935696,
+      "interval_low": 0.018791497073836417,
+      "mean_fpr_excess": -0.0023601285714308653,
+      "mean_recall_gain": 0.02411678615812635,
+      "n_positive_repetitions": 5
+    }
+  }
+}

@@ -1,0 +1,5 @@
+ChEMBL hERG (KCNH2, CHEMBL240) IC50 activities, pulled 2026-12-15 (Tripwire-hERG-001; D067 dated notes 2026-12-15).
+Source: ChEMBL web services, https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL240&standard_type=IC50&limit=1000 (20 pages act_0000..act_0019.json, 19,130 activities, paged by pull_chembl.py). Release at pull time: ChEMBL_37 (2026-05-01), see chembl_status_at_pull.json. The query sent only the target and activity type; no Tripwire or user data.
+This is a later release than the data the dataset authors used; use is an assay-type and label-consistency audit of the pinned hERG file, not a reconstruction of the authors' inputs.
+chembl_herg_ic50_clean_derived.csv is derived (nM only, non-duplicate rows, InChIKey from canonical_smiles, heuristic assay_class keyword classification, censored-relation label) by the scratchpad script audit4.py (SHA-256 44ffaa9f6617b8bfb6ed7aeb8bc58d4bad170ed0103ce278f5636a32875b30f4); the script is not stored here.
+Hashes: SHA256SUMS. Decision: D067 (audit scope only).

@@ -1,0 +1,202 @@
+{
+ "config_version": "herg_config_v1",
+ "decision": "D068 (builds on D055, D056 and D067; Tripwire-hERG-001)",
+ "status": "frozen contract values for the hERG blocker head; no run authorized by this file",
+ "endpoint": "HERG",
+ "sources": {
+  "herg": {
+   "kind": "dataverse",
+   "dataset": "Karim et al. combined hERG dataset (CardioTox net), doi:10.7910/DVN/VPZUHM version 2.0",
+   "dataverse_file_id": 6749376,
+   "dir": "cyp/data/herg_karim_dataverse_vpzuhm_2026-12-15",
+   "file": "herg_karim_drugid.tab",
+   "sha256": "b47cbff0d65bbb5c6ade5ecd4c5bab20158c6cbf631a68f355efbe7e5fafc099",
+   "n_rows": 13445,
+   "n_positive": 6718,
+   "partition_file": "partition_assignment.csv",
+   "partition_sha256": "98fc11834e83e5153cfd5ec5bc2a16678c1ad120cca7e3096d52e0856b96c011",
+   "partition_rule": "row order: train 0-12619, external_test_I 12620-12663, external_test_II 12664-12704, external_test_III 12705-13444 (verified against the CardioTox external-test files by InChIKey set and label when the pin was built). TDC get_split is not used.",
+   "partition_sizes": {
+    "train": 12620,
+    "external_test_I": 44,
+    "external_test_II": 41,
+    "external_test_III": 740
+   }
+  }
+ },
+ "chembl_for_slices": {
+  "dir": "cyp/data/chembl37_herg_chembl240_ic50_2026-12-15",
+  "sha256sums_sha256": "139e87bd97c0557ba08b6153e6465c65c7768a84b2b6863004f2e8a508125fd8",
+  "use": "report-only assay-class slices only; ChEMBL_37 (2026-05-01), not the release the dataset authors used"
+ },
+ "pool_overlap_reference": {
+  "file": "cyp-challenge-TRAIN_inhibition.csv",
+  "sha256": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+  "use": "flag compounds whose InChIKey connectivity block is in the inhibition pool, for the with/without-overlap AUPRC diagnostic only"
+ },
+ "label_rules": "drop unparseable SMILES; collapse same full InChIKey with the same label; drop same full InChIKey with conflicting labels (counted); identity for grouping is the InChIKey connectivity block",
+ "split": {
+  "grouping": "Bemis-Murcko scaffold, no chirality; acyclic structures are singleton groups; compounds sharing a connectivity block share a group",
+  "test_fraction": 0.2,
+  "large_group_min": 8,
+  "large_group_rule": "groups with at least large_group_min compounds are assigned to development",
+  "test_seed": 20261211,
+  "dev_folds": 5,
+  "dev_repetitions": 5,
+  "dev_fold_seed_base": 20261212,
+  "seed_note": "seeds are dates, not tuned (same values as the D055 split config); the repetition number is added to dev_fold_seed_base",
+  "balancing": "compound count only; no label-based stratification",
+  "applies_to": "partition train only; external test sets I, II, III stay separate, sealed, and are never split or merged",
+  "holdout_rule": "sub_data.assign_test: whole small groups (under large_group_min compounds) in seeded random order until the holdout reaches test_fraction times the number of compounds (D055 verbatim)"
+ },
+ "members": {
+  "n_members": 75,
+  "rule": "substrate member (repetition r, fold f in 1..5, seed s) uses the updated-T121 cell with the same repetition, fold index and seed; seed is read from the cell plan",
+  "encoder": "frozen updated-T121 member encoder, Chemprop MPNN.fingerprint, 600 dimensions, never modified",
+  "reference_gate": "saved reference predictions must reproduce within the command-line tolerance, as in D038"
+ },
+ "arms": {
+  "A": {
+   "kind": "logistic_l2_grid",
+   "l2_grid": [
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0,
+    10000.0
+   ],
+   "max_iter": 100,
+   "tol": 1e-08,
+   "class_weight": "balanced",
+   "features": "embedding",
+   "note": "D038 setup with balanced class weights as in D056; l2 chosen by mean validation AUPRC, exact tie to the larger l2"
+  },
+  "B": {
+   "kind": "lgbm_morgan",
+   "params": {
+    "objective": "binary",
+    "n_estimators": 300,
+    "learning_rate": 0.03,
+    "num_leaves": 15,
+    "max_depth": 4,
+    "min_child_samples": 20,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.3,
+    "reg_lambda": 5.0,
+    "deterministic": true,
+    "force_row_wise": true
+   }
+  },
+  "C": {
+   "kind": "lgbm_embedding",
+   "params": {
+    "objective": "binary",
+    "n_estimators": 300,
+    "learning_rate": 0.03,
+    "num_leaves": 15,
+    "max_depth": 4,
+    "min_child_samples": 20,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.3,
+    "reg_lambda": 5.0,
+    "deterministic": true,
+    "force_row_wise": true
+   }
+  },
+  "D": {
+   "kind": "single_output_head",
+   "note": "pgp_head.fit_pgp_head: the D055 head with one live output and three permanently masked outputs (D056 challenger)"
+  }
+ },
+ "shared_head": {
+  "ffn_hidden_dim": 2000,
+  "ffn_num_layers": 1,
+  "dropout": 0.4,
+  "batch_size": 16,
+  "max_epochs": 50,
+  "patience": 20,
+  "optimizer": "adam",
+  "head_lr": {
+   "init": 1.4283739994469765e-05,
+   "peak": 0.0008245400010426866,
+   "final": 0.00020141638331344468,
+   "warmup_epochs": 10
+  },
+  "inner_validation_fraction": 0.1765,
+  "inner_validation_unit": "whole scaffold groups of the training compounds; seed is the member seed",
+  "stopping_metric": "AUPRC on the one live output (macro over defined outputs equals that output); negative masked loss if undefined",
+  "provenance": "width, depth, dropout, batch size and learning-rate values as carried over from updated T121 in D022 (cyp/artifacts/d022_chemeleon/chemeleon_config.json); epochs and patience as the D022 potency stage rules (50 and 20); the head is 600-input for the T121 encoder"
+ },
+ "selection": {
+  "metric": "AUPRC",
+  "aggregation": "mean over the 75 members of per-member validation AUPRC on the pinned development-matrix folds; prevalence and AUPRC minus prevalence reported beside it",
+  "candidate_order": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "tie_break": "exact tie goes to the earlier (simpler) candidate",
+  "pooled": "one development matrix and one winner; slices never enter selection"
+ },
+ "fine_tune_trigger": "reported only: true when arms A, C and D (frozen-encoder arms) each have lower mean AUPRC than arm B; a true value means report and stop (D068 section 3)",
+ "slices": {
+  "report_only": true,
+  "names": [
+   "electrophysiology",
+   "binding",
+   "both",
+   "unknown"
+  ],
+  "values": "ChEMBL exact-relation (=) hERG IC50 values in nM, non-duplicate, matched to file structures on full InChIKey",
+  "rule": "electrophysiology: every exact value is in the electrophysiology class; binding: every exact value is in the binding class; both: values in both classes (other classes allowed); unknown: everything else, including no exact ChEMBL value",
+  "classify_order": [
+   "electrophysiology",
+   "binding",
+   "flux_fluorescence"
+  ],
+  "default_class": "other_unspecified",
+  "patterns": {
+   "electrophysiology": "patch|clamp|\\bcurrents?\\b|ionworks|qpatch|patchxpress|electrophys|\\btail\\b|oocyte|dynaflow|\\bikr?\\b",
+   "binding": "displacement|binding|dofetilide|astemizole|radioligand|\\[3h\\]|\\[125i\\]",
+   "flux_fluorescence": "flux|rubidium|\\brb\\b|thallium|fluoresc|flipr|membrane potential|\\btl\\b"
+  },
+  "note": "keyword classes are a heuristic on assay descriptions; the slice table is built once, hashed and frozen before the race"
+ },
+ "report_only": {
+  "adjusted_precision_priors": [
+   0.2,
+   0.1,
+   0.05
+  ],
+  "adjusted_precision_note": "precision at an assumed blocker rate from development sensitivity and false-positive rate; assumes they carry over; illustrative, no selection role",
+  "diagnostics": [
+   "AUPRC excluding compounds in the CYP inhibition pool",
+   "AUPRC per slice"
+  ]
+ },
+ "threshold": {
+  "rule": "highest pooled development recall subject to a precision floor and a minimum flagged count, on scores that are the mean over the members that held each structure out; flag when score >= cutoff; if no cutoff qualifies the head stays research-only; never relaxed",
+  "precision_floor": null,
+  "min_flagged": null,
+  "set_by": "a separate decision entry after development results; passed on the command line with its decision reference",
+  "holdouts_per_structure": 15
+ },
+ "test": {
+  "partitions": [
+   "holdout",
+   "external_test_I",
+   "external_test_II",
+   "external_test_III"
+  ],
+  "rule": "sealed partitions are never loaded by split-reading, race or threshold modes; the frozen winner scores each once as a 75-member ensemble mean in a separate explicitly authorized step; externals are reported separately and never pooled",
+  "diagnostics": [
+   "with and without compounds in the CYP inhibition pool",
+   "external sets with and without connectivity blocks shared with the training block"
+  ]
+ },
+ "bias_note": "all development numbers are selection-biased (best l2 of the grid and best of four arms); the sealed test score is the unbiased figure"
+}

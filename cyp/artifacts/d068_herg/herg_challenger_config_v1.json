@@ -1,0 +1,82 @@
+{
+ "config_version": "d069_herg_challenger_v1",
+ "decision": "D069",
+ "status": "development-only nested study; arm C and its cutoff are untouched; nothing frozen",
+ "fixed": {
+  "objective": "binary",
+  "n_estimators": 300,
+  "learning_rate": 0.03,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "colsample_bytree": 0.3,
+  "reg_lambda": 5.0,
+  "deterministic": true,
+  "force_row_wise": true
+ },
+ "rungs": [
+  {
+   "rung": 1,
+   "num_leaves": 15,
+   "max_depth": 4,
+   "min_child_samples": 20
+  },
+  {
+   "rung": 2,
+   "num_leaves": 15,
+   "max_depth": 6,
+   "min_child_samples": 20
+  },
+  {
+   "rung": 3,
+   "num_leaves": 31,
+   "max_depth": 6,
+   "min_child_samples": 20
+  }
+ ],
+ "inner": {
+  "n_inner_folds": 4,
+  "rule": "the four other existing outer-training folds of the member's repetition; train on three, validate on one; pooled inner out-of-fold scores"
+ },
+ "selection": {
+  "metric": "inner pooled AUPRC (scikit-learn average precision)",
+  "ties": "lower rung",
+  "outer_labels_used": false
+ },
+ "win_rule": {
+  "target_fpr": 0.1163,
+  "min_recall_gain": 0.02,
+  "max_fpr_excess": 0.01,
+  "min_positive_repetitions": 4,
+  "auprc_tolerance": -0.005,
+  "bootstrap_replicates": 2000,
+  "bootstrap_seed": 20261216,
+  "interval": 0.95,
+  "unit": "scaffold group"
+ },
+ "reference_C": {
+  "cutoff": 0.6335750873333333,
+  "n_flagged": 3663,
+  "precision": 0.85012,
+  "recall": 0.59954,
+  "non_basic_misses": 871,
+  "non_basic_blockers": 1187,
+  "basic_misses": 1209,
+  "basic_blockers": 4007,
+  "source": "analysis/herg_001_threshold_20261215 and the arm C error audit (rough SMARTS proxy)"
+ },
+ "subgroups": {
+  "basic_amine_smarts": "[NX3;H2,H1,H0;!$(NC=[O,S,N]);!$(N-a);!$(N-S(=O));!$(N#*);!$(N=*);!$(N-N);!$(N-O)]"
+ },
+ "curves": {
+  "checkpoints": [
+   50,
+   100,
+   200,
+   300
+  ]
+ },
+ "reproduction": {
+  "tolerance": 0.0001,
+  "rule": "rung-1 outer predictions must reproduce the saved race arm C predictions for the same member; a larger difference stops the run"
+ }
+}

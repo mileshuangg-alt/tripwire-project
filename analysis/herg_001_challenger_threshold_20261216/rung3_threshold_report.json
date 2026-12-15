@@ -1,0 +1,96 @@
+{
+ "mode": "rung3_dev_threshold_check",
+ "dev_only": true,
+ "inputs_sha256": {
+  "structures_dev": "a01551df2e64bebba5079f7f06faa8a47c1ec38b459737e5d48dd2e88067b311",
+  "folds": "5ab0b08f3c4a5866f364097725d1b44dd0f8ceac45d6ad40f2d2d6908145b933",
+  "challenger_config": "404768e5becc6738b90d26f16a28cb58ea938b53148025293cd01340eefe2ac2",
+  "race_predictions": "6c8964d5092c115fd2a12b7d0b922625b6c9ad261c6045839bc2b2b980d3a9a1",
+  "race_summary": "de3820783a26ab604ed66a62f08a2bfca36fdb84cb6bd3e48447aeea6ea16802",
+  "challenger_script": "9af829304c77b353718a29aeec862b27fa4e2cd2028381dff1fdcbfb5315d46b",
+  "challenger_summary": "9b2440625c98f08657fded922001c7c4dd9f611ed545d75347becc6090b51c50"
+ },
+ "n_structures": 9914,
+ "n_positive": 5194,
+ "n_members": 75,
+ "scores_per_structure": 15,
+ "score_rule": "sum of the 15 held-out rung 3 outer predictions in float64 divided by 15; flag when score >= cutoff; distinct structures",
+ "approved_precision_floor_and_min_flagged_for_rung3": null,
+ "proposals_min_flagged_500": {
+  "floor_0.80_min500": {
+   "cutoff": 0.5347114790975038,
+   "flagged": 4822,
+   "tp": 3858,
+   "fp": 964,
+   "fn": 1336,
+   "tn": 3756,
+   "precision": 0.8000829531314807,
+   "recall": 0.7427801309202926,
+   "fpr": 0.20423728813559322
+  },
+  "floor_0.85_min500": {
+   "cutoff": 0.616494325213164,
+   "flagged": 3978,
+   "tp": 3382,
+   "fp": 596,
+   "fn": 1812,
+   "tn": 4124,
+   "precision": 0.8501759678230266,
+   "recall": 0.6511359260685406,
+   "fpr": 0.12627118644067797
+  },
+  "floor_0.90_min500": {
+   "cutoff": 0.7185587219502033,
+   "flagged": 3060,
+   "tp": 2754,
+   "fp": 306,
+   "fn": 2440,
+   "tn": 4414,
+   "precision": 0.9,
+   "recall": 0.5302271852137082,
+   "fpr": 0.06483050847457628
+  }
+ },
+ "context": {
+  "arm_C_scores_at_old_cutoff": {
+   "cutoff": 0.6335750873333333,
+   "flagged": 3663,
+   "tp": 3114,
+   "fp": 549,
+   "fn": 2080,
+   "tn": 4171,
+   "precision": 0.8501228501228502,
+   "recall": 0.5995379283788987,
+   "fpr": 0.1163135593220339
+  },
+  "rung3_scores_at_old_cutoff_not_for_use": {
+   "cutoff": 0.6335750873333333,
+   "flagged": 3812,
+   "tp": 3282,
+   "fp": 530,
+   "fn": 1912,
+   "tn": 4190,
+   "precision": 0.8609653725078699,
+   "recall": 0.6318829418559877,
+   "fpr": 0.11228813559322035
+  },
+  "C_best_0.85_min500_from_this_table": {
+   "cutoff": 0.6335750873333333,
+   "flagged": 3663,
+   "tp": 3114,
+   "fp": 549,
+   "fn": 2080,
+   "tn": 4171,
+   "precision": 0.8501228501228502,
+   "recall": 0.5995379283788987,
+   "fpr": 0.1163135593220339
+  }
+ },
+ "script": "scratchpad/scripts/rung3_threshold.py",
+ "sha256_of_script_recorded_separately": true,
+ "outputs": [
+  "rung3_threshold_table.csv",
+  "rung3_member_manifest.csv",
+  "rung3_pooled_scores.csv"
+ ]
+}

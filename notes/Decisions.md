@@ -8362,3 +8362,345 @@ Carried forward, not corrected: in development, predicted fu is typically about 
 
 The PPB head is the arm frozen on its own development evidence; a variant that meets the development rule is adopted only if its gain, its dependencies and its transfer to sealed structures justify it, and the sealed test partition is scored once.
 
+---
+
+# D067 — hERG Liability Annotation on the Exposure-Shift Flag: Planning Scope and Audit-Stage Data Steps (Tripwire hERG, additive; exploratory branch)
+
+**Decision date:** 2026-12-15
+
+**Status:** Approved for planning scope and the audit-stage data steps listed below only. The race contract, the cutoff rule specifics, the release choice and the flag coverage are not decided. No download of model data, run, training, scoring, sealed-label access, PK lookup, GUI edit or README edit is authorized by this entry. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D055, D056 and `notes/Tripwire_hERG_001.md`. This entry fixes the planning frame of a hERG liability annotation and a set of audit-stage data rules. It does not fix a model race.
+
+### 1. Annotation frame
+
+The proposal is a hERG liability annotation on the existing exposure-shift flag: when the report flags a possible exposure shift and the affected molecule has predicted hERG liability, the same flag is annotated. The exposure estimate, the verdict and the composite line are unchanged. Absence of the annotation does not mean safe. Percent hERG block stays out of v1.
+
+Binary assay label: IC50 below 10 uM is a blocker. Outputs: a continuous blocker score from the head and a yes/no flag at a cutoff fixed on development data.
+
+### 2. Affected molecule
+
+The affected molecule for the annotation is the victim, the molecule whose exposure shifts.
+
+### 3. Partition mapping
+
+If the chosen release has no partition column, the GitHub CardioTox partition files (Abdulk084/CardioTox) are approved for InChIKey membership mapping of the partitions only.
+
+### 4. Prevalence-adjusted precision
+
+A prevalence-adjusted precision is reported beside the dataset precision. The training data are about 53 percent blockers, so dataset precision overstates precision at a lower real-world prevalence. The adjusted figure is a report-only baseline and is not a selection rule.
+
+### 5. Precision floor and minimum flagged count
+
+The hERG-specific precision floor and the minimum flagged-example count are held until the data audit is complete and are not set by this entry. The P-gp precision floor of 0.85 is not reused by default.
+
+### 6. Assay-type audit
+
+The assay-type audit may use ChEMBL and BindingDB lookups for assay information when the release file's own columns do not carry assay type.
+
+## Pending (an explicit decision entry is required for each)
+
+- Choice of release: Harvard Dataverse doi:10.7910/DVN/VPZUHM (herg_karim_drugid.tab) versus TDC hERG_Karim.
+- Whether the annotation covers predicted exposure increases only or any exposure shift.
+- The race contract, the cutoff rule specifics and the development-matrix split.
+
+## Not authorized
+
+- any download of model data, fitting, training or scoring;
+- reading or opening any sealed label file;
+- the human PK lookup, exposure work, GUI wiring or any README edit;
+- any merge into main before Stanford finishes grading;
+- reading any TDI test label file (D039);
+- any change to D052 to D066.
+
+## Governing principle
+
+The annotation adds information to the existing flag without changing the exposure estimate, and every rule that affects selection or the cutoff is fixed on development data before any fitting.
+
+## Dated note, 2026-12-15: release choice resolved
+
+The first Pending item (choice of release) is resolved by this note; the original text above is unchanged.
+
+The release question was decided conditionally: if provenance is the only differentiator between the Dataverse deposit and TDC hERG_Karim, the Dataverse release is used. The data audit found provenance and hosting to be the only differentiator (the two files are byte-identical in their ingested form; see `notes/Tripwire_hERG_001.md` and `notes/Tripwire_hERG_001_supporting.md`). The pinned release is therefore Harvard Dataverse doi:10.7910/DVN/VPZUHM, version 2.0, file herg_karim_drugid (file ID 6749376).
+
+Scope is unchanged from the entry above: planning and audit-stage only. The remaining Pending items stay pending: whether the annotation covers exposure increases only or any shift; the race contract, the cutoff rule specifics and the development-matrix split. The precision floor and minimum flagged count remain held until the data audit is closed. No durable pin location is set by this note. No download of model data, fitting, training or scoring is authorized by it.
+
+## Dated note, 2026-12-15: durable pin and assay-type lookups
+
+Within the scope of this entry, the Dataverse release file is pinned in the repository at `cyp/data/herg_karim_dataverse_vpzuhm_2026-12-15/` (file hashes in `SHA256SUMS` and `PROVENANCE.txt` in that directory). The partition mapping is `partition_assignment.csv` in the same directory; the loader reads the raw file in row order and takes partitions from that file, and TDC get_split is not used. The GitHub CardioTox files are used for membership mapping only and are not stored in the repository.
+
+The ChEMBL and BindingDB assay-type lookups under item 6 are run. Their pulls are held in transient scratchpad and are not pinned. Results and caveats are in `notes/Tripwire_hERG_001.md` and `notes/Tripwire_hERG_001_supporting.md`.
+
+The durable pin location Pending item is resolved by this note. The remaining Pending items stay pending: whether the annotation covers exposure increases only or any shift; the race contract, the cutoff rule specifics and the development-matrix split; the precision floor and minimum flagged count; whether to pin the ChEMBL and BindingDB pulls; how assay class is treated in the race. No download of model data, fitting, training or scoring is authorized by this note.
+
+## Dated note, 2026-12-15: pooled race, exposure increases only, timing of the precision floor; pins and panel overlap done
+
+Within the scope of this entry (planning and audit stage; no run authorized), the following are decided. The original text above is unchanged.
+
+1. Race structure and assay class. The race stays pooled: one pooled development matrix and one winner. Electrophysiology, binding and unknown assay-class slices are report-only and have no effect on arm selection, the cutoff or the freeze. This resolves the Pending item on how assay class is treated in the race. The exact definition of the unknown slice is not decided. The working interpretation, offered for confirmation only, is that unknown includes compounds with only flux/fluorescence or other/unspecified assay descriptions, mixed-class compounds, and compounds with no ChEMBL assay description, assigned by each compound's ChEMBL exact-IC50 assay classes using the heuristic keyword classes; only about 60 percent of file compounds match ChEMBL. An explicit decision on the slice definition is required before the race contract.
+
+2. Flag coverage. The annotation applies to predicted exposure increases of the victim only. This resolves the Pending item on exposure increases versus any shift.
+
+3. Precision floor, minimum flagged count and cutoff. These are determined from development-set results and are not set by this note. The P-gp values are not reused by default. This replaces the audit-complete timing stated in item 5 of the entry above. The hERG-specific targets still require an explicit decision entry before the sealed test.
+
+4. Audit-stage data steps. The overlap of the 36-drug P-gp reference panel with the hERG file and the durable pins of the ChEMBL and BindingDB pulls are within scope and are done: `cyp/data/chembl37_herg_chembl240_ic50_2026-12-15/` and `cyp/data/bindingdb_herg_q12809_2026-12-15/` (hashes in `SHA256SUMS` and `PROVENANCE.txt` in each directory). This resolves the Pending item on pinning the pulls. Results are in `notes/Tripwire_hERG_001.md` and `notes/Tripwire_hERG_001_supporting.md`.
+
+Remaining Pending items: the exact definition of the report-only slices; the race contract and the development-matrix split; the cutoff, precision floor and minimum flagged count after development results; whether and how the annotation and its limitation line are worded. No download of model data, fitting, training or scoring is authorized by this note.
+
+---
+
+# D068 — hERG Blocker Head: Race Contract, Development Split and Report-Only Assay-Class Slices (Tripwire hERG, additive; exploratory branch)
+
+**Decision date:** 2026-12-15
+
+**Status:** Approved for writing the code, config, tests and split artifacts only. No run, execution, Slurm submission, test scoring or sealed-partition load is authorized. Tests, the split run, local timing and the development race are later separate steps. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D055, D056, D067 and its dated notes, and `notes/Tripwire_hERG_001.md`. This decision fixes the hERG race contract under D067 and resolves the D067 Pending items on the report-only slice definition, the race contract and the development-matrix split. D067 text is unchanged.
+
+### 1. Data
+
+- Source: the pinned tab in `cyp/data/herg_karim_dataverse_vpzuhm_2026-12-15` (SHA-256 `b47cbff0d65bbb5c6ade5ecd4c5bab20158c6cbf631a68f355efbe7e5fafc099`), read in row order with `partition_assignment.csv` (SHA-256 `98fc11834e83e5153cfd5ec5bc2a16678c1ad120cca7e3096d52e0856b96c011`). Both hashes are written in the frozen config and checked at load. TDC get_split is not used.
+- Label Y: 1 = IC50 below 10 uM. The head gives a continuous blocker score; the yes/no flag is that score at a cutoff fixed on development data.
+- Hygiene as D056: unparseable rows are dropped; the same full InChIKey with the same label is collapsed; the same full InChIKey with conflicting labels is dropped and counted. The grouping identity is the InChIKey connectivity block. Connectivity blocks holding rows with conflicting labels (stereoisomer or form variants) are kept as separate rows in one group and reported.
+
+### 2. Split
+
+- Only the training block (partition train) is split, by the D055 and D056 method: Bemis-Murcko scaffold groups without chirality; groups sharing a connectivity block kept together; groups of at least 8 compounds go to development; about 20 percent of the small groups form the sealed internal holdout; no label stratification; date seeds copied from the P-gp config. [Superseded by the Correction (2026-12-15, same day): holdout size, below.] ~~The D055 rule is kept as is, so the holdout is a smaller fraction of the training block than 20 percent; a larger fraction is not adopted.~~
+- External test sets I (44), II (41) and III (740) remain separate sealed partitions, are never merged into development, and are not loaded before the winner is frozen.
+- Development matrix: 5 repetitions times 5 folds times 3 seeds, 75 members. The run stops if any development validation fold lacks a class.
+
+### 3. Race arms and metric
+
+- Arms as D056: A class-weighted L2 logistic on the frozen updated-T121 embedding (D056 grid, selection and tie rule); B LightGBM on ECFP4 radius 2, 2,048 bits; C LightGBM on the 600-dimensional embedding; D single-output Chemprop-style head on the frozen encoder through the unchanged pgp_head. Settings are those of `cyp/artifacts/d056_pgp/pgp_config_v1.json` (SHA-256 `62f9b04936af879b47f93e1a1b435041d2689d85c11903b8c79c8c746f6e10e1`).
+- No fine-tuning. The fine-tune trigger is reported only.
+- Member-to-checkpoint rule as D055 section 4: the updated-T121 cell with the same repetition, fold and seed; encoder state hashes before and after; the reference gate applies.
+- Primary metric: mean per-member validation AUPRC, with prevalence beside it and AUPRC minus prevalence; AUROC secondary. Ties go to the simpler arm in the order A, B, C, D.
+- The race is pooled: one development matrix, one winner.
+
+### 4. Report-only assay-class slices
+
+Four buckets, defined on each file compound by its ChEMBL exact-relation ("=") hERG IC50 values (pin `cyp/data/chembl37_herg_chembl240_ic50_2026-12-15`, matched on full InChIKey) and the heuristic keyword assay classes:
+
+- electrophysiology: all values in the electrophysiology class;
+- binding: all values in the binding class;
+- both: values in both the electrophysiology and the binding class (any further class allowed);
+- unknown: everything else (mixed with other classes only, flux/fluorescence, other/unspecified, and compounds without a ChEMBL exact value).
+
+The slices never affect selection, the cutoff or the freeze. The "both" slice is small, so its per-member values are noisy. The keyword rules and a slice-table hash are frozen before the race.
+
+### 5. Cutoff and precision floor
+
+- The cutoff is the lowest score cutoff that maximizes pooled development recall subject to a precision floor and a minimum flagged count, on scores that are the mean over the 15 members that held each compound out.
+- The precision floor and the minimum flagged count are proposed from the development precision and recall table in a separate decision entry before freezing. The P-gp value of 0.85 is not reused by default. If no cutoff qualifies, the head stays research-only.
+- A report-only prevalence-adjusted precision is given at assumed blocker rates of 0.20, 0.10 and 0.05 beside the dataset rate, labelled illustrative (it assumes the sensitivity and false-positive rate carry over; no selection role). External test III has a measured prevalence of 4.6 percent (34 of 740), which gives a measured low-prevalence precision check.
+
+### 6. Later sealed scoring (separate explicit step)
+
+After the winner and cutoff are frozen and read back, the winner scores the internal holdout and external sets I, II and III once each as a 75-member ensemble mean, reporting AUPRC, prevalence, precision, recall and flag count for each, with no retuning. Sets I and II are descriptive only; pooling of the external sets is not used. Diagnostics: with and without the 8 connectivity blocks shared between external sets I and II and the training block (6 and 2), and with and without the 102 blocks shared with the CYP inhibition pool.
+
+### 7. Code and checks
+
+Authorized to be written: herg_data.py, herg_run.py, herg_config_v1.json, a slice-table builder and tests (test_herg_pipeline.py), adapted from the P-gp versions; the frozen P-gp files are unchanged. Checks required before any run: pinned inputs and config hashes verified at load, the fold-support check, the encoder reference gate, a smoke test, and a one-member interactive CPU timing extrapolated to 75 members against the requested wall time, never benchmarked through Slurm. Code and input hashes are verified before any Slurm submission.
+
+## Authorized
+
+Writing the code, config, tests, slice-table builder and split artifacts listed in section 7. Later, in separate explicit steps: tests, the split run, local timing, the development race, the winner and cutoff freeze, and one sealed scoring.
+
+## Not authorized
+
+- any run or execution;
+- test scoring;
+- loading any sealed partition or the external sets before the winner is frozen;
+- any Slurm submission;
+- reading any sealed or TDI label file;
+- any change to D052 to D056 or the frozen P-gp files;
+- annotation, GUI or README changes;
+- PK work;
+- percent-block modelling.
+
+## Correction (2026-12-15, same day): holdout size
+
+The D055 rule (sub_data.assign_test) takes whole small groups in seeded random order until the sealed internal holdout reaches about 20 percent of compounds. The holdout is drawn only from small groups and is about 20 percent of the training-block compounds, not a smaller fraction. The decision to keep the D055 rule unchanged stands. The exact holdout fraction and fold support come from the split run.
+
+## Dated note, 2026-12-15: smoke-test requirement met by the one-member timing run; development race authorized to run locally
+
+The original text above is unchanged except for the correction note.
+
+1. Smoke test. The one-member interactive CPU timing run (cell 0: build, reference gate, embedding of all 9,914 development structures, head fit) counts as the smoke test required by section 7. No separate few-cell smoke run is required and `herg_run.py` is not changed. This waiver covers only the smoke-test requirement and does not extend to any other section 7 check. The timing run did not exercise writing and reading validation predictions across members, the race summary, or the threshold step on real output.
+
+2. Development race. The 75-member development race may be run next, locally on CPU, with no Slurm submission, output `analysis/herg_001_race_20261215`. The timing result, reference gate and input hashes are in `notes/Tripwire_hERG_001.md` and `notes/Tripwire_hERG_001_supporting.md`.
+
+Not authorized by this note: any Slurm submission; loading or scoring any sealed partition or the external sets; test scoring; freezing the winner or the cutoff; setting the precision floor and minimum flagged count (a separate explicit decision entry remains required); any change to D052 to D056 or the frozen P-gp files; annotation, GUI or README changes; PK work; percent-block modelling.
+
+## Pending
+
+The precision floor and minimum flagged count; the wording of the annotation and its limitation line; flag integration (a separate step after the sealed scoring).
+
+## Governing principle
+
+The winner and cutoff are chosen on development evidence only from one shared partition, ties go to the simpler arm, and sealed partitions are scored once.
+
+---
+
+# D069 — hERG Arm C: Development-Only Nested LightGBM Capacity-Ladder Challenger Study (Tripwire hERG, additive; exploratory branch)
+
+**Decision date:** 2026-12-16
+
+**Status:** Approved as a development-only study. Authorized: writing `cyp/scripts/herg_challenger.py` and `cyp/tests/test_herg_challenger.py` (adapted from `herg_run.py`; frozen files unchanged); frozen-encoder embedding inference for the 75 members with the embeddings saved for reuse; one one-member interactive CPU timing of rung 3 before any full run. No Slurm submission is authorized. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading. D069 is the next free number at the time of writing; the separate precision-floor and minimum-flagged-count decision (D067, D068 Pending) is not part of this entry and takes the next free number when made.
+
+## Decision and scope
+
+Context: D055, D056, D067, D068 and `notes/Tripwire_hERG_001.md`. This decision authorizes a nested development study of whether more LightGBM capacity improves hERG arm C (LightGBM on the 600-dimensional frozen updated-T121 embedding). Arm C, its configuration, its frozen cutoff 0.6335750873333333 and all D068 files remain unchanged. The study is development evidence only and is not independent validation. Labels, split, encoder, data and class weights are unchanged.
+
+Reason: the LightGBM settings of arm C are the untuned TDI configuration (frozen 2026-12-10 in the TDI head race, item 5 of that decision; copied unchanged into D055, D056 and D068). No training metrics were recorded in the race, so underfitting is a hypothesis, not a conclusion.
+
+### 1. Capacity ladder
+
+Three rungs, replacing an earlier 12-point proposal:
+
+| Rung | num_leaves | max_depth | min_child_samples |
+|---|---|---|---|
+| 1 (current arm C) | 15 | 4 | 20 |
+| 2 (depth alone) | 15 | 6 | 20 |
+| 3 (extra leaves at the deeper setting) | 31 | 6 | 20 |
+
+Fixed: objective binary, n_estimators 300, learning_rate 0.03, subsample 0.8 with subsample_freq 1, colsample_bytree 0.3, reg_lambda 5.0, deterministic, force_row_wise, no class weights, no early stopping, seed equal to the member seed, one LightGBM thread. At max_depth 4 a tree holds at most 16 leaves, so num_leaves above 16 is inert at depth 4; depth 6 allows up to 64 leaves.
+
+### 2. Nested design
+
+- Outer members: the 75 existing members (repetitions 1 to 5, folds 1 to 5, 3 seeds), each mapped to the updated-T121 cell with the same repetition, fold and seed.
+- Outer training pool: the four other development folds of the member's repetition. Inner folds: those same four existing folds (train on three, validate on one; pooled inner out-of-fold scores). No new split. No scaffold group or connectivity block is split across folds in any repetition.
+- Per outer member and rung: 4 inner fits and 1 outer refit on the whole outer training pool. Total 75 x 3 x (4 + 1) = 1,125 fits (900 inner, 225 outer).
+- Selection per outer member: highest inner pooled AUPRC; ties go to the lower rung. Outer labels never enter selection or any cutoff.
+- Encoders were trained on CYP inhibition-pool molecules and never saw hERG labels; 59 development structures overlap the pool structurally.
+- Every inner fit records training and inner-validation AUPRC and log loss at every boosting round. The rung-1 inner fits supply the current-configuration metrics; no separate rerun.
+
+### 3. Reading rule
+
+Improvement in both training and inner validation with more capacity supports underfitting. Better training without better inner validation is a reason not to add capacity. Rung 2 minus rung 1 is the effect of depth alone; rung 3 minus rung 2 is what extra leaves add. Fixed-rung comparisons against arm C are descriptive only.
+
+### 4. Win rule (fixed before fitting)
+
+Formal comparison: the nested-selected challenger against the saved original arm C on the same outer development folds.
+
+Comparison A: target false-positive rate 0.1163 (original arm C at its frozen cutoff: 549 false positives of 4,720 non-blockers; recall 0.5995). Within each outer member, the challenger and the rung-1 fits each take a cutoff from their own inner out-of-fold scores such that the inner false-positive rate is at most 0.1163; the cutoff is applied to the member's outer fold; recall and realized false-positive rate are reported per member; the comparison is paired over the 75 members with a bootstrap over scaffold groups.
+
+The challenger wins only if all of the following hold:
+
+1. mean paired recall gain of at least +0.02 with a 95 percent interval excluding 0;
+2. challenger realized false-positive rate no more than 0.01 above that of rung 1;
+3. gain positive in at least 4 of the 5 repetitions;
+4. comparison B (pooled 15-member-mean scores; challenger recall at false-positive rate 0.1163; outer labels used only to evaluate) has the same sign and a gain of at least +0.02;
+5. pooled out-of-fold AUPRC within -0.005 of arm C's.
+
+Reported alongside: AUPRC; non-basic and basic subgroup counts and miss rates (current arm C: non-basic 871 misses of 1,187 blockers, 0.734; basic 1,209 of 4,007, 0.302; rough SMARTS proxy); the clear functional subset (22 non-basic). Any challenger operating cutoff is chosen from inner scores, never from outer labels; the numeric cutoff of arm C is not assumed to transfer.
+
+### 5. Checkpoint mapping check
+
+From the race summary: 75 unique (repetition, fold, seed) and 75 unique checkpoint hashes; all 75 reference gates within 1e-5 (maximum 1.20e-06); all 25 split manifests equal the recorded hashes and `FREEZE_RECORD.json` on disk. Not checked against CoreHPC manifests; checkpoint files not re-hashed.
+
+### 6. Limitations
+
+Development-only and selection-biased; not independent validation. Inner fits train on about 60 percent of development data against about 80 percent for outer fits. No hERG embeddings are saved yet and per-fit LightGBM time is unmeasured.
+
+## Not authorized
+
+- any Slurm submission;
+- any change to arm C, its configuration or its cutoff 0.6335750873333333, or to any D068 file;
+- selecting a winner or freezing anything;
+- the full 1,125-fit run before the one-member rung-3 interactive CPU timing has been seen;
+- loading the internal holdout or external sets I, II and III, or any sealed set;
+- reference-panel access;
+- flag integration, GUI or README changes;
+- setting the precision floor and minimum flagged count (a separate explicit decision entry remains required);
+- any change to D052 to D056, D067, D068 or the frozen P-gp files.
+
+## Governing principle
+
+A challenger configuration is judged only on evidence in which its selection and cutoff never use the outer labels, against thresholds fixed before fitting; otherwise the frozen arm C stays.
+
+---
+
+# D070 — hERG Rung 3 Head: Precision Floor 0.85, Minimum Flagged Count 500 and Development Cutoff; Head Chosen for the Sealed Scoring (Tripwire hERG, additive; exploratory branch)
+
+**Decision date:** 2026-12-16
+
+**Status:** Approved as a decision on the precision floor, the minimum flagged count, the development-derived cutoff and the choice of head for the later sealed scoring. Nothing is frozen by this entry. No run, Slurm submission, test scoring or sealed-partition load is authorized. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D068 section 5, D069 and `notes/Tripwire_hERG_001.md`. This decision sets the two values that D067 and D068 left pending, for the hERG head built on the arm C embeddings with the D069 rung 3 setting (num_leaves 31, max_depth 6, min_child_samples 20, 300 rounds).
+
+### 1. Precision floor and minimum flagged count
+
+The cutoff rule of D068 section 5 is applied with a precision floor of 0.85 and a minimum flagged count of 500, on the pooled development scores that are the mean over the 15 members that held each structure out. The floor and the count are not relaxed. If no cutoff qualified, the head would stay research-only; one qualifies.
+
+### 2. Development-derived cutoff
+
+The cutoff under this rule is 0.616494325213164. It flags 3,978 distinct structures: TP 3,382, FP 596, FN 1,812, TN 4,124; precision 0.85018; recall 0.65114; false-positive rate 0.12627. Evidence: `analysis/herg_001_challenger_threshold_20261216/rung3_threshold_table.csv` (SHA-256 `081c002cfc107690f85e12488980119c6f04360559594f11fdb461e481874d24`); report SHA-256 `d22231165caec05ff779692186540abdb98a6f450d07dbfaf7a953ad8c1b7130`; member manifest SHA-256 `b91506dd87bf0e54af09c2a2e7641e7c4a896199c8197829428291e2ae83cb6d`; pooled scores SHA-256 `aa55e08fa733a292594a0309dd1b7667ebf76065b172613808b0e53fbf6a3bda`. It is a development estimate with 15 held-out scores per structure; the later sealed ensemble averages 75 members, so its score distribution differs.
+
+### 3. Head chosen for the sealed scoring
+
+The head to be evaluated in the later sealed scoring is the challenger rung 3 head. The old arm C cutoff 0.6335750873333333 is superseded for the hERG head only as a reference; it is not changed or deleted from any record, and arm C, its configuration and D068 files remain unchanged.
+
+## Authorized
+
+Recording the floor, the count, the development cutoff and the choice of head.
+
+## Not authorized
+
+- freezing the winner, the head configuration or the cutoff; the frozen-head configuration with readback, a test path for the rung 3 head and the explicit sealed-scoring authorization are separate later steps;
+- any sealed scoring, loading of the internal holdout or external sets I, II and III, or reading any sealed or TDI label file;
+- any Slurm submission;
+- any change to arm C, its cutoff 0.6335750873333333, D052 to D056, D067 to D069 or the frozen P-gp files;
+- flag wording, flag integration, annotation, GUI or README changes, and the README rationale (not decided here);
+- PK work; percent-block modelling.
+
+## Pending
+
+The wording of the annotation and its limitation line; flag integration (a separate step after the sealed scoring); the frozen-head configuration, test path and sealed-scoring authorization.
+
+## Governing principle
+
+The floor and count are fixed before any sealed scoring and are not relaxed afterward; a cutoff is derived from development evidence only, and if none qualifies the head stays research-only.
+
+---
+
+# D071 — hERG Rung 3 Head Ships as the hERG Head for v1; Flag Wording and Flag Integration Deferred (Tripwire hERG, additive; exploratory branch)
+
+**Decision date:** 2026-12-16
+
+**Status:** Approved as a decision that the rung 3 head ships as the hERG head for v1. The flag wording, the limitation line, flag integration and the README rationale remain pending. Work stays on branch tripwire-extension; no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D067, D068, D069, D070 and `notes/Tripwire_hERG_001.md`. The hERG head for v1 is the rung 3 head: LightGBM on the 600-dimensional frozen updated-T121 embedding with num_leaves 31, max_depth 6, min_child_samples 20 and 300 rounds, as set in D069 and D070. The frozen head configuration is `cyp/artifacts/d068_herg/herg_head_rung3_v1.json` (SHA-256 `c9e04c0514770631df9ef9ea424290b5caaf2d367e9bbd0c984514b3c840975a`). A structure is flagged when its score, the mean of the 75 member predictions, is at least the cutoff 0.616494325213164. The D070 precision floor 0.85 and minimum flagged count 500 are unchanged. The head, the cutoff and the sealed result are unchanged by this decision.
+
+Evidence: the single sealed scoring of this head and cutoff in `analysis/herg_001_sealed_20261216` (one scoring of the frozen head and cutoff, authorized in conversation immediately before it ran; hashes in `notes/Tripwire_hERG_001_supporting.md`). The sealed scoring is not repeated.
+
+Precision depends on prevalence. External test III (prevalence 0.0459) gives precision 0.145 at recall 0.559, against holdout precision 0.8755 at prevalence 0.537. Any flag wording must account for this dependence. The wording itself is not decided here.
+
+## Not authorized
+
+- any repeat or further sealed scoring, any retuning, or any change to the head, its configuration, the cutoff, the floor or the count;
+- the flag wording and limitation line, which are deferred until the backend is wired to the front end;
+- flag integration, which follows that wiring and is a separate step;
+- any README, GUI or annotation change; the README rationale for leaving percent hERG block out of v1 stays pending;
+- PK work; percent-block modelling;
+- any Slurm submission;
+- any merge into main;
+- reading any sealed or TDI label file;
+- any change to D052 to D056, D067 to D070 or the frozen P-gp files.
+
+## Pending
+
+The wording of the annotation and its limitation line; flag integration; the README rationale.
+
+## Governing principle
+
+A head ships on a cutoff and floor fixed from development evidence before the single sealed scoring; the sealed result informs how the flag is worded and does not alter the head or cutoff.
+

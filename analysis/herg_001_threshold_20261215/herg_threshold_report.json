@@ -1,0 +1,25 @@
+{
+  "adjusted_precision_priors": [
+    0.2,
+    0.1,
+    0.05
+  ],
+  "arm_label": "C",
+  "data_script_sha256": "1537a39f908fe98998d6a10aa095fcbbf32d1e6a9bacb965abb78c1aabfed37a",
+  "decision": "D068",
+  "holdouts_per_structure": 15,
+  "input_sha256": {
+    "config": "3be312d9ffa43a974e6874aa0240285a96a12fe97914e9b8fe89e8a4e014b814",
+    "val_predictions": "6c8964d5092c115fd2a12b7d0b922625b6c9ad261c6045839bc2b2b980d3a9a1"
+  },
+  "mode": "threshold",
+  "n": 9914,
+  "n_pos": 5194,
+  "note": "Development out-of-fold scores average 15 members; the sealed scoring uses a 75-member mean, which is smoother, so sealed precision and recall at a cutoff are measured, not assumed. Assay-class slices are report-only (D068): they come from a keyword rule on ChEMBL_37 assay descriptions for the compounds that match, and never enter selection, cutoff or freeze.",
+  "prevalence": 0.5239055880572927,
+  "result": null,
+  "score": "mean over the members that held the structure out",
+  "script_sha256": "6741ac8a36b571cb988c1d4395b55c97075ff3ffabb5fec9c8cd4e239f16ba86",
+  "sealed_file_loaded": false,
+  "table": "herg_threshold_table.csv"
+}

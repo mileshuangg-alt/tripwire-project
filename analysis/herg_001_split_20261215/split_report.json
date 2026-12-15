@@ -1,0 +1,211 @@
+{
+  "data_script_sha256": "1537a39f908fe98998d6a10aa095fcbbf32d1e6a9bacb965abb78c1aabfed37a",
+  "decision": "D068",
+  "externals": {
+    "external_test_I": {
+      "drops": {
+        "duplicate_same_label_collapsed": {
+          "n": 1,
+          "positives": 0
+        }
+      },
+      "in_pool_structures": 4,
+      "in_train_block_structures": 6,
+      "kept": {
+        "n": 43,
+        "positives": 30
+      },
+      "shared_full_inchikey_with_train": 0,
+      "slices": {
+        "binding": {
+          "n": 0,
+          "positives": 0
+        },
+        "both": {
+          "n": 1,
+          "positives": 1
+        },
+        "electrophysiology": {
+          "n": 2,
+          "positives": 1
+        },
+        "unknown": {
+          "n": 40,
+          "positives": 28
+        }
+      },
+      "source_rows": 44
+    },
+    "external_test_II": {
+      "drops": {},
+      "in_pool_structures": 2,
+      "in_train_block_structures": 2,
+      "kept": {
+        "n": 41,
+        "positives": 11
+      },
+      "shared_full_inchikey_with_train": 0,
+      "slices": {
+        "binding": {
+          "n": 0,
+          "positives": 0
+        },
+        "both": {
+          "n": 1,
+          "positives": 0
+        },
+        "electrophysiology": {
+          "n": 0,
+          "positives": 0
+        },
+        "unknown": {
+          "n": 40,
+          "positives": 11
+        }
+      },
+      "source_rows": 41
+    },
+    "external_test_III": {
+      "drops": {},
+      "in_pool_structures": 15,
+      "in_train_block_structures": 0,
+      "kept": {
+        "n": 740,
+        "positives": 34
+      },
+      "shared_full_inchikey_with_train": 0,
+      "slices": {
+        "binding": {
+          "n": 0,
+          "positives": 0
+        },
+        "both": {
+          "n": 1,
+          "positives": 0
+        },
+        "electrophysiology": {
+          "n": 4,
+          "positives": 0
+        },
+        "unknown": {
+          "n": 735,
+          "positives": 34
+        }
+      },
+      "source_rows": 740
+    }
+  },
+  "herg": {
+    "by_part": {
+      "dev": {
+        "n": 9914,
+        "positives": 5194
+      },
+      "holdout": {
+        "n": 2529,
+        "positives": 1358
+      }
+    },
+    "drops": {
+      "duplicate_same_label_collapsed": {
+        "n": 177,
+        "positives": 91
+      }
+    },
+    "fold_support": {
+      "n_max": 2044,
+      "n_min": 1918,
+      "pos_max": 1155,
+      "pos_median": 1040.0,
+      "pos_min": 947
+    },
+    "kept": {
+      "n": 12443,
+      "positives": 6552
+    },
+    "source_rows": 12620
+  },
+  "holdout_fraction_of_compounds": 0.2,
+  "hostname": "Miless-MacBook-Pro-10.local",
+  "input_sha256": {
+    "config": "3be312d9ffa43a974e6874aa0240285a96a12fe97914e9b8fe89e8a4e014b814",
+    "partition_table": "98fc11834e83e5153cfd5ec5bc2a16678c1ad120cca7e3096d52e0856b96c011",
+    "pool": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+    "slice_table": "382e2351953fbaec1f7437f687924e60debb624f2668eaafdadfdab29e0d8d8b",
+    "source_herg": "b47cbff0d65bbb5c6ade5ecd4c5bab20158c6cbf631a68f355efbe7e5fafc099"
+  },
+  "mode": "split",
+  "n_compounds": 10305,
+  "n_dev_compounds": 8244,
+  "n_groups": 5158,
+  "n_holdout_compounds": 2061,
+  "n_structures": 12443,
+  "no_label_balancing": true,
+  "pool_overlap": {
+    "dev": 59,
+    "holdout": 22
+  },
+  "script_sha256": "6741ac8a36b571cb988c1d4395b55c97075ff3ffabb5fec9c8cd4e239f16ba86",
+  "slices": {
+    "dev": {
+      "binding": {
+        "n": 1802,
+        "positives": 1327
+      },
+      "both": {
+        "n": 68,
+        "positives": 45
+      },
+      "electrophysiology": {
+        "n": 1503,
+        "positives": 921
+      },
+      "unknown": {
+        "n": 6541,
+        "positives": 2901
+      }
+    },
+    "dev_validation_folds": {
+      "binding": {
+        "n_median": 361.0,
+        "n_min": 267,
+        "pos_min": 192
+      },
+      "both": {
+        "n_median": 12.0,
+        "n_min": 7,
+        "pos_min": 2
+      },
+      "electrophysiology": {
+        "n_median": 289.0,
+        "n_min": 232,
+        "pos_min": 158
+      },
+      "unknown": {
+        "n_median": 1321.0,
+        "n_min": 1196,
+        "pos_min": 507
+      }
+    },
+    "holdout": {
+      "binding": {
+        "n": 404,
+        "positives": 298
+      },
+      "both": {
+        "n": 15,
+        "positives": 6
+      },
+      "electrophysiology": {
+        "n": 418,
+        "positives": 256
+      },
+      "unknown": {
+        "n": 1692,
+        "positives": 798
+      }
+    },
+    "note": "Assay-class slices are report-only (D068): they come from a keyword rule on ChEMBL_37 assay descriptions for the compounds that match, and never enter selection, cutoff or freeze."
+  },
+  "sub_data_script_sha256": "f0af6408e42d389ff8eb7e54f68e87d31ec4d30e94fa89cbde6ec9c3c4481318"
+}
