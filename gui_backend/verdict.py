@@ -200,13 +200,30 @@ def induction_blocks(heads: dict, pk: dict) -> dict:
     return {n: {"unbound_uM": pk[n]["unbound_uM"], "response": resp[n], "score": score[n], "edge": edge} for n in heads}
 
 
-def build_all(report: dict, heads: dict, pk: dict, pgp: dict = None) -> dict:
-    """{"drugs": {name: drug_verdict}, "meta": {...}} for the whole panel. pgp = saved P-gp scores (panel_pgp.load), or None."""
+UNAVAILABLE = "unavailable"
+
+
+def _ext_entry(scores, name):
+    """Per-drug saved hERG or P-gp substrate entry. None = feature not supplied; {"state": "unavailable"} = supplied but its saved
+    scores could not be loaded (never read as a negative call)."""
+    if scores is None:
+        return None
+    if scores == UNAVAILABLE:
+        return {"state": "unavailable"}
+    v = scores[name]
+    return {"state": "ok", "flag": v["flag"], "p_mean": v["p_mean"], "cutoff": v["cutoff"]}
+
+
+def build_all(report: dict, heads: dict, pk: dict, pgp: dict = None, herg=None, pgpsub=None) -> dict:
+    """{"drugs": {name: drug_verdict}, "meta": {...}} for the whole panel. pgp = saved P-gp inhibition scores (panel_pgp.load), or None.
+    herg, pgpsub = saved hERG and P-gp substrate scores (panel_ext.load_*), None when not supplied, or UNAVAILABLE when they failed to load."""
     ind = induction_blocks(heads, pk)
     drugs = {n: drug_verdict(n, report["drugs"][n], heads[n], ind[n]) for n in report["drugs"]}
     for n in drugs:
         drugs[n]["pgp"] = None if pgp is None else {"flag": pgp[n]["flag"], "p_mean": pgp[n]["p_mean"],
                                                     "threshold": pgp[n]["threshold"]}
+        drugs[n]["herg"] = _ext_entry(herg, n)
+        drugs[n]["pgpsub"] = _ext_entry(pgpsub, n)
     edge = ind[REFERENCE_INDUCER]["edge"]
     meta = {
         "conc_uM": REFERENCE_CONC_UM, "tdi_threshold": TDI_THRESHOLD, "induction_mode": INDUCTION_MODE,
@@ -222,6 +239,7 @@ def build_all(report: dict, heads: dict, pk: dict, pgp: dict = None) -> dict:
         "fm_frozen": {n: v["fm"] is not None for n, v in config.FM_CYP3A4.items()},
         "pgp": None if pgp is None else {"threshold": next(iter(pgp.values()))["threshold"],
                                          "flagged": sorted(n for n, v in pgp.items() if v["flag"]), "limitation": PGP_LIMITATION},
+        "herg": _ext_meta(herg, HERG_LIMITATION), "pgpsub": _ext_meta(pgpsub, PGPSUB_LIMITATION),
     }
     return {"drugs": drugs, "meta": meta}
 
@@ -265,13 +283,67 @@ PGP_LIMITATION = ("P-gp flag: a frozen LightGBM head (arm C, mean of 75 members)
                   "P-gp substrate that does not inhibit it.")
 
 
-def _pgp_flag(perp: dict, victim: str):
+PGP_TITLE = "Possible P-gp interaction"
+HERG_TITLE = "Possible hERG liability"
+PGP_INTERACTION_LINE = (PGP_TITLE + ": {P} may inhibit intestinal P-gp, reducing efflux of {V} back into the gut lumen "
+                        "and potentially increasing {Vp} oral bioavailability and systemic exposure.")
+PGPSUB_LIMITATION = ("P-gp substrate call: a frozen LightGBM head (arm C, mean of 75 members) on the 600-dimensional encoder embedding, "
+                     "trained on Esposito 2020 efflux-ratio labels. On its one descriptive holdout scoring (prevalence 0.61) precision was "
+                     "0.80 and recall 0.87. The note needs a predicted inhibitor on one side and a predicted substrate on the other; "
+                     "both are predictions, and the note adds no exposure number and changes no verdict.")
+HERG_LINE = (HERG_TITLE + ": {P} is predicted to raise {Vl} exposure, which could amplify {Vp} predicted block of the "
+             "hERG potassium channel. Blocking hERG can prolong the QT interval and increase the risk of dangerous heart rhythms.")
+HERG_UNAVAILABLE_LINE = "hERG liability result unavailable for {V}; this is not a negative result."
+HERG_LIMITATION = ("hERG call: a frozen LightGBM head (rung 3, mean of 75 members) on the 600-dimensional encoder embedding, trained "
+                   "on Karim et al. blocker labels (IC50 under 10 uM). Precision depends on prevalence: 0.88 on the internal holdout "
+                   "(prevalence 0.54) but 0.15 on a low-prevalence external set (prevalence 0.05). The note shows only when the "
+                   "affected drug's predicted exposure rises; its absence does not mean the drug is safe, and it changes no "
+                   "exposure estimate or verdict.")
+
+
+def _ext_meta(scores, limitation):
+    if scores is None:
+        return None
+    if scores == UNAVAILABLE:
+        return {"state": "unavailable", "limitation": limitation}
+    return {"state": "ok", "cutoff": next(iter(scores.values()))["cutoff"], "flagged": sorted(n for n, v in scores.items() if v["flag"]),
+            "limitation": limitation}
+
+
+def _pgp_flag(perp: dict, victim: str, victim_drug: dict = None):
+    """P-gp note on the perpetrator's flag. With the victim's saved substrate call available the note needs a predicted inhibitor
+    (perpetrator) and a predicted substrate (victim); a predicted non-substrate gives no note. With no substrate call (not supplied or
+    unavailable, never read as negative) the earlier conditional D056 line stays."""
     g = perp.get("pgp")
     if not g or not g["flag"]:
         return None
     P, Vp = _name(perp["name"]), _poss(victim)
+    sub = (victim_drug or {}).get("pgpsub")
+    if sub and sub["state"] == "ok":
+        if not sub["flag"]:
+            return None
+        line = PGP_INTERACTION_LINE.format(P=P, V=_name(victim), Vp=Vp)
+        return {"line": line, "title": PGP_TITLE, "body": line[len(PGP_TITLE) + 2:], "trail": None, "text": line, "threshold": g["threshold"],
+                "kind": "interaction", "substrate_cutoff": sub["cutoff"]}
     line = PGP_LINE.format(Vp=Vp)
-    return {"line": line, "trail": _trail_inhibition(P), "text": f"{line} {_trail_inhibition(P)}", "threshold": g["threshold"]}
+    return {"line": line, "trail": _trail_inhibition(P), "text": f"{line} {_trail_inhibition(P)}", "threshold": g["threshold"],
+            "kind": "conditional"}
+
+
+def _herg_note(effect: dict, victim_drug: dict):
+    """hERG note on the perpetrator's flag, about the affected drug. Only when the existing estimate predicts the affected drug's
+    exposure to rise; it changes nothing in the estimate, badge or composite. An unavailable result is stated as unavailable."""
+    h = victim_drug.get("herg")
+    if h is None or effect["direction"] not in ("raises", "both"):
+        return None
+    P, V = _name(effect["perpetrator"]), _name(effect["victim"])
+    if h["state"] != "ok":
+        line = HERG_UNAVAILABLE_LINE.format(V=V)
+        return {"state": "unavailable", "line": line, "text": line}
+    if not h["flag"]:
+        return None
+    line = HERG_LINE.format(P=P, Vl=V.lower(), Vp=_poss(effect["victim"]).lower())
+    return {"state": "flagged", "line": line, "title": HERG_TITLE, "body": line[len(HERG_TITLE) + 2:], "text": line, "cutoff": h["cutoff"]}
 
 
 def _trail_mixed(P):
@@ -390,7 +462,8 @@ def pair_verdict(verdicts: dict, a: str, b: str, fm_table: dict = None, conc_uM=
     for perp, victim in ((a, b), (b, a)):
         entry = fm_table.get(victim) or {}
         flags[perp] = _perpetrator_effect(drugs[perp], victim, entry.get("fm"), conc, entry)
-        flags[perp]["pgp"] = _pgp_flag(drugs[perp], victim)
+        flags[perp]["pgp"] = _pgp_flag(drugs[perp], victim, drugs[victim])
+        flags[perp]["herg"] = _herg_note(flags[perp], drugs[victim])
     directional = [e for e in flags.values() if e["direction"] != "none"]
     if not directional:
         return {"drugs": [a, b], "state": "none", "directional": [], "flags": flags, "text": NO_INTERACTION_TEXT,

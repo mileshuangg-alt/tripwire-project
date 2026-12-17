@@ -31,6 +31,7 @@ if str(REPO) not in sys.path:
 
 from gui_backend import panel as panel_mod  # noqa: E402
 from gui_backend import panel_heads  # noqa: E402
+from gui_backend import panel_ext  # noqa: E402
 from gui_backend import panel_pgp  # noqa: E402
 from gui_backend import panel_pk  # noqa: E402
 from gui_backend import panel_report  # noqa: E402
@@ -187,6 +188,19 @@ def make_handler(backend: Backend):
     return Handler
 
 
+def load_extension_scores(panel: dict):
+    """Saved hERG and P-gp substrate scores. A failed load marks only that note unavailable (shown as unavailable, never negative);
+    it does not take down the verdicts, which do not depend on either note."""
+    out = []
+    for label, loader in (("hERG", panel_ext.load_herg), ("P-gp substrate", panel_ext.load_pgpsub)):
+        try:
+            out.append(loader(panel))
+        except (panel_report.ReportInputError, OSError, KeyError, ValueError) as exc:
+            print(f"saved panel {label} scores unavailable: {type(exc).__name__}: {exc}", flush=True)
+            out.append(verdict.UNAVAILABLE)
+    return tuple(out)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", type=int, default=8765)
@@ -201,7 +215,9 @@ def main(argv=None) -> int:
         saved_verdicts, verdict_error = None, None
         if saved_report is None:
             raise panel_report.ReportInputError("the saved panel report is unavailable")
-        saved_verdicts = verdict.build_all(saved_report, panel_heads.load(panel), panel_pk.load(panel), panel_pgp.load(panel))
+        herg, pgpsub = load_extension_scores(panel)
+        saved_verdicts = verdict.build_all(saved_report, panel_heads.load(panel), panel_pk.load(panel), panel_pgp.load(panel),
+                                           herg=herg, pgpsub=pgpsub)
     except (panel_report.ReportInputError, OSError, KeyError, ValueError) as exc:   # fail closed; inference is unaffected
         saved_verdicts, verdict_error = None, f"{type(exc).__name__}: {exc}"
         print(f"saved panel verdicts unavailable: {verdict_error}", flush=True)

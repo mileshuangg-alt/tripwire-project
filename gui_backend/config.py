@@ -92,6 +92,26 @@ PANEL_PGP = {
     "run_date": "2026-12-11",
 }
 
+# ---- hERG liability and P-gp substrate scores for the panel (saved runs only; display notes, no effect on any estimate or verdict).
+# hERG: frozen rung 3 head and cutoff (D070, D071). P-gp substrate: pinned scorer manifest and cutoff (D072). Scores are made by
+# cyp/scripts/ext_gui_panel_run.sh and composed per drug (itraconazole: mean of its four cis isomers).
+PANEL_HERG = {
+    "label": "hERG", "head": "rung3",
+    "predictions": REPO / "analysis/gui_panel_ext_20261217/panel_herg.csv",
+    "predictions_sha256": "6e2a9bd9b792eb2c291509f981328cc8d0f1488c88285be2f093db36c0bcf300",
+    "frozen": REPO / "cyp/artifacts/d068_herg/herg_head_rung3_v1.json",
+    "frozen_sha256": "c9e04c0514770631df9ef9ea424290b5caaf2d367e9bbd0c984514b3c840975a",
+    "run_date": "2026-12-17",
+}
+PANEL_PGPSUB = {
+    "label": "P-gp substrate", "head": "pgpsub_C",
+    "predictions": REPO / "analysis/gui_panel_ext_20261217/panel_pgpsub.csv",
+    "predictions_sha256": "6dae69379bb0714ec22d9a21dce1d7e61f6e29039504a62623518665cf1e8dcb",
+    "frozen": REPO / "analysis/cyp_017_pgpsub_heads_20261217/pgpsub_scorer_manifest.json",
+    "frozen_sha256": "9fb1272b00757b5b708b27491eeb579c46e5763e44c70754d18ba52fa34b1e08",
+    "run_date": "2026-12-17",
+}
+
 # ---- verdict cutoffs for the results card (named constants; the values are frozen by the project owner, not chosen in code)
 # 150-member mean 3A4 TDI probability at or above this value routes the drug to the TDI card (frozen 2026-12-10 at 0.40;
 # evidence: analysis/cyp3a4_tdi_reference_check_20261210/). The tier boundaries for the exposure-multiple badge were frozen as working values in D050.

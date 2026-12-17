@@ -483,4 +483,4 @@ def test_pgp_line_carries_no_number_and_no_victim_side_phrasing():
 
 def test_card_renders_the_pgp_line_under_the_flag_without_touching_the_badge():
     flag = INDEX[INDEX.index("function flagBlock"):INDEX.index("function headDetail")]
-    assert "eff.pgp.text" in flag and flag.index("eff.body") < flag.index("eff.pgp.text") and "vbadge" in flag
+    assert "note(eff.pgp" in flag and flag.index("eff.body") < flag.index("note(eff.pgp") and "vbadge" in flag
