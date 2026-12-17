@@ -1,0 +1,58 @@
+{
+  "bias_note": "One scoring of the sealed holdout; the model and cutoff were fixed before it.",
+  "bootstrap": {
+    "false_positive_rate": {
+      "hi": 0.463768115942029,
+      "lo": 0.2117522783761392,
+      "n_undefined": 0
+    },
+    "n_bootstrap": 5000,
+    "n_flagged": {
+      "hi": 170.0,
+      "lo": 109.0,
+      "n_undefined": 0
+    },
+    "n_groups": 122,
+    "precision": {
+      "hi": 0.8811188811188811,
+      "lo": 0.7171717171717171,
+      "n_undefined": 0
+    },
+    "recall": {
+      "hi": 0.9370629370629371,
+      "lo": 0.7961060653512892,
+      "n_undefined": 0
+    },
+    "seed": 20261217,
+    "unit": "scaffold group"
+  },
+  "cutoff": "0.6590085246666668",
+  "decision": "D072",
+  "input_sha256": {
+    "holdout": "84d44d5e9773cbdd1af774c5457e5699d5552e929bd8595a4f83e27515b8e69a",
+    "score_summary": "62640ef89e92250f40902bffa31b20e0435b2a476cd28c7dd7cb2c04d216a273",
+    "scores": "b8366a2fa22a04ab82370bcfb856c6922a2dc346bb4b14b1e4255a4eb7c932eb"
+  },
+  "metrics": {
+    "adj_precision_prev_0.05": 0.122580905821987,
+    "adj_precision_prev_0.1": 0.22776067862773067,
+    "adj_precision_prev_0.2": 0.39889560872995006,
+    "auprc": 0.9150061197739234,
+    "auroc": 0.8729594776262724,
+    "false_positive_rate": 0.32926829268292684,
+    "fn": 16,
+    "fp": 27,
+    "n": 209,
+    "n_flagged": 138,
+    "n_pos": 127,
+    "precision": 0.8043478260869565,
+    "prevalence": 0.6076555023923444,
+    "recall": 0.8740157480314961,
+    "tn": 55,
+    "tp": 111
+  },
+  "mode": "evaluate",
+  "pass_fail": null,
+  "pass_fail_note": "No holdout pass criterion has been set; none is applied.",
+  "script_sha256": "527eb2a54cde4d11aa29504aa2216a64dbdacd9943cd2f728685b77296eab413"
+}

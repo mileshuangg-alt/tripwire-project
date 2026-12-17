@@ -1,0 +1,973 @@
+{
+  "audit_complete": false,
+  "by_part": {
+    "dev": {
+      "n": 824,
+      "nonsubstrates": 281,
+      "substrates": 543
+    },
+    "holdout": {
+      "n": 209,
+      "nonsubstrates": 82,
+      "substrates": 127
+    }
+  },
+  "cleaning": {
+    "drops": {
+      "conflicting_label_same_inchikey": {
+        "n": 2,
+        "positives": 1
+      },
+      "duplicate_same_label_collapsed": {
+        "n": 25,
+        "positives": 16
+      }
+    },
+    "er_orientation_note": "ER is reported as deposited; the label rule is verified (substrates >= 5.0, non-substrates <= 1.0), never reapplied or flipped",
+    "er_orientation_stated": "not read from supplement text; file shows higher ER = label 1 (substrate), checked by check_source",
+    "hygiene_detail": {
+      "collapsed": [
+        {
+          "ik": "CQTYKIZQGJDXFK-SDXDJHTJSA-N",
+          "label": 1,
+          "names": [
+            "CHEMBL202083",
+            "CHEMBL381329",
+            "CHEMBL383196",
+            "CHEMBL436746"
+          ]
+        },
+        {
+          "ik": "FVEVQUBFQXFSNY-UHFFFAOYSA-N",
+          "label": 0,
+          "names": [
+            "CHEMBL1939221",
+            "CHEMBL2089305"
+          ]
+        },
+        {
+          "ik": "GIAUJOMDUOPYLU-UHFFFAOYSA-P",
+          "label": 1,
+          "names": [
+            "CHEMBL2365533",
+            "CHEMBL3094406"
+          ]
+        },
+        {
+          "ik": "HYYZQHAFUPPKQX-UHFFFAOYSA-N",
+          "label": 1,
+          "names": [
+            "CHEMBL2425612",
+            "CHEMBL2425617"
+          ]
+        },
+        {
+          "ik": "IXNCUPMYNMLVHD-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL3220705",
+            "CHEMBL3220706"
+          ]
+        },
+        {
+          "ik": "JNZMZFQJGGGBNU-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL2397490",
+            "CHEMBL2397491"
+          ]
+        },
+        {
+          "ik": "LEIJVPCQIOHXMZ-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL1085228",
+            "CHEMBL1085229"
+          ]
+        },
+        {
+          "ik": "MDHXNDICWFLLQE-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL2396664",
+            "CHEMBL2397489"
+          ]
+        },
+        {
+          "ik": "METKIMKYRPQLGS-UHFFFAOYSA-O",
+          "label": 0,
+          "names": [
+            "CHEMBL24",
+            "CHEMBL24"
+          ]
+        },
+        {
+          "ik": "RFYWJWMCVSHCEX-UHFFFAOYSA-N",
+          "label": 1,
+          "names": [
+            "CHEMBL2425608",
+            "CHEMBL2425609"
+          ]
+        },
+        {
+          "ik": "SHBYTXUAOAQZPN-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL2397487",
+            "CHEMBL2397488"
+          ]
+        },
+        {
+          "ik": "SSMMYRQDZBSVCY-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL452602",
+            "CHEMBL455450",
+            "CHEMBL510566"
+          ]
+        },
+        {
+          "ik": "UAXHPOBBKRWJGA-UHFFFAOYSA-N",
+          "label": 1,
+          "names": [
+            "CHEMBL3112862",
+            "CHEMBL3112866",
+            "CHEMBL3112867"
+          ]
+        },
+        {
+          "ik": "UWULGUFSFZJDEY-UHFFFAOYSA-O",
+          "label": 0,
+          "names": [
+            "CHEMBL3237876",
+            "CHEMBL3237877",
+            "CHEMBL3237878",
+            "CHEMBL3237879",
+            "CHEMBL3237880",
+            "CHEMBL3237881",
+            "CHEMBL3237882",
+            "CHEMBL3237883"
+          ]
+        },
+        {
+          "ik": "YZDZFELRGNTLSQ-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL1824026",
+            "CHEMBL1824027"
+          ]
+        }
+      ],
+      "conflicts": [
+        {
+          "ik": "UAZJPMMKWBPACD-UHFFFAOYSA-N",
+          "labels": [
+            1,
+            0
+          ],
+          "names": [
+            "CHEMBL1089302",
+            "CHEMBL1089502"
+          ]
+        }
+      ],
+      "n_collapsed_rows": 25,
+      "n_conflict_rows": 2,
+      "unparseable": []
+    },
+    "kept": {
+      "n": 1088,
+      "nonsubstrates": 385,
+      "substrates": 703
+    },
+    "kept_after_purge": {
+      "n": 1033,
+      "nonsubstrates": 363,
+      "substrates": 670
+    },
+    "reconciliation": [],
+    "review_flags": [
+      {
+        "SMILES": "CCC(=O)N(c1ccccc1)C1(COC)CC[NH+](CCn2nnn(CC)c2=O)CC1",
+        "er": 1100000.0,
+        "found": true,
+        "hygiene_status": "kept",
+        "id": "CHEMBL634",
+        "ik": "IDBPHNDTYPBSNI-UHFFFAOYSA-O",
+        "label": 1
+      }
+    ],
+    "source_check": {
+      "consistent": true,
+      "er_max_among_nonsubstrates": 1.0,
+      "er_min_among_substrates": 5.0,
+      "er_nonsubstrate_max": 1.0,
+      "er_substrate_min": 5.0,
+      "expected_rows": 1115,
+      "missing_er": [],
+      "n_missing_er": 0,
+      "n_nonsubstrate": 395,
+      "n_rows": 1115,
+      "n_substrate": 720,
+      "nonsubstrates_above_max": [],
+      "rows_ok": true,
+      "substrates_below_min": []
+    },
+    "source_rows": 1115
+  },
+  "data_script_sha256": "7e61207a63a636191c4d03113af647a74bf21feac160246aeb7971672389d796",
+  "decision": "D072",
+  "fold_support": {
+    "groups_max": 127,
+    "groups_min": 89,
+    "n_max": 172,
+    "n_min": 162,
+    "neg_max": 72,
+    "neg_min": 45,
+    "pos_max": 122,
+    "pos_min": 95,
+    "train_neg_min": 209,
+    "train_pos_min": 421
+  },
+  "hostname": "Miless-MacBook-Pro-10.local",
+  "input_sha256": {
+    "candidate_evidence": "4fdae60140544778047f8a7f8c9dc528889fd3e4a84ee651d29573b51324cec9",
+    "candidate_list": "c052f4af577ccfd72f2d855701801da844633f780002cae9636a17af0557143c",
+    "config": "40e01278d37f46ddb37507148cb18803dbaabdcd364ccd83bed6351fa8a2e032",
+    "manifest:cyp_substrate_014": "0fb9728a1c439564ea1cc8e3afba34ece1f34f193ff04cb903bb511c35ffe3cc",
+    "manifest:herg_001_training_block": "38480ade7ee865371489d49b354299533121d433bcb26db7bcdf9e98c5998898",
+    "manifest:pgp_inhibition_015_v1": "ee9b75c232ec2abc136ec9842a430180080b86c9d3cfc2e7b426d797b13806dc",
+    "manifest:ppb_016": "9f1b904442702a03564f2f333a0c2f7c4ae507444d1d30e0f641013497302a15",
+    "panel": "7847a5be01538c6bc53940b72b2535502b8f58e7fe9da764670bedb548938b6f",
+    "partition_map:herg_external": "98fc11834e83e5153cfd5ec5bc2a16678c1ad120cca7e3096d52e0856b96c011",
+    "partition_structures:herg_external": "cb99a0d6a38d7938043f0f5f840a258e3c072db911708b4c232c95e1a4a33239",
+    "pool:cyp_inhibition_train_pool": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+    "pool:cyp_tdi_train_release": "b458f599a792412292664386e8f18adc5d4a4129d6bd212ae80a60fb9b96bb60",
+    "pool:pxr_96_compound_train": "68c9814c2a58be25e0329cec57e967e9b48e9d4eb96b1407f266ba3bf5d5d2c4",
+    "pool:pxr_counter_assay_train": "65017e7487b349b7c56f137265e30e0ac218fdd7d8036fc56512eb30c0e01a5e",
+    "pool:pxr_htchem_libraries_train": "2399f8ea4482a5f91f9daf49d92a353d9820cf7875f1c9f7266aa48de1c18cef",
+    "pool:pxr_single_concentration_train": "e781f8405e919a248b9b832a7cb24e8a615d400ee9dc50beea0d70d8aeaa8c2f",
+    "pool:pxr_train": "fdc2252bb5763ab5742e78cb1ba692bebe131a972cf83aa1bd45e43d8c5bc223",
+    "pool:qhts_pretrain_v2": "54d63e62765d302f64364358c21c44964984804d8b765f2b158dc5256d6a5caf",
+    "protected_structure_files:cyp_tdi_test_challenge_structures": "a342f8444a8dcb531ca12f3685293f0bd6c36ae9073f491e44a9bc1cc4b741f9",
+    "protected_structure_files:pxr_test_blinded_structures": "e8a8eed3e81e4fb6c443cba2200a89f855f769541ce786508f7efc2b4edb517c",
+    "source_esposito": "d575c9b334d79df87498d98a2c5ebba9f3a663d0faff8884d39b81b3bdfec478"
+  },
+  "mode": "split",
+  "n_compounds": 1028,
+  "n_dev_compounds": 822,
+  "n_groups": 669,
+  "n_holdout_compounds": 206,
+  "n_structures": 1033,
+  "no_label_balancing": true,
+  "not_checked": [],
+  "out_of_scope": [
+    "ActFound ChEMBL32 pretraining corpus (out of scope by instruction; not pulled from CoreHPC)",
+    "PXR dose-response-curve parquet: the in-scope checkpoints (updated-T121 members) were trained on the CYP screening file (enzymes CYP1A2, CYP2C9, CYP2D6, CYP3A4 only) and curated CYP pIC50 labels; no recorded step trains them on PXR data, so the file is not audited"
+  ],
+  "overlap": {
+    "decision_required": false,
+    "decision_required_for": {},
+    "handling": "report only; no compound moved, dropped or relabeled",
+    "references": {
+      "cyp_inhibition_train_pool": {
+        "by_part": {
+          "dev": 9,
+          "holdout": 0
+        },
+        "kind": "training_pool",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 9,
+        "n_reference_blocks": 4901,
+        "n_stereo_exact": 2
+      },
+      "cyp_substrate_014.development": {
+        "by_part": {
+          "dev": 24,
+          "holdout": 2
+        },
+        "kind": "manifest_development",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 26,
+        "n_reference_blocks": 2015,
+        "n_stereo_exact": null
+      },
+      "cyp_substrate_014.sealed": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "protected_sealed",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 506,
+        "n_stereo_exact": null
+      },
+      "cyp_tdi_test_challenge_structures": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "protected_sealed",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 748,
+        "n_stereo_exact": 0
+      },
+      "cyp_tdi_train_release": {
+        "by_part": {
+          "dev": 10,
+          "holdout": 0
+        },
+        "kind": "training_pool",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 10,
+        "n_reference_blocks": 6141,
+        "n_stereo_exact": 3
+      },
+      "headline_candidate_positives": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "reserved_reference",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 31,
+        "n_stereo_exact": 0
+      },
+      "herg_001_training_block.development": {
+        "by_part": {
+          "dev": 56,
+          "holdout": 31
+        },
+        "kind": "manifest_development",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 87,
+        "n_reference_blocks": 8244,
+        "n_stereo_exact": null
+      },
+      "herg_001_training_block.sealed": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "protected_sealed",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 2061,
+        "n_stereo_exact": null
+      },
+      "herg_external_external_test_I": {
+        "by_part": {
+          "dev": 1,
+          "holdout": 0
+        },
+        "kind": "other_test_structures",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 1,
+        "n_reference_blocks": 43,
+        "n_stereo_exact": 1
+      },
+      "herg_external_external_test_I.map_inchikey_blocks": {
+        "by_part": {
+          "dev": 1,
+          "holdout": 0
+        },
+        "kind": "other_test_structures",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 1,
+        "n_reference_blocks": 43,
+        "n_stereo_exact": null
+      },
+      "herg_external_external_test_II": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "other_test_structures",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 41,
+        "n_stereo_exact": 0
+      },
+      "herg_external_external_test_II.map_inchikey_blocks": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "other_test_structures",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 41,
+        "n_stereo_exact": null
+      },
+      "herg_external_external_test_III": {
+        "by_part": {
+          "dev": 6,
+          "holdout": 1
+        },
+        "kind": "other_test_structures",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 7,
+        "n_reference_blocks": 739,
+        "n_stereo_exact": 2
+      },
+      "herg_external_external_test_III.map_inchikey_blocks": {
+        "by_part": {
+          "dev": 6,
+          "holdout": 1
+        },
+        "kind": "other_test_structures",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 7,
+        "n_reference_blocks": 739,
+        "n_stereo_exact": null
+      },
+      "pgp_inhibition_015_v1.development": {
+        "by_part": {
+          "dev": 27,
+          "holdout": 5
+        },
+        "kind": "manifest_development",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 32,
+        "n_reference_blocks": 938,
+        "n_stereo_exact": null
+      },
+      "pgp_inhibition_015_v1.sealed": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "protected_sealed",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 235,
+        "n_stereo_exact": null
+      },
+      "pgp_reference_panel_36": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "reference_panel",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 36,
+        "n_stereo_exact": 0
+      },
+      "ppb_016.development": {
+        "by_part": {
+          "dev": 14,
+          "holdout": 3
+        },
+        "kind": "manifest_development",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 17,
+        "n_reference_blocks": 1260,
+        "n_stereo_exact": null
+      },
+      "ppb_016.sealed": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "protected_sealed",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 318,
+        "n_stereo_exact": null
+      },
+      "pxr_96_compound_train": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "training_pool",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 96,
+        "n_stereo_exact": 0
+      },
+      "pxr_counter_assay_train": {
+        "by_part": {
+          "dev": 6,
+          "holdout": 1
+        },
+        "kind": "training_pool",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 7,
+        "n_reference_blocks": 2856,
+        "n_stereo_exact": 4
+      },
+      "pxr_htchem_libraries_train": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "training_pool",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 456,
+        "n_stereo_exact": 0
+      },
+      "pxr_single_concentration_train": {
+        "by_part": {
+          "dev": 16,
+          "holdout": 1
+        },
+        "kind": "training_pool",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 17,
+        "n_reference_blocks": 10859,
+        "n_stereo_exact": 5
+      },
+      "pxr_test_blinded_structures": {
+        "by_part": {
+          "dev": 0,
+          "holdout": 0
+        },
+        "kind": "protected_sealed",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 0,
+        "n_reference_blocks": 512,
+        "n_stereo_exact": 0
+      },
+      "pxr_train": {
+        "by_part": {
+          "dev": 6,
+          "holdout": 1
+        },
+        "kind": "training_pool",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 7,
+        "n_reference_blocks": 4135,
+        "n_stereo_exact": 4
+      },
+      "qhts_pretrain_v2": {
+        "by_part": {
+          "dev": 13,
+          "holdout": 2
+        },
+        "kind": "training_pool",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 15,
+        "n_reference_blocks": 11455,
+        "n_stereo_exact": 2
+      }
+    }
+  },
+  "overlap_notes": {
+    "panel_rows": 36,
+    "unparseable": {
+      "cyp_inhibition_train_pool": 0,
+      "cyp_tdi_test_challenge_structures": 0,
+      "cyp_tdi_train_release": 0,
+      "herg_external_external_test_I": 0,
+      "herg_external_external_test_II": 0,
+      "herg_external_external_test_III": 0,
+      "pgp_reference_panel_36": 0,
+      "pxr_96_compound_train": 0,
+      "pxr_counter_assay_train": 0,
+      "pxr_htchem_libraries_train": 0,
+      "pxr_single_concentration_train": 0,
+      "pxr_test_blinded_structures": 0,
+      "pxr_train": 0,
+      "qhts_pretrain_v2": 0
+    }
+  },
+  "proxy_checks": [
+    "TDI test: zero overlap with cyp-challenge-TEST-BLINDED.csv is a proxy only. No recorded split provenance or structure-only manifest shows the TDI test is the same set as the 750 blinded challenge structures (equal row counts do not prove it); the sealed TDI file is not opened."
+  ],
+  "purge": {
+    "n_detail_rows": 55,
+    "summary": {
+      "after": {
+        "n": 1033,
+        "nonsubstrates": 363,
+        "substrates": 670
+      },
+      "before": {
+        "n": 1088,
+        "nonsubstrates": 385,
+        "substrates": 703
+      },
+      "n_purged_sources": 8,
+      "per_source": {
+        "cyp_substrate_014.sealed": {
+          "kind": "protected_sealed",
+          "n": 2,
+          "nonsubstrates": 1,
+          "substrates": 1,
+          "unique_blocks": 2
+        },
+        "cyp_tdi_test_challenge_structures": {
+          "kind": "protected_sealed",
+          "n": 0,
+          "nonsubstrates": 0,
+          "substrates": 0,
+          "unique_blocks": 0
+        },
+        "headline_candidate_positives": {
+          "kind": "reserved_reference",
+          "n": 5,
+          "nonsubstrates": 1,
+          "substrates": 4,
+          "unique_blocks": 5
+        },
+        "herg_001_training_block.sealed": {
+          "kind": "protected_sealed",
+          "n": 27,
+          "nonsubstrates": 15,
+          "substrates": 12,
+          "unique_blocks": 27
+        },
+        "pgp_inhibition_015_v1.sealed": {
+          "kind": "protected_sealed",
+          "n": 15,
+          "nonsubstrates": 1,
+          "substrates": 14,
+          "unique_blocks": 15
+        },
+        "pgp_reference_panel_36": {
+          "kind": "reference_panel",
+          "n": 7,
+          "nonsubstrates": 3,
+          "substrates": 4,
+          "unique_blocks": 7
+        },
+        "ppb_016.sealed": {
+          "kind": "protected_sealed",
+          "n": 4,
+          "nonsubstrates": 2,
+          "substrates": 2,
+          "unique_blocks": 4
+        },
+        "pxr_test_blinded_structures": {
+          "kind": "protected_sealed",
+          "n": 0,
+          "nonsubstrates": 0,
+          "substrates": 0,
+          "unique_blocks": 0
+        }
+      },
+      "rows_removed": {
+        "n": 55,
+        "nonsubstrates": 22,
+        "substrates": 33
+      },
+      "rule": "rows matching a protected sealed partition, a protected structure file, the reference panel or a reserved reference compound are removed before the split; pool and development-manifest matches are reported, never purged",
+      "shared_blocks_counted_once": 5,
+      "sum_of_per_source_blocks": 60,
+      "union_unique_blocks": 55
+    }
+  },
+  "reference_check": {
+    "disagreements_reported_separately": [
+      "aliskiren"
+    ],
+    "headline_positive_panel": [
+      "digoxin",
+      "dabigatran etexilate",
+      "fexofenadine",
+      "loperamide",
+      "talinolol",
+      "edoxaban",
+      "apixaban",
+      "rivaroxaban",
+      "betrixaban",
+      "colchicine",
+      "topotecan",
+      "prazosin",
+      "sitagliptin",
+      "saxagliptin",
+      "linagliptin",
+      "maraviroc",
+      "dolutegravir",
+      "naloxegol",
+      "naldemedine",
+      "sirolimus",
+      "everolimus",
+      "sofosbuvir",
+      "tenofovir disoproxil fumarate",
+      "tenofovir alafenamide",
+      "adefovir dipivoxil",
+      "oseltamivir",
+      "ubrogepant",
+      "rimegepant",
+      "atogepant",
+      "niraparib"
+    ],
+    "n": 38,
+    "rows": [
+      {
+        "drug": "digoxin",
+        "esposito_label": 1,
+        "status": "headline_reserved_esposito_agrees",
+        "tier": "headline"
+      },
+      {
+        "drug": "dabigatran etexilate",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "fexofenadine",
+        "esposito_label": 1,
+        "status": "headline_reserved_esposito_agrees",
+        "tier": "headline"
+      },
+      {
+        "drug": "loperamide",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "talinolol",
+        "esposito_label": 1,
+        "status": "headline_reserved_esposito_agrees",
+        "tier": "headline"
+      },
+      {
+        "drug": "edoxaban",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "apixaban",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "rivaroxaban",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "betrixaban",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "aliskiren",
+        "esposito_label": 0,
+        "status": "headline_reserved_esposito_disagrees",
+        "tier": "headline"
+      },
+      {
+        "drug": "colchicine",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "celiprolol",
+        "esposito_label": null,
+        "status": "not_supported_not_used_absent_from_esposito",
+        "tier": "not_supported"
+      },
+      {
+        "drug": "topotecan",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "paclitaxel",
+        "esposito_label": null,
+        "status": "secondary_not_used_present_in_esposito_label_not_printed",
+        "tier": "secondary"
+      },
+      {
+        "drug": "docetaxel",
+        "esposito_label": null,
+        "status": "not_supported_not_used_present_in_esposito_label_not_printed",
+        "tier": "not_supported"
+      },
+      {
+        "drug": "etoposide",
+        "esposito_label": null,
+        "status": "secondary_not_used_present_in_esposito_label_not_printed",
+        "tier": "secondary"
+      },
+      {
+        "drug": "domperidone",
+        "esposito_label": null,
+        "status": "secondary_not_used_present_in_esposito_label_not_printed",
+        "tier": "secondary"
+      },
+      {
+        "drug": "ondansetron",
+        "esposito_label": null,
+        "status": "not_supported_not_used_absent_from_esposito",
+        "tier": "not_supported"
+      },
+      {
+        "drug": "prazosin",
+        "esposito_label": 1,
+        "status": "headline_reserved_esposito_agrees",
+        "tier": "headline"
+      },
+      {
+        "drug": "sitagliptin",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "saxagliptin",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "linagliptin",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "maraviroc",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "dolutegravir",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "naloxegol",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "naldemedine",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "ezetimibe",
+        "esposito_label": null,
+        "status": "unverified_not_used_absent_from_esposito",
+        "tier": "unverified"
+      },
+      {
+        "drug": "sirolimus",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "everolimus",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "sofosbuvir",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "tenofovir disoproxil fumarate",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "tenofovir alafenamide",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "adefovir dipivoxil",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "oseltamivir",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "ubrogepant",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "rimegepant",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "atogepant",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      },
+      {
+        "drug": "niraparib",
+        "esposito_label": null,
+        "status": "headline_outside_esposito",
+        "tier": "headline"
+      }
+    ],
+    "tally": {
+      "headline_outside_esposito": 26,
+      "headline_reserved_esposito_agrees": 4,
+      "headline_reserved_esposito_disagrees": 1,
+      "not_supported_not_used_absent_from_esposito": 2,
+      "not_supported_not_used_present_in_esposito_label_not_printed": 1,
+      "secondary_not_used_present_in_esposito_label_not_printed": 3,
+      "unverified_not_used_absent_from_esposito": 1
+    },
+    "use": "reference check only; the list's inhibition-control label is not a substrate label; nothing is added to training or evaluation"
+  },
+  "remaining_purge_overlap": {
+    "cyp_substrate_014.sealed": 0,
+    "cyp_tdi_test_challenge_structures": 0,
+    "headline_candidate_positives": 0,
+    "herg_001_training_block.sealed": 0,
+    "pgp_inhibition_015_v1.sealed": 0,
+    "pgp_reference_panel_36": 0,
+    "ppb_016.sealed": 0,
+    "pxr_test_blinded_structures": 0
+  },
+  "script_sha256": "c490834b718138492ef81016ed086dc61cd26296952f706ac248c5c99c29bca4",
+  "split_config": {
+    "dev_fold_seed_base": 20261212,
+    "dev_folds": 5,
+    "dev_repetitions": 5,
+    "large_group_min": 8,
+    "test_fraction": 0.2,
+    "test_seed": 20261211
+  },
+  "sub_data_script_sha256": "f0af6408e42d389ff8eb7e54f68e87d31ec4d30e94fa89cbde6ec9c3c4481318",
+  "verify": {
+    "fold_violations": [],
+    "groups_spanning_parts": [],
+    "large_groups_in_holdout": [],
+    "n_groups": 669,
+    "n_groups_dev": 547,
+    "n_groups_holdout": 122,
+    "n_large_groups": 11
+  }
+}

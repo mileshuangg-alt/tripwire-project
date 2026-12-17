@@ -1,0 +1,39 @@
+drug_name,tier,evidence_kind,source_checked,hedged,verification_note
+digoxin,headline,regulatory_table,"FDA HCP examples page (Table 1, clinical); FDA Table 3-1 page (in vitro P-gp row)",no,both pages fetched 2026-12-17
+dabigatran etexilate,headline,regulatory_table,"FDA HCP examples page (Table 1, clinical)",no,FDA 2020 archive copy not fetchable; not on the FDA Table 3-1 page
+fexofenadine,headline,regulatory_table,FDA HCP examples page (Table 1); FDA Table 3-1 page (P-gp row),no,both pages fetched
+loperamide,headline,regulatory_table,FDA HCP examples page (Table 1); FDA Table 3-1 page (P-gp row),no,both pages fetched
+talinolol,headline,regulatory_table_in_vitro,FDA Table 3-1 page (P-gp row),no,absent from the HCP examples page
+edoxaban,headline,regulatory_table,FDA HCP examples page (Table 1),no,absent from the Table 3-1 page
+apixaban,headline,label_text,FDA label Sections 7/12.3 (verbatim PDF text),no,label text read from the saved PDF
+rivaroxaban,headline,label_text,FDA label Section 7.1 and 12.3,no,label text read from the saved PDF
+betrixaban,headline,label_text,DailyMed PDF Section 7.1,no,label text read from the saved PDF
+aliskiren,headline,label_text,EMA SmPC (paediatric section states P-gp substrate),no,"verified from saved PDF text; Esposito labels the compound non-substrate: disagreement, reported separately"
+colchicine,headline,label_text,"DailyMed label Sections 5.3, 7 and FDA label PDF",no,both read
+celiprolol,not_supported,interaction_only_hedged,UK SmPC Section 4.5,yes,"substrate wording appears only for OATP; P-gp effect stated as likely, not as substrate"
+topotecan,headline,label_text,FDA label Section 7.1 (ABCB1/P-gp and ABCG2 substrate),no,label text read from the saved PDF; TransPortal also lists it in vitro
+paclitaxel,secondary,database_in_vitro,"UCSF-FDA TransPortal page (in vitro, several systems)",no,no regulatory page checked lists it; not used in the headline panel
+docetaxel,not_supported,none_found,TransPortal in vitro list has OATP1B1/1B3 only; FDA HCP page lists OATP only; Table 3-1 page absent; 2020 archive not fetchable,no,cited sources do not state P-gp substrate status
+etoposide,secondary,label_hedged_and_database_in_vitro,FDA Etopophos label ('may be ... based on in vitro studies'); TransPortal in vitro,yes,label wording hedged
+domperidone,secondary,animal_abstract,J Pharm Pharmacol 2002 abstract (rat brain perfusion),no,PubMed page returned no text; full text paywalled
+ondansetron,not_supported,animal_implied_hedged,Pharm Res 2020 (knockout rats),yes,"paper implies, does not state, substrate status"
+prazosin,headline,regulatory_table_footnote,"FDA Table 3-1 page, BCRP row footnote e (also a P-gp substrate)",no,footnote-level statement
+sitagliptin,headline,label_text_in_vitro,DailyMed Section 12.3 (in vitro assessment; Excretion),no,verbatim
+saxagliptin,headline,label_text_in_vitro,DailyMed Section 12.3 (in vitro assessment),no,verbatim
+linagliptin,headline,label_text_in_vitro,DailyMed Section 12.3 (in vitro assessment),no,verbatim
+maraviroc,headline,label_text,FDA label Sections 7 and 12.3,no,label text read from the saved PDF
+dolutegravir,headline,label_text_in_vitro,DailyMed Sections 7.2 and 12.3 (in vitro),no,verbatim
+naloxegol,headline,label_text,DailyMed Sections 12.1 and 12.3 (quinidine study in a footnote),no,verbatim
+naldemedine,headline,label_text,DailyMed Section 12.1,no,verbatim
+ezetimibe,unverified,not_retrievable,"jpharmsci page blocked (403); DOI redirects to another host, not followed",no,no source content read
+sirolimus,headline,label_text,DailyMed Section 7 intro and 12.3,no,verbatim
+everolimus,headline,label_text,"DailyMed Sections 7.1, 12.3 and 12.5",no,verbatim
+sofosbuvir,headline,label_text,FDA label Sections 7.1 and 12.3,no,label text read from the saved PDF
+tenofovir disoproxil fumarate,headline,regulatory_table_footnote,"FDA HCP examples page, footnote 1 (prodrugs are P-gp substrates)",no,"footnote-level, prodrug"
+tenofovir alafenamide,headline,label_text,FDA Biktarvy label Sections 7 and 12.3; HCP page footnote 1,no,label text read from the saved PDF
+adefovir dipivoxil,headline,regulatory_table_footnote,"FDA HCP examples page, footnote 1",no,"footnote-level, prodrug"
+oseltamivir,headline,regulatory_table_footnote,"FDA HCP examples page, footnote 1",no,"footnote-level, prodrug"
+ubrogepant,headline,label_text,Ubrelvy label Section 7.3,no,label text read from the saved PDF
+rimegepant,headline,label_text,Nurtec label Section 12.3,no,label text read from the saved PDF
+atogepant,headline,label_text,Qulipta label Section 12.3,no,label text read from the saved PDF
+niraparib,headline,label_text_in_vitro,DailyMed Section 12.3 (in vitro transporter studies),no,verbatim

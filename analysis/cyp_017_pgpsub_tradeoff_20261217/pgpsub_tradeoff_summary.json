@@ -1,0 +1,29 @@
+{
+  "arm": "C",
+  "assumed_prevalences_report_only": [
+    0.2,
+    0.1,
+    0.05
+  ],
+  "bias_note": "All development-matrix numbers are selection-biased (best l2 of the grid for arm A and best of four arms). No unbiased figure exists until a separately authorized holdout step.",
+  "chosen": null,
+  "decision": "D072",
+  "dev_prevalence": 0.6589805825242718,
+  "holdout_file_loaded": false,
+  "input_sha256": {
+    "race_summary": "2f5259d352d0eb8dddc23ef9ae24c463210e50ff7bed8b3dbd570f26f9998ce6",
+    "race_val_predictions": "2ea10fddb138aa229589ad2dc93b23138343deaebe2406e2e1c306ea46ab5f26"
+  },
+  "mode": "tradeoff",
+  "n_positive": 543,
+  "n_structures": 824,
+  "n_table_rows": 824,
+  "output_sha256": {
+    "pgpsub_tradeoff_table.csv": "76f07d0a7a1b45c0bb854da0a321e2cea9e130a26799fdbbb87beaeddf771487"
+  },
+  "pooling": "mean of each structure's held-out predictions for the winning arm",
+  "predictions_per_structure": [
+    15
+  ],
+  "script_sha256": "986513337295d46955767843e2a5a2d9ba0e571033f17f078b64cab6e1910bab"
+}

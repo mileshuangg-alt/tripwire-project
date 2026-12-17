@@ -1,0 +1,53 @@
+{
+  "accelerator": "cpu",
+  "batch_size": 256,
+  "cell_index": 0,
+  "data_script_sha256": "7e61207a63a636191c4d03113af647a74bf21feac160246aeb7971672389d796",
+  "decision": "D072",
+  "embedding_dim": 600,
+  "extrapolated_total_seconds": 583.9269161224365,
+  "extrapolation_rule": "per-member seconds times 75; a straight multiple, not a guarantee",
+  "gate": {
+    "cell_index": 0,
+    "max_abs_diff": 9.19055478831865e-07,
+    "n_compared": 560,
+    "tolerance": 1e-05,
+    "within_tolerance": true
+  },
+  "holdout_file_loaded": false,
+  "hostname": "Miless-MacBook-Pro-10.local",
+  "input_sha256": {
+    "config": "40e01278d37f46ddb37507148cb18803dbaabdcd364ccd83bed6351fa8a2e032",
+    "dataset": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+    "dev_fold_assignments": "1182de0870bb2aaab2dadda68c112648358aff7023d6549bf2f52f88343d3a6e",
+    "original_split": "4cea719334a0836e4b9c0d50dd093872d472142b33337eb98362f95aa10c1902",
+    "structures_dev": "4b53d01b0e64fdd6d1f9ecaae44fc83b4ea3645040d62b3af598994390763d30"
+  },
+  "lgbm_threads": 1,
+  "lightgbm_version": "4.7.0",
+  "mode": "race_smoke",
+  "n_embedded": 824,
+  "n_members": 75,
+  "per_member_seconds": 7.78569221496582,
+  "requested_wall_seconds": null,
+  "script_sha256": "4e1ddb80ffbd409e6eaa33f1e68d9f7bd6f486fee2578b6039fbfb8a33105fc9",
+  "smoke_checks": {
+    "all_defined_auprc": true,
+    "labels_equal_structures": true,
+    "metric_rows": 9,
+    "metric_rows_expected": 9,
+    "prediction_rows": 1467,
+    "prediction_rows_expected": 1467,
+    "probabilities_finite_in_unit_interval": true
+  },
+  "state_sha256": "912a7085bed8ab6de90d02de4d2165c3fa6562977e4f01aeec9c6ed7c09b0c30",
+  "timing": {
+    "build_seconds": 1.395272970199585,
+    "embed_seconds": 1.0720188617706299,
+    "gate_seconds": 0.4544718265533447,
+    "head_seconds": 4.836618185043335,
+    "member_seconds": 7.78569221496582
+  },
+  "torch_threads": 1,
+  "total_seconds_including_setup": 7.828135967254639
+}

@@ -1,0 +1,198 @@
+{
+  "drops": {
+    "conflicting_label_same_inchikey": {
+      "n": 2,
+      "positives": 1
+    },
+    "duplicate_same_label_collapsed": {
+      "n": 25,
+      "positives": 16
+    }
+  },
+  "er_orientation_note": "ER is reported as deposited; the label rule is verified (substrates >= 5.0, non-substrates <= 1.0), never reapplied or flipped",
+  "er_orientation_stated": "not read from supplement text; file shows higher ER = label 1 (substrate), checked by check_source",
+  "hygiene_detail": {
+    "collapsed": [
+      {
+        "ik": "CQTYKIZQGJDXFK-SDXDJHTJSA-N",
+        "label": 1,
+        "names": [
+          "CHEMBL202083",
+          "CHEMBL381329",
+          "CHEMBL383196",
+          "CHEMBL436746"
+        ]
+      },
+      {
+        "ik": "FVEVQUBFQXFSNY-UHFFFAOYSA-N",
+        "label": 0,
+        "names": [
+          "CHEMBL1939221",
+          "CHEMBL2089305"
+        ]
+      },
+      {
+        "ik": "GIAUJOMDUOPYLU-UHFFFAOYSA-P",
+        "label": 1,
+        "names": [
+          "CHEMBL2365533",
+          "CHEMBL3094406"
+        ]
+      },
+      {
+        "ik": "HYYZQHAFUPPKQX-UHFFFAOYSA-N",
+        "label": 1,
+        "names": [
+          "CHEMBL2425612",
+          "CHEMBL2425617"
+        ]
+      },
+      {
+        "ik": "IXNCUPMYNMLVHD-UHFFFAOYSA-O",
+        "label": 1,
+        "names": [
+          "CHEMBL3220705",
+          "CHEMBL3220706"
+        ]
+      },
+      {
+        "ik": "JNZMZFQJGGGBNU-UHFFFAOYSA-O",
+        "label": 1,
+        "names": [
+          "CHEMBL2397490",
+          "CHEMBL2397491"
+        ]
+      },
+      {
+        "ik": "LEIJVPCQIOHXMZ-UHFFFAOYSA-O",
+        "label": 1,
+        "names": [
+          "CHEMBL1085228",
+          "CHEMBL1085229"
+        ]
+      },
+      {
+        "ik": "MDHXNDICWFLLQE-UHFFFAOYSA-O",
+        "label": 1,
+        "names": [
+          "CHEMBL2396664",
+          "CHEMBL2397489"
+        ]
+      },
+      {
+        "ik": "METKIMKYRPQLGS-UHFFFAOYSA-O",
+        "label": 0,
+        "names": [
+          "CHEMBL24",
+          "CHEMBL24"
+        ]
+      },
+      {
+        "ik": "RFYWJWMCVSHCEX-UHFFFAOYSA-N",
+        "label": 1,
+        "names": [
+          "CHEMBL2425608",
+          "CHEMBL2425609"
+        ]
+      },
+      {
+        "ik": "SHBYTXUAOAQZPN-UHFFFAOYSA-O",
+        "label": 1,
+        "names": [
+          "CHEMBL2397487",
+          "CHEMBL2397488"
+        ]
+      },
+      {
+        "ik": "SSMMYRQDZBSVCY-UHFFFAOYSA-O",
+        "label": 1,
+        "names": [
+          "CHEMBL452602",
+          "CHEMBL455450",
+          "CHEMBL510566"
+        ]
+      },
+      {
+        "ik": "UAXHPOBBKRWJGA-UHFFFAOYSA-N",
+        "label": 1,
+        "names": [
+          "CHEMBL3112862",
+          "CHEMBL3112866",
+          "CHEMBL3112867"
+        ]
+      },
+      {
+        "ik": "UWULGUFSFZJDEY-UHFFFAOYSA-O",
+        "label": 0,
+        "names": [
+          "CHEMBL3237876",
+          "CHEMBL3237877",
+          "CHEMBL3237878",
+          "CHEMBL3237879",
+          "CHEMBL3237880",
+          "CHEMBL3237881",
+          "CHEMBL3237882",
+          "CHEMBL3237883"
+        ]
+      },
+      {
+        "ik": "YZDZFELRGNTLSQ-UHFFFAOYSA-O",
+        "label": 1,
+        "names": [
+          "CHEMBL1824026",
+          "CHEMBL1824027"
+        ]
+      }
+    ],
+    "conflicts": [
+      {
+        "ik": "UAZJPMMKWBPACD-UHFFFAOYSA-N",
+        "labels": [
+          1,
+          0
+        ],
+        "names": [
+          "CHEMBL1089302",
+          "CHEMBL1089502"
+        ]
+      }
+    ],
+    "n_collapsed_rows": 25,
+    "n_conflict_rows": 2,
+    "unparseable": []
+  },
+  "kept": {
+    "n": 1088,
+    "nonsubstrates": 385,
+    "substrates": 703
+  },
+  "reconciliation": [],
+  "review_flags": [
+    {
+      "SMILES": "CCC(=O)N(c1ccccc1)C1(COC)CC[NH+](CCn2nnn(CC)c2=O)CC1",
+      "er": 1100000.0,
+      "found": true,
+      "hygiene_status": "kept",
+      "id": "CHEMBL634",
+      "ik": "IDBPHNDTYPBSNI-UHFFFAOYSA-O",
+      "label": 1
+    }
+  ],
+  "source_check": {
+    "consistent": true,
+    "er_max_among_nonsubstrates": 1.0,
+    "er_min_among_substrates": 5.0,
+    "er_nonsubstrate_max": 1.0,
+    "er_substrate_min": 5.0,
+    "expected_rows": 1115,
+    "missing_er": [],
+    "n_missing_er": 0,
+    "n_nonsubstrate": 395,
+    "n_rows": 1115,
+    "n_substrate": 720,
+    "nonsubstrates_above_max": [],
+    "rows_ok": true,
+    "substrates_below_min": []
+  },
+  "source_rows": 1115
+}

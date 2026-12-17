@@ -1,0 +1,655 @@
+{
+  "by_part": {
+    "dev": {
+      "n": 870,
+      "nonsubstrates": 291,
+      "substrates": 579
+    },
+    "holdout": {
+      "n": 218,
+      "nonsubstrates": 94,
+      "substrates": 124
+    }
+  },
+  "candidate_inspection": {
+    "n": 38,
+    "rows": [
+      {
+        "contested": false,
+        "drug": "digoxin",
+        "esposito_label_dev_only": 1,
+        "status": "in_dev_esposito_substrate"
+      },
+      {
+        "contested": false,
+        "drug": "dabigatran etexilate",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "fexofenadine",
+        "esposito_label_dev_only": 1,
+        "status": "in_dev_esposito_substrate"
+      },
+      {
+        "contested": false,
+        "drug": "loperamide",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "talinolol",
+        "esposito_label_dev_only": 1,
+        "status": "in_dev_esposito_substrate"
+      },
+      {
+        "contested": false,
+        "drug": "edoxaban",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "apixaban",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "rivaroxaban",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "betrixaban",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "aliskiren",
+        "esposito_label_dev_only": 0,
+        "status": "in_dev_esposito_nonsubstrate_conflict"
+      },
+      {
+        "contested": false,
+        "drug": "colchicine",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "celiprolol",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "topotecan",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": true,
+        "drug": "paclitaxel",
+        "esposito_label_dev_only": 1,
+        "status": "in_dev_esposito_substrate"
+      },
+      {
+        "contested": true,
+        "drug": "docetaxel",
+        "esposito_label_dev_only": null,
+        "status": "in_sealed_holdout_label_not_read"
+      },
+      {
+        "contested": true,
+        "drug": "etoposide",
+        "esposito_label_dev_only": 1,
+        "status": "in_dev_esposito_substrate"
+      },
+      {
+        "contested": true,
+        "drug": "domperidone",
+        "esposito_label_dev_only": 1,
+        "status": "in_dev_esposito_substrate"
+      },
+      {
+        "contested": true,
+        "drug": "ondansetron",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "prazosin",
+        "esposito_label_dev_only": 1,
+        "status": "in_dev_esposito_substrate"
+      },
+      {
+        "contested": false,
+        "drug": "sitagliptin",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "saxagliptin",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": true,
+        "drug": "linagliptin",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "maraviroc",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": true,
+        "drug": "dolutegravir",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "naloxegol",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "naldemedine",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": true,
+        "drug": "ezetimibe",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "sirolimus",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "everolimus",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": true,
+        "drug": "sofosbuvir",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "tenofovir disoproxil fumarate",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "tenofovir alafenamide",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "adefovir dipivoxil",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "oseltamivir",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": false,
+        "drug": "ubrogepant",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": true,
+        "drug": "rimegepant",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": true,
+        "drug": "atogepant",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      },
+      {
+        "contested": true,
+        "drug": "niraparib",
+        "esposito_label_dev_only": null,
+        "status": "absent_from_esposito_clean_set"
+      }
+    ],
+    "tally": {
+      "absent_from_esposito_clean_set": 29,
+      "in_dev_esposito_nonsubstrate_conflict": 1,
+      "in_dev_esposito_substrate": 7,
+      "in_sealed_holdout_label_not_read": 1
+    },
+    "use": "inspection only; not added to any training or evaluation set"
+  },
+  "cleaning": {
+    "drops": {
+      "conflicting_label_same_inchikey": {
+        "n": 2,
+        "positives": 1
+      },
+      "duplicate_same_label_collapsed": {
+        "n": 25,
+        "positives": 16
+      }
+    },
+    "er_orientation_note": "ER is reported as deposited; the label rule is verified (substrates >= 5.0, non-substrates <= 1.0), never reapplied or flipped",
+    "er_orientation_stated": "not read from supplement text; file shows higher ER = label 1 (substrate), checked by check_source",
+    "hygiene_detail": {
+      "collapsed": [
+        {
+          "ik": "CQTYKIZQGJDXFK-SDXDJHTJSA-N",
+          "label": 1,
+          "names": [
+            "CHEMBL202083",
+            "CHEMBL381329",
+            "CHEMBL383196",
+            "CHEMBL436746"
+          ]
+        },
+        {
+          "ik": "FVEVQUBFQXFSNY-UHFFFAOYSA-N",
+          "label": 0,
+          "names": [
+            "CHEMBL1939221",
+            "CHEMBL2089305"
+          ]
+        },
+        {
+          "ik": "GIAUJOMDUOPYLU-UHFFFAOYSA-P",
+          "label": 1,
+          "names": [
+            "CHEMBL2365533",
+            "CHEMBL3094406"
+          ]
+        },
+        {
+          "ik": "HYYZQHAFUPPKQX-UHFFFAOYSA-N",
+          "label": 1,
+          "names": [
+            "CHEMBL2425612",
+            "CHEMBL2425617"
+          ]
+        },
+        {
+          "ik": "IXNCUPMYNMLVHD-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL3220705",
+            "CHEMBL3220706"
+          ]
+        },
+        {
+          "ik": "JNZMZFQJGGGBNU-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL2397490",
+            "CHEMBL2397491"
+          ]
+        },
+        {
+          "ik": "LEIJVPCQIOHXMZ-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL1085228",
+            "CHEMBL1085229"
+          ]
+        },
+        {
+          "ik": "MDHXNDICWFLLQE-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL2396664",
+            "CHEMBL2397489"
+          ]
+        },
+        {
+          "ik": "METKIMKYRPQLGS-UHFFFAOYSA-O",
+          "label": 0,
+          "names": [
+            "CHEMBL24",
+            "CHEMBL24"
+          ]
+        },
+        {
+          "ik": "RFYWJWMCVSHCEX-UHFFFAOYSA-N",
+          "label": 1,
+          "names": [
+            "CHEMBL2425608",
+            "CHEMBL2425609"
+          ]
+        },
+        {
+          "ik": "SHBYTXUAOAQZPN-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL2397487",
+            "CHEMBL2397488"
+          ]
+        },
+        {
+          "ik": "SSMMYRQDZBSVCY-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL452602",
+            "CHEMBL455450",
+            "CHEMBL510566"
+          ]
+        },
+        {
+          "ik": "UAXHPOBBKRWJGA-UHFFFAOYSA-N",
+          "label": 1,
+          "names": [
+            "CHEMBL3112862",
+            "CHEMBL3112866",
+            "CHEMBL3112867"
+          ]
+        },
+        {
+          "ik": "UWULGUFSFZJDEY-UHFFFAOYSA-O",
+          "label": 0,
+          "names": [
+            "CHEMBL3237876",
+            "CHEMBL3237877",
+            "CHEMBL3237878",
+            "CHEMBL3237879",
+            "CHEMBL3237880",
+            "CHEMBL3237881",
+            "CHEMBL3237882",
+            "CHEMBL3237883"
+          ]
+        },
+        {
+          "ik": "YZDZFELRGNTLSQ-UHFFFAOYSA-O",
+          "label": 1,
+          "names": [
+            "CHEMBL1824026",
+            "CHEMBL1824027"
+          ]
+        }
+      ],
+      "conflicts": [
+        {
+          "ik": "UAZJPMMKWBPACD-UHFFFAOYSA-N",
+          "labels": [
+            1,
+            0
+          ],
+          "names": [
+            "CHEMBL1089302",
+            "CHEMBL1089502"
+          ]
+        }
+      ],
+      "n_collapsed_rows": 25,
+      "n_conflict_rows": 2,
+      "unparseable": []
+    },
+    "kept": {
+      "n": 1088,
+      "nonsubstrates": 385,
+      "substrates": 703
+    },
+    "reconciliation": [],
+    "review_flags": [
+      {
+        "SMILES": "CCC(=O)N(c1ccccc1)C1(COC)CC[NH+](CCn2nnn(CC)c2=O)CC1",
+        "er": 1100000.0,
+        "found": true,
+        "hygiene_status": "kept",
+        "id": "CHEMBL634",
+        "ik": "IDBPHNDTYPBSNI-UHFFFAOYSA-O",
+        "label": 1
+      }
+    ],
+    "source_check": {
+      "consistent": true,
+      "er_max_among_nonsubstrates": 1.0,
+      "er_min_among_substrates": 5.0,
+      "er_nonsubstrate_max": 1.0,
+      "er_substrate_min": 5.0,
+      "expected_rows": 1115,
+      "missing_er": [],
+      "n_missing_er": 0,
+      "n_nonsubstrate": 395,
+      "n_rows": 1115,
+      "n_substrate": 720,
+      "nonsubstrates_above_max": [],
+      "rows_ok": true,
+      "substrates_below_min": []
+    },
+    "source_rows": 1115
+  },
+  "data_script_sha256": "c9229a2591d84c335534a33b6993858c11a4f4c30054df767adc0bf0a5c9f26e",
+  "decision": "D072",
+  "fold_support": {
+    "groups_max": 128,
+    "groups_min": 95,
+    "n_max": 184,
+    "n_min": 169,
+    "neg_max": 73,
+    "neg_min": 39,
+    "pos_max": 134,
+    "pos_min": 100,
+    "train_neg_min": 218,
+    "train_pos_min": 445
+  },
+  "hostname": "Miless-MacBook-Pro-10.local",
+  "input_sha256": {
+    "candidate_list": "c052f4af577ccfd72f2d855701801da844633f780002cae9636a17af0557143c",
+    "config": "d23e542a3e7c728ac6f451f51dcf8440d94ea0332ea23e0a9245d481779441a1",
+    "manifest:cyp_substrate_014": "0fb9728a1c439564ea1cc8e3afba34ece1f34f193ff04cb903bb511c35ffe3cc",
+    "manifest:herg_001_training_block": "38480ade7ee865371489d49b354299533121d433bcb26db7bcdf9e98c5998898",
+    "manifest:pgp_inhibition_015_v1": "ee9b75c232ec2abc136ec9842a430180080b86c9d3cfc2e7b426d797b13806dc",
+    "manifest:ppb_016": "9f1b904442702a03564f2f333a0c2f7c4ae507444d1d30e0f641013497302a15",
+    "panel": "7847a5be01538c6bc53940b72b2535502b8f58e7fe9da764670bedb548938b6f",
+    "pool:cyp_inhibition_train_pool": "b8f79addd266fb6f9f4c222c5e4e73d926362328b6a8d2841871a54e46bd2278",
+    "pool:cyp_tdi_train_release": "b458f599a792412292664386e8f18adc5d4a4129d6bd212ae80a60fb9b96bb60",
+    "source_esposito": "d575c9b334d79df87498d98a2c5ebba9f3a663d0faff8884d39b81b3bdfec478"
+  },
+  "mode": "split",
+  "n_compounds": 1083,
+  "n_dev_compounds": 866,
+  "n_groups": 712,
+  "n_holdout_compounds": 217,
+  "n_structures": 1088,
+  "no_label_balancing": true,
+  "overlap": {
+    "decision_required": true,
+    "decision_required_for": {
+      "cyp_substrate_014.sealed": 2,
+      "herg_001_training_block.sealed": 27,
+      "pgp_inhibition_015_v1.sealed": 15,
+      "pgp_reference_panel_36": 7,
+      "ppb_016.sealed": 4
+    },
+    "handling": "report only; no compound moved, dropped or relabeled",
+    "references": {
+      "cyp_inhibition_train_pool": {
+        "by_part": {
+          "dev": 9,
+          "holdout": 2
+        },
+        "kind": "training_pool",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 11,
+        "n_reference_blocks": 4901,
+        "n_stereo_exact": 2
+      },
+      "cyp_substrate_014.development": {
+        "by_part": {
+          "dev": 29,
+          "holdout": 7
+        },
+        "kind": "manifest_development",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 36,
+        "n_reference_blocks": 2015,
+        "n_stereo_exact": null
+      },
+      "cyp_substrate_014.sealed": {
+        "by_part": {
+          "dev": 1,
+          "holdout": 1
+        },
+        "kind": "protected_sealed",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 2,
+        "n_reference_blocks": 506,
+        "n_stereo_exact": null
+      },
+      "cyp_tdi_train_release": {
+        "by_part": {
+          "dev": 10,
+          "holdout": 2
+        },
+        "kind": "training_pool",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 12,
+        "n_reference_blocks": 6141,
+        "n_stereo_exact": 3
+      },
+      "herg_001_training_block.development": {
+        "by_part": {
+          "dev": 72,
+          "holdout": 21
+        },
+        "kind": "manifest_development",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 93,
+        "n_reference_blocks": 8244,
+        "n_stereo_exact": null
+      },
+      "herg_001_training_block.sealed": {
+        "by_part": {
+          "dev": 22,
+          "holdout": 5
+        },
+        "kind": "protected_sealed",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 27,
+        "n_reference_blocks": 2061,
+        "n_stereo_exact": null
+      },
+      "pgp_inhibition_015_v1.development": {
+        "by_part": {
+          "dev": 28,
+          "holdout": 9
+        },
+        "kind": "manifest_development",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 37,
+        "n_reference_blocks": 938,
+        "n_stereo_exact": null
+      },
+      "pgp_inhibition_015_v1.sealed": {
+        "by_part": {
+          "dev": 13,
+          "holdout": 2
+        },
+        "kind": "protected_sealed",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 15,
+        "n_reference_blocks": 235,
+        "n_stereo_exact": null
+      },
+      "pgp_reference_panel_36": {
+        "by_part": {
+          "dev": 6,
+          "holdout": 1
+        },
+        "kind": "reference_panel",
+        "matched_display": [
+          "atenolol",
+          "cyclosporine",
+          "digoxin",
+          "diltiazem",
+          "erythromycin",
+          "fexofenadine",
+          "warfarin"
+        ],
+        "n_new_compounds_overlapping": 7,
+        "n_reference_blocks": 36,
+        "n_stereo_exact": 1
+      },
+      "ppb_016.development": {
+        "by_part": {
+          "dev": 17,
+          "holdout": 6
+        },
+        "kind": "manifest_development",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 23,
+        "n_reference_blocks": 1260,
+        "n_stereo_exact": null
+      },
+      "ppb_016.sealed": {
+        "by_part": {
+          "dev": 3,
+          "holdout": 1
+        },
+        "kind": "protected_sealed",
+        "matched_display": [],
+        "n_new_compounds_overlapping": 4,
+        "n_reference_blocks": 318,
+        "n_stereo_exact": null
+      }
+    }
+  },
+  "overlap_notes": {
+    "panel_rows": 36,
+    "unparseable": {
+      "cyp_inhibition_train_pool": 0,
+      "cyp_tdi_train_release": 0,
+      "pgp_reference_panel_36": 0
+    }
+  },
+  "script_sha256": "8c4ecd1b049c4c5d45682b5cc33bc3f2971c537f445454d602f00f19b305753a",
+  "split_config": {
+    "dev_fold_seed_base": 20261212,
+    "dev_folds": 5,
+    "dev_repetitions": 5,
+    "large_group_min": 8,
+    "test_fraction": 0.2,
+    "test_seed": 20261211
+  },
+  "sub_data_script_sha256": "f0af6408e42d389ff8eb7e54f68e87d31ec4d30e94fa89cbde6ec9c3c4481318",
+  "verify": {
+    "fold_violations": [],
+    "groups_spanning_parts": [],
+    "large_groups_in_holdout": [],
+    "n_groups": 712,
+    "n_groups_dev": 539,
+    "n_groups_holdout": 173,
+    "n_large_groups": 11
+  }
+}

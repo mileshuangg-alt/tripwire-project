@@ -1,0 +1,10 @@
+Esposito, Wang, Lange, Oellien and Riniker (2020) P-glycoprotein substrate dataset, pinned 2026-12-17 for the victim-side P-gp substrate head (Tripwire-CYP-017; D072).
+Attribution: C. Esposito, S. Wang, U. E. W. Lange, D. Oellien, S. Riniker, "Combining Machine Learning and Molecular Dynamics to Predict P-Glycoprotein Substrates", J. Chem. Inf. Model. 2020, doi:10.1021/acs.jcim.0c00525.
+Item (dataset deposit): https://acs.figshare.com/articles/dataset/Combining_Machine_Learning_and_Molecular_Dynamics_to_Predict_P_Glycoprotein_Substrates/12841135
+Licence: CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (as listed on the deposit; supplied in the 2026-12-17 task instruction, the deposit page itself was not fetched by this session). Non-commercial use only; attribution required.
+Source archive: ci0c00525_si_002.zip (supplement s002, https://doi.org/10.1021/acs.jcim.0c00525.s002), 7,469,762 bytes, SHA-256 cc1ce8f9c3cf33f766b65fea200347c2f160b9ee6596a4a17e2f2245591554fc. Saved from a browser by hand (the publisher's server refused an automated fetch); hash matches the value supplied with the task. The archive is not stored here.
+Stored file: Supplementary_Materials/public_dataset_human_pgp_1114_compounds.csv, extracted unchanged with Python zipfile (101,018 bytes). No other archive member is stored or used.
+Content: 1,115 data rows (deposit name says 1,114), columns CMPD_CHEMBLID, smiles, ER_avg, ER_std, ER_max, ER_min, class_labels; class_labels 1 = 720 rows, 0 = 395 rows, before any cleaning. ER = efflux ratio. CHEMBL634 is present (ER_avg 1,100,000, label 1) and is logged for review, label unchanged.
+Not pinned/known: the supplement text stating the ER orientation was not read; orientation is checked from the data only (see the config check_source counts).
+Decision: D072.
+Integrity: SHA256SUMS.

@@ -8704,3 +8704,162 @@ The wording of the annotation and its limitation line; flag integration; the REA
 
 A head ships on a cutoff and floor fixed from development evidence before the single sealed scoring; the sealed result informs how the flag is worded and does not alter the head or cutoff.
 
+---
+
+# D072 — Victim-Side P-gp Substrate Head: Planning and Prefit Scope (Tripwire-CYP, additive; exploratory branch)
+
+**Decision date:** 2026-12-16
+
+**Status:** Approved as a decision on the design and the scope of planning and prefit work only. Nothing is frozen by this entry. No model inference, fitting, cutoff choice, Slurm submission, sealed-label read or report wiring is authorized. Work stays on branch tripwire-extension; no commit and no merge into main before Stanford finishes grading.
+
+## Decision and scope
+
+Context: D055, D056 and `notes/Tripwire_CYP_017.md`. A victim-side P-gp substrate head is built. Its purpose is that a future report may add a possible transporter-interaction note when the perpetrator is flagged as a P-gp inhibitor and the affected drug is predicted to be a substrate. The head provides no exposure estimate and no verdict change; the report is not wired in this pass.
+
+### 1. Source
+
+Esposito et al. 2020 only (J Chem Inf Model 60:4730, doi 10.1021/acs.jcim.0c00525), supplementary file si_002, `public_dataset_human_pgp_1114_compounds.csv` (supplement URL https://doi.org/10.1021/acs.jcim.0c00525.s002). No pooling with the Wang data. The license is verified before pinning, and the source and file hashes are recorded in the repository data-pin convention. The expected content is 1,115 deposited rows, with measured efflux ratio at least 5 for substrates and at most 1 for non-substrates.
+
+### 2. Hygiene
+
+The D055 hygiene applies: same-label duplicates are collapsed by full InChIKey (25 rows expected), and the single exact-structure conflict (CHEMBL1089502 / CHEMBL1089302, 2 rows) is removed. The expected clean set is 1,088 structures (703 substrates, 385 non-substrates). The alfentanil record (CHEMBL634) and the assay's stated efflux-ratio orientation are flagged for review and are neither flipped nor dropped. The work stops if the counts do not reconcile.
+
+### 3. Split and overlap
+
+The saved D055 substrate and D056 P-gp split configurations are used with the repository allocator and seeds: test seed 20261211, fold seed base 20261212, test fraction 0.2, large-group minimum 8, 5 folds by 5 repetitions, 3 member seeds. Large groups are forced to development; the holdout is drawn from small groups only; remaining small groups go to development. The work stops rather than change the split if class support fails or overlap handling is unresolved. Overlap is checked against the existing training pools, the protected sets and the candidate reference panel, using permitted structure manifests only. The 38-drug substrate list is inspected as candidate positives only. Inhibition controls are not used as substrate negatives without separate evidence.
+
+### 4. Comparators
+
+Four comparators in new modules, on the same grouped folds and seeds: A, class-weighted logistic regression on the frozen updated-T121 embeddings; B, LightGBM on ECFP4; C, LightGBM on the frozen embeddings; D, a single-output head on the frozen encoder. Ranking is by mean development AUPRC with prevalence reported; exact ties are broken in the order A, B, C, D. No hERG tuning setting or cutoff is carried over. Existing pipelines are unchanged.
+
+### 5. Stop point
+
+The pass stops before model inference, fitting, cutoff choice, job submission, any sealed-label read and report wiring. The precision floor and the minimum flagged count are not set; they are decided at the prefit review.
+
+## Not authorized
+
+- model inference, fitting, cutoff choice, the precision floor or minimum flagged count (pending the prefit review);
+- Slurm submission;
+- reading any sealed or TDI label file;
+- report, GUI or README wiring; any exposure estimate or verdict change;
+- Wang pooling or any source other than the Esposito file;
+- flipping or dropping the alfentanil record or the stated orientation without a separate decision;
+- use of inhibition controls as substrate negatives without separate evidence;
+- any change to D055, D056 or the existing pipelines;
+- any commit or merge.
+
+## Pending
+
+Obtaining the supplement file and verifying its license; the real-data hygiene, split and overlap results; whether other training pools join the overlap check; the precision floor and minimum flagged count at the prefit review.
+
+## Governing principle
+
+A substrate head is judged on grouped development evidence against rules fixed before fitting, and the work stops rather than alter the split, the labels or the source when its checks do not reconcile.
+
+## Note (2026-12-17) — Protected-set purge, reserved reference compounds and rebuilt split
+
+Scope: data preparation and split of the P-gp substrate head only. Status: Approved; nothing is frozen; the D072 stop point and the not-authorized list above are unchanged.
+
+1. Before the split, every Esposito row whose connectivity block (same structure normalization as the existing audit) matches a protected test in CYP substrate 014, P-gp inhibition 015 v1, PPB 016 or hERG 001 is removed. The union is deduplicated and shared hits count once. The hERG external sets and the TDI test are checked only against existing, permitted structure-only manifests. Any set that cannot be checked is named and the audit is marked incomplete. Sealed labels are not opened and no protected set is modified.
+2. Reserved reference compounds stay out of training. The 36-drug inhibition panel is not a source of substrate negatives. From the 38-drug candidate list only independently supported positives are kept outside both fit and holdout for the reference check. The aliskiren disagreement between the candidate list and the Esposito label is documented without relabeling. The docetaxel holdout label is not opened. PXR, qHTS and ActFound are added to the structure-only training-pool audit; their matches are reported and are not purged unless they also match a protected test or a reserved reference compound.
+3. Dev, holdout and the dev folds are rebuilt with the same splitter and seeds (test seed 20261211, fold seed base 20261212, large-group minimum 8, test fraction 0.2). Existing labels and the alfentanil (CHEMBL634) review flag are unchanged.
+
+Interpretation assumptions (assistant-made, not separately decided; an explicit decision entry is required if any should change): (a) independently supported means the candidate-list row carries no contested note; (b) matches to the 36-drug panel are also purged; (c) the 750-structure challenge file `cyp-challenge-TEST-BLINDED.csv` stands in for the TDI test structures, as in CYP-014, and equality with the sealed TDI test structure set is not verified; (d) the PXR blinded test structures are reported only and not purged.
+
+Not authorized by this note: any encoder gate, smoke test, inference, fitting, cutoff, precision floor or minimum flagged count, job submission, sealed scoring or sealed-label read, report wiring, commit or merge; any relabeling of Esposito rows; purging of training-pool matches that are not protected or reserved; treating the audit as complete while hERG external sets I to III and the ActFound corpus remain unchecked.
+
+Evidence and results: `notes/Tripwire_CYP_017.md` and `notes/Tripwire_CYP_017_supporting.md`.
+
+## Note (2026-12-17, later) — Reference panels, protected PXR test, hERG external sets and TDI proxy
+
+Scope: data preparation, split and reference check of the P-gp substrate head only. Status: Approved; nothing is frozen; the D072 stop point and the not-authorized list above are unchanged.
+
+1. The 36-drug inhibition panel stays reserved. Its controls are not a source of substrate negatives.
+2. For the 38-drug candidate list, a candidate counts as a positive only if a checked source states P-gp substrate status. Absence of a contested note is not evidence. Aliskiren stays reserved and is reported separately as a disagreement with the Esposito label, outside the headline positive-panel result; its label is not changed. This replaces interpretation assumption (a) of the earlier note.
+3. The PXR blinded test structure set is a protected test (zero matches; no split change). The PXR dose-response-curve file is audited only if it contributed to a checkpoint in scope. ActFound is out of scope and its corpus is not pulled from CoreHPC. This replaces interpretation assumption (d) of the earlier note.
+4. The hERG external sets I to III are checked only where membership can be verified without opening sealed labels. A new overlap is reported and the split is not changed.
+5. Equivalence of the TDI test with the 750 blinded challenge structures must be verified from recorded provenance or a structure-only manifest. Until it is verified, zero overlap with the blinded challenge list is a proxy check only and the audit is incomplete. This replaces interpretation assumption (c) of the earlier note.
+6. The 8 connectivity-block overlaps between the Esposito data and the hERG external sets (set I: 1 development compound; set II: 0; set III: 6 development and 1 holdout compounds) are reported only. No purge, no change to the split and no relabeling follow from them. The hERG external sets remain report-only references.
+
+Interpretation (assistant-made, not separately decided; an explicit decision entry is required if it should change): evidence tiers for the 38-drug list, with the headline tier defined as a checked source stating substrate status without hedging, including FDA table footnotes and in vitro label statements; the headline tier is what is reserved.
+
+Not authorized by this note: any encoder gate, smoke test, inference, fitting, cutoff, precision floor or minimum flagged count, job submission, sealed scoring or sealed-label read, report wiring, commit or merge; relabeling of any Esposito row, including aliskiren; purging of hERG external, training-pool or non-headline matches; use of inhibition controls as substrate negatives; treating the audit as complete while the TDI equivalence is unverified.
+
+Evidence and results: `notes/Tripwire_CYP_017.md`, `notes/Tripwire_CYP_017_supporting.md` and `cyp/artifacts/d072_pgpsub/candidate_evidence_v1.csv`.
+
+## Note (2026-12-17, prefit review) — Cutoff procedure: precision floor and minimum flagged count left open
+
+Scope: the cutoff procedure of the P-gp substrate head only. Status: Approved; nothing is frozen; the D072 stop point and the not-authorized list above are unchanged.
+
+1. The precision floor and the minimum flagged count remain open. The values 0.85 and 42 are proposals only and bind nothing. This does not authorize a fit and does not clear any outstanding prefit check.
+2. After a separately approved race, the saved out-of-fold development predictions of the winning arm are used to build a tradeoff table: exact score cutoff, distinct flagged count, precision, recall and false-positive rate.
+3. The floor and the minimum count are chosen after the table is reviewed and are recorded as development-tuned, as for the hERG head, not preregistered.
+4. The cutoff is the one that maximizes development recall while meeting both constraints. If no cutoff qualifies, the head stays research-only.
+5. The holdout (209 structures, 206 compounds) stays sealed until the model and cutoff are locked and scoring is separately approved. It is not used to choose the floor, the count or the cutoff.
+6. `cyp/scripts/pgpsub_run.py` has no table-only mode, by design. Writing one requires a separate approval.
+
+Not authorized by this note: any race, fit, inference, job submission, sealed scoring or sealed-label read, change to the split, report wiring, commit or merge.
+
+Evidence: `analysis/cyp_017_pgpsub_prefit_review_20261217.md` (sections 2 and 3). The earlier version of the review, which proposed 0.85 and 42, is superseded.
+
+## Note (2026-12-17, tradeoff table) — Precision floor 0.86 and minimum flagged count 42 set; development cutoff for arm C
+
+Scope: the cutoff procedure of the P-gp substrate head only. Status: Approved as development-tuned values; nothing about the model is frozen; the D072 stop point and the not-authorized list above are unchanged.
+
+1. After review of the development tradeoff table, the precision floor is 0.86 and the minimum flagged count is 42. These replace the open status and the earlier 0.85 proposal; the count 42 is unchanged. Both values were chosen after seeing development results from the race winner (arm C, LightGBM on the frozen embedding) and are development-tuned, not preregistered, as for the hERG head.
+2. The cutoff is the one that maximizes development recall while meeting both constraints; if none qualifies the head stays research-only. Applied to the development table (pooled score = mean of each structure's 15 held-out predictions; flag when score is at least the cutoff), the cutoff is 0.6590085246666668: 518 distinct structures flagged (446 true positives, 72 false positives, 97 false negatives, 209 true negatives), precision 0.8610, recall 0.8214, false-positive rate 0.2562. The count constraint does not bind. One more flagged structure (519) gives precision 0.8593, below the floor. Report-only precision re-weighted to assumed prevalences is 0.445 at 0.2, 0.263 at 0.1 and 0.144 at 0.05.
+3. These are development-matrix numbers and are selection-biased (arm C is the best of four arms; arm A is the best of an l2 grid). Development recall at neighbouring floors, for reference: 0.85, 0.856 (547 flagged); 0.87, 0.779 (486); 0.88, 0.705 (435); 0.90, 0.654 (394).
+4. The tradeoff mode in `cyp/scripts/pgpsub_run.py` was added for this table. The holdout was not loaded.
+
+Not authorized by this note: a final model fit on all development data; holdout scoring (the 209-structure holdout stays sealed until the model and cutoff are locked and scoring is separately approved); use of the holdout to choose or change the floor, the count or the cutoff; report wiring; commit or merge. The CHEMBL634 ER treatment, the TDI test equivalence (proxy only) and the evidence-tier interpretation remain open.
+
+Evidence: `analysis/cyp_017_pgpsub_tradeoff_20261217/` (`pgpsub_tradeoff_table.csv`, summary json); hashes in `notes/Tripwire_CYP_017_supporting.md`.
+
+## Note (2026-12-17, holdout scorer) — Scorer design for the 209-structure holdout
+
+Scope: the holdout scorer of the P-gp substrate head only. Status: Approved as a design and for writing and synthetic testing of code; nothing is frozen; the D072 stop point and the not-authorized list above are unchanged.
+
+1. The scorer is the 75 arm C members that produced the development out-of-fold predictions: for each member, the frozen updated-T121 encoder of its cell with the arm C LightGBM head refit on that member's training fold. No refit on all development data is used, because it would be a different model from the one on which the cutoff was set.
+2. Every holdout structure is scored by all 75 members; none was trained on holdout rows. The structure score is the mean of the 75 member scores. A structure is flagged when the mean is at or above the stored cutoff 0.6590085246666668 (precision floor 0.86, minimum flagged count 42; not reopened). The development cutoff was set on a mean of 15 held-out member scores per structure; the holdout mean over 75 has the same expected score and less spread.
+3. Three modes are written in `cyp/scripts/pgpsub_run.py` and tested on synthetic data: `fit-heads` (development data only; refits the 75 heads, stops unless they reproduce the saved race out-of-fold predictions within tolerance, saves each head and checks the reload, and writes a scorer manifest with head, checkpoint, state, config and script hashes, the cutoff re-derived by the rule from the tradeoff table and the expected holdout hash); `score-holdout` (requires both inference and holdout-scoring authorization flags; verifies the manifest, scripts and hashes; reads holdout identity columns only, not the label column; writes member and mean scores, no labels); `evaluate` (requires the holdout-label authorization flag; joins labels once to the frozen scores; reports confusion counts, precision, recall, false-positive rate, prevalence-adjusted precision, AUPRC, AUROC and a group-level bootstrap interval; applies no pass or fail rule).
+4. What counts as a holdout pass or fail is not decided; `evaluate` records pass/fail as null. A development-only averaging-count check (5, 10 and 15 members) is not decided and not written.
+
+Not authorized by this note: running `fit-heads` on real data; holdout scoring; reading holdout labels; any change to the floor, count or cutoff; report wiring; commit or merge. Each of the first three requires its own separate approval.
+
+Evidence: `notes/Tripwire_CYP_017.md` section 9.4 and `notes/Tripwire_CYP_017_supporting.md`.
+
+## Note (2026-12-17, fit-heads run) — Result of the development-only `fit-heads` run; one-line code change
+
+Scope: the holdout scorer of the P-gp substrate head only; a result and a code change within the approved `fit-heads` scope, not a new decision. Status: the scorer is pinned for review; nothing is frozen beyond the manifest; the D072 stop point and the not-authorized list above are unchanged.
+
+1. `fit-heads` ran on development data only, locally on CPU without Slurm, and succeeded on its third attempt after two segmentation faults. All 75 refit heads reproduced the saved race arm C out-of-fold predictions within the 1e-8 tolerance (maximum absolute difference 4.9996e-09, the 8-decimal rounding bound), saved structure IDs matched each member's validation fold, and the cutoff 0.6590085246666668 was re-derived by the rule from the tradeoff table (floor 0.86, minimum count 42; 518 flagged; 446 true positives, 72 false positives, 97 false negatives, 209 true negatives). The scorer manifest pins the heads, config, split, scripts and the expected holdout hash; the holdout file was not opened.
+2. Code change within the approved scope: the booster predict used by the reload check and by holdout scoring passes one thread, because reloading a saved head and predicting with the default thread pool conflicts with the torch OpenMP runtime in the same process. The rerun used this code, which differs by this one line from the version reviewed before the run.
+
+Not authorized by this note: holdout scoring; reading holdout labels; `evaluate`; any change to the floor, count or cutoff; report wiring; commit or merge. The holdout pass/fail rule, the development-only averaging-count check, the TDI equivalence (proxy only), the CHEMBL634 ER treatment and the evidence-tier interpretation remain open.
+
+Evidence: `analysis/cyp_017_pgpsub_heads_20261217/pgpsub_scorer_manifest.json`; `notes/Tripwire_CYP_017.md` section 9.5 and `notes/Tripwire_CYP_017_supporting.md`.
+
+## Note (2026-12-17, label-free holdout scoring) — `score-holdout` run
+
+Scope: the holdout scorer of the P-gp substrate head only; a run result, not a new decision. Status: label-free scores exist for the 209-structure holdout; no holdout label has been joined and no holdout performance is known; the D072 stop point and the not-authorized list above are unchanged except as stated here.
+
+1. `score-holdout` ran locally on CPU without Slurm, using the pinned scorer manifest and the pinned holdout file, and succeeded with the environment variable `OMP_NUM_THREADS=1` set; the same command without it ended in a segmentation fault in the OpenMP runtime before any output was written. The variable is required for this process on this machine.
+2. Each of the 209 holdout structures was scored by all 75 members; the structure score is the mean of the 75 member scores; a structure is flagged when the mean is at or above the stored cutoff 0.6590085246666668. 138 of 209 structures are flagged (a count of flags only). The score files carry no label field and the summary records that holdout labels were not loaded.
+
+Not authorized by this note: `evaluate` or any join of holdout labels; any change to the floor, count or cutoff; report wiring; commit or merge. The holdout pass/fail rule is not decided and requires an explicit decision entry before `evaluate`. The development-only averaging-count check, the TDI equivalence (proxy only), the CHEMBL634 ER treatment and the evidence-tier interpretation remain open.
+
+Evidence: `analysis/cyp_017_pgpsub_holdout_scores_20261217/`; `notes/Tripwire_CYP_017.md` section 9.6 and `notes/Tripwire_CYP_017_supporting.md`.
+
+## Note (2026-12-17, single descriptive holdout evaluation) — Holdout evaluated once; pass/fail item closed as descriptive only
+
+Scope: the holdout evaluation of the P-gp substrate head only. Status: Approved; the evaluation was run once and is final for the holdout; the D072 not-authorized list above is unchanged except as stated here.
+
+1. The holdout evaluation is descriptive only. No pass or fail rule is set; the open pass/fail item is closed as descriptive only, no rule, and `evaluate` records pass/fail as null.
+2. The 209-structure holdout was evaluated once with the frozen scores (mean of 75 member scores) at the cutoff 0.6590085246666668. The cutoff, the precision floor 0.86 and the minimum flagged count 42 were fixed before this evaluation and were not changed by it.
+3. The holdout is now opened. It is not used to change the model, the cutoff, the floor or the count.
+4. Results are descriptive: 138 of 209 structures flagged (127 substrates; prevalence 0.6077); TP 111, FP 27, FN 16, TN 55; precision 0.8043, recall 0.8740, false-positive rate 0.3293, AUPRC 0.915, AUROC 0.873; group-level bootstrap 95 percent intervals in the evaluation file. Development values at the same cutoff (dev-tuned, selection-biased) were precision 0.861, recall 0.821 and false-positive rate 0.256.
+
+Not authorized by this note: any change to the head, the cutoff, the floor or the count; any second scoring or re-evaluation used for selection; report wiring; commit or merge. The development-only averaging-count check, the TDI equivalence (proxy only), the CHEMBL634 ER treatment and the evidence-tier interpretation remain open.
+
+Evidence: `analysis/cyp_017_pgpsub_holdout_eval_20261217/pgpsub_holdout_evaluation.json`; `notes/Tripwire_CYP_017.md` section 9.7 and `notes/Tripwire_CYP_017_supporting.md`.
+
